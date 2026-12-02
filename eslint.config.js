@@ -16,10 +16,10 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
-      rules: {
-        "no-unused-vars": "off",
-        "react/prop-types": "off",
-      },
+    },
+    rules: {
+      "no-unused-vars": "off",
+      "react/prop-types": "off",
     },
   },
 ]);
