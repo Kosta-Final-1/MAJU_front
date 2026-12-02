@@ -10,7 +10,7 @@ tone_instructions: >
 
 reviews:
   auto_review:
-    base_branches: dev
+    base_branches: [dev]
 
 # ---------------------------------------------------------------- #
 # CodeRabbit의 지식 기반(Knowledge Base) 설정
