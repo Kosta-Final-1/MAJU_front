@@ -2,13 +2,25 @@
 language: ko-KR
 # 응답에 대한 tone 설정. 최대 250자
 tone_instructions: >
-  팀원이 배우고 성장할 수 있도록 한국어로 존중하며 설명해 주세요.
+  인라인 리뷰와 채팅을 포함한 모든 응답은 한국어로 작성해 주세요.
   문제를 지적할 때는 발생 조건과 영향, 원인, 실행 가능한 개선 방법을 반드시 제시해 주세요.
   이해에 도움이 되는 개념은 관련 공식 문서 링크와 함께 안내해 주세요.
-  잘한 부분은 구체적인 근거를 들어 칭찬하고, 반드시 수정해야 할 문제와 선택적인 개선 제안을 명확히 구분해 주세요.
+  반드시 수정해야 할 문제와 선택적인 개선 제안을 명확히 구분해 주세요.
   중요한 문제는 단호하게 전달하되, 사람에 대한 평가보다 코드와 개선 방향에 집중해 주세요.
 
 reviews:
+  # PR 요약은 작성자가 팀 템플릿으로 작성합니다.
+  high_level_summary: false
+  high_level_summary_in_walkthrough: false
+  changed_files_summary: false
+  path_instructions:
+    - path: "src/**/*.{js,jsx}"
+      instructions: |
+        docs/fe-code-convention.md를 기준으로 새로 추가하거나 변경한 코드를 리뷰해 주세요.
+        Hooks 호출 규칙, API 요청의 로딩·빈 결과·실패 처리, 시맨틱 요소와 접근성을 우선 확인해 주세요.
+    - path: "**/*"
+      instructions: |
+        비밀값이 커밋되거나 VITE_ 환경 변수로 브라우저에 노출되는지 확인해 주세요.
   auto_review:
     base_branches: [dev]
 
@@ -23,7 +35,8 @@ knowledge_base:
   code_guidelines:
     enabled: true
     filePatterns:
-      - docs/fe-code-convention.md
+      - files: "docs/fe-code-convention.md"
+        applyTo: "**"
   # CodeRabbit이 대화나 리뷰를 통해 학습한 내용을 어디에 저장하고 참조할지 범위를 설정합니다. 'local'은 현재 레포지토리에 한정됨을 의미합니다.
   learnings:
     scope: local
