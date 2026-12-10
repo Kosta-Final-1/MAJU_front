@@ -1,23 +1,52 @@
-:root {
-  font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  color: #26374c;
-  background: #eae6e0;
+/* 공통 */
+html,
+body {
+  height: 100%;
 }
-
-* {
-  box-sizing: border-box;
-}
-
 body {
   margin: 0;
+  font-family: "Gowun Batang", serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #d9d5ce;
 }
-
+#root {
+  display: contents;
+}
+input,
 button,
-input {
-  font: inherit;
+textarea,
+select {
+  font-family: inherit;
+}
+a {
+  color: #2a364f;
+  text-decoration: none;
+}
+a:where(:hover) {
+  color: #45627f;
+}
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
 }
 
-:focus-visible {
-  outline: 2px solid #4d6292;
-  outline-offset: 3px;
+/* 휴대폰 화면 틀 (390 x 844) */
+.phone {
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+}
+@media (max-width: 430px) {
+  body {
+    display: block;
+    background: #f6f4f0;
+  }
+  .phone {
+    box-shadow: none;
+  }
 }

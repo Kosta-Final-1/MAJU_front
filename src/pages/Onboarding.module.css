@@ -1,0 +1,307 @@
+.screen {
+  width: 390px;
+  height: 844px;
+  box-sizing: border-box;
+  background: #f6f4f0;
+  display: flex;
+  flex-direction: column;
+  color: #2a364f;
+  position: relative;
+  overflow: hidden;
+}
+
+.swipeArea {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  background: #2a364f;
+}
+
+.slideContent {
+  position: absolute;
+  inset: 0;
+}
+
+.profileBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 30%;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(42, 54, 79, 0.15) 0%,
+    rgba(42, 54, 79, 0) 30%,
+    rgba(42, 54, 79, 0.55) 62%,
+    rgba(42, 54, 79, 0.88) 100%
+  );
+}
+
+.profileLabel {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.introCopy {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #ffffff;
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.description {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #ebf0f5;
+  white-space: pre-line;
+}
+
+.chatBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% 25%;
+}
+
+.chatPreview {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.receivedBubble {
+  align-self: flex-start;
+  padding: 9px 12px;
+  border-radius: 4px 16px 16px 16px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 230px;
+}
+
+.sentBubble {
+  align-self: flex-end;
+  padding: 9px 12px;
+  border-radius: 16px 4px 16px 16px;
+  background: rgba(200, 191, 231, 0.95);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 230px;
+}
+
+.chatCopy {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #ffffff;
+}
+
+.messageBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 40%;
+}
+
+.notificationList {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notification {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #2a364f;
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 40%;
+}
+
+.notificationText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notificationTitle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: #45627f;
+}
+
+.greetingBadge {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #c8bfe7;
+  font-size: 10px;
+  font-weight: 700;
+  color: #2a364f;
+}
+
+.notificationMessage {
+  font-size: 14px;
+}
+
+.anniversaryBadge {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #e3c4cc;
+  font-size: 10px;
+  font-weight: 700;
+  color: #2a364f;
+}
+
+.messageCopy {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #ffffff;
+}
+
+.topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px;
+}
+
+.skipLink {
+  padding: 12px 10px;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 20px 34px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pageDot {
+  height: 8px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  width: 8px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.pageDot.activeDot {
+  width: 22px;
+  background: #ffffff;
+}
+
+.nextButton {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.startLink {
+  display: block;
+  height: 52px;
+  line-height: 52px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font-weight: 700;
+  text-align: center;
+  font-size: 16px;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.slide.activeSlide {
+  display: block;
+}
+
+.hidden {
+  display: none;
+}

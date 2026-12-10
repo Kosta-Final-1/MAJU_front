@@ -1,0 +1,149 @@
+.screen {
+  width: 390px;
+  height: 844px;
+  box-sizing: border-box;
+  background: #f6f4f0;
+  display: flex;
+  flex-direction: column;
+  color: #2a364f;
+  position: relative;
+  overflow: hidden;
+}
+
+.header {
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.backLink {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headerTitle {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 20px 20px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.description {
+  font-size: 13px;
+  color: #45627f;
+  margin-top: 4px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.input {
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid #bdc3c7;
+  background: #ffffff;
+  padding: 0 14px;
+  font-size: 15px;
+  color: #2a364f;
+}
+
+.options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #45627f;
+}
+
+.rememberOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #2a364f;
+}
+
+.recoveryLink {
+  color: #45627f;
+  padding: 6px 0;
+}
+
+.helpBox {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ebe7df;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #2a364f;
+}
+
+.previewLink {
+  align-self: center;
+  font-size: 12px;
+  color: #45627f;
+  text-decoration: underline;
+  padding: 6px;
+}
+
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 20px 34px;
+}
+
+.loginButton {
+  display: block;
+  height: 52px;
+  line-height: 52px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font-weight: 700;
+  text-align: center;
+  font-size: 16px;
+}
+
+.signupPrompt {
+  text-align: center;
+  font-size: 14px;
+  color: #45627f;
+}
+
+.signupLink {
+  font-weight: 700;
+  text-decoration: underline;
+}
