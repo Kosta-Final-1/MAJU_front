@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
-import apiClient from "../../../api/apiClient.js";
-import { getAccessToken, saveAccessToken } from "../../../api/authInterceptor.js";
+import apiClient from "../apiClient.js";
+import { getAccessToken, saveAccessToken } from "../authInterceptor.js";
 
 export function hasActiveSession() {
   return Boolean(getAccessToken());

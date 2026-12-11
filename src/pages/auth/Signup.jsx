@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { authErrorMessage, checkEmailAvailability, signup } from "../features/auth/api/authApi.js";
+import { authErrorMessage, checkEmailAvailability, signup } from "../../api/auth/authApi.js";
 import styles from "./Signup.module.css";
 
 const REQUIRED_FIELD_MESSAGES = {

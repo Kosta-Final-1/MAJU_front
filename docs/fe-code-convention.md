@@ -10,29 +10,57 @@ JavaScript, React, Vite 기준의 팀 합의용 초안이다. `MAJU_front`에서
 | 함수, 변수, 일반 JS 파일 | camelCase | `fetchProjects`, `projectApi.js` |
 | 훅 | `use`로 시작하는 camelCase | `useProjects.js` |
 | 모듈의 고정 상수 | UPPER_SNAKE_CASE | `DEFAULT_PAGE_SIZE` |
-| 기능 폴더, 이미지 | 폴더 camelCase, 이미지 kebab-case | `projectList/`, `empty-state.svg` |
+| 도메인 폴더, 이미지 | 폴더 camelCase, 이미지 kebab-case | `auth/`, `empty-state.svg` |
 
 - 들여쓰기는 공백 2칸, 문자열은 큰따옴표, 문장 끝에는 세미콜론을 사용한다. 한 줄은 100자 안팎을 기준으로 읽기 좋은 위치에서 줄바꿈한다.
 - 컴포넌트는 이름 있는 `function`으로 선언한다. 파일의 주 컴포넌트는 기본 내보내기, 여러 유틸리티는 이름 있는 내보내기를 사용한다. 일반 콜백과 유틸 함수는 화살표 함수로 선언한다.
 - import는 외부 패키지 → 내부 모듈 → 스타일 순으로 배치한다. 상대 경로의 JS·JSX import에는 확장자를 적는다. JSX 변환을 위한 `React` import와 사용하지 않는 import는 제거한다.
 - 재할당이 없으면 `const`, 재할당이 필요하면 `let`을 사용한다. 이벤트 핸들러는 `handleSubmit`, 콜백 prop은 `onSubmit`, 불리언은 `isLoading`처럼 이름을 붙인다.
 
-## 기능 구조와 React
+## 폴더 구조
+
+파일을 역할별로 나누고, 각 역할 폴더 아래에서 도메인별로 묶는다. 예시는 현재 파일과 기능 추가 시 사용할 경로를 함께 보여준다.
 
 ```text
 src/
-  features/project/
-    api/projectApi.js
-    components/ProjectCard.jsx
-    hooks/useProjects.js
+  pages/
+    start/
+      Splash.jsx
+      Onboarding.jsx
+      Start.jsx
+    auth/
+      Login.jsx
+      Login.module.css
+      Signup.jsx
+      SignupDone.jsx
+    member/
+      ProfileEdit.jsx
   components/
+    auth/SignupForm.jsx
+    member/ProfileForm.jsx
+    common/TextField.jsx
+  api/
+    apiClient.js
+    authInterceptor.js
+    auth/authApi.js
+    member/memberApi.js
+  hooks/
+    auth/useSignup.js
+  utils/
+    auth/validateNickname.js
   assets/
 ```
 
-- 한 기능에서 쓰는 컴포넌트, API, 훅, CSS는 해당 기능에 둔다. 여러 기능에서 실제로 공유하는 UI는 `src/components/`에 둔다.
+- `pages/<도메인>/`에는 라우터에 등록하는 화면을 둔다. 화면 전용 CSS 모듈은 화면 파일 옆에 둔다. 시작 흐름은 `start`, 로그인과 회원가입은 `auth`, 가입한 회원의 프로필 조회와 수정은 `member`에 둔다.
+- `components/<도메인>/`에는 해당 도메인의 UI를 둔다. 로그인과 회원가입에서만 공유하는 UI는 `components/auth/`에 둔다. 여러 도메인이 공통으로 사용하는 UI는 `components/common/`에 둔다.
+- `api/<도메인>/`에는 도메인별 HTTP 요청 함수를 둔다. 공용 Axios 클라이언트와 인증 인터셉터는 `api/` 아래에 둔다.
+- `hooks/<도메인>/`에는 분리한 커스텀 훅을, `utils/<도메인>/`에는 React에 의존하지 않는 분리된 로직을 둔다. 해당 파일이 필요할 때 폴더를 만든다.
+
+## React
+
 - 컴포넌트 스타일은 필요한 경우 `ProjectCard.module.css`에 둔다. 전역 CSS는 리셋과 토큰에 사용한다. 글자와 일반 간격은 `rem`, 1px 테두리처럼 픽셀 크기가 필요한 경우는 `px`를 쓴다.
 - 훅은 최상위에서 호출한다. props나 기존 상태에서 계산할 수 있는 값은 렌더링에서 도출한다. 컴포넌트 안에서만 쓰는 상태는 `useState`, 여러 기능이 공유하는 클라이언트 상태는 필요할 때 Redux Toolkit을 사용한다.
-- HTTP 호출은 기능의 `api/`로 모은다. Axios 설정을 공유하고, 네트워크 요청이 있는 UI에서 로딩·빈 결과·실패 상태를 처리한다. 리스트에는 안정적인 데이터 ID를 key로 사용하고, 인터랙션에는 용도에 맞는 `button`, `a`, `label`을 쓴다.
+- 네트워크 요청이 있는 UI에서 로딩·빈 결과·실패 상태를 처리한다. 리스트에는 안정적인 데이터 ID를 key로 사용하고, 인터랙션에는 용도에 맞는 `button`, `a`, `label`을 쓴다.
 
 ## 환경 변수
 

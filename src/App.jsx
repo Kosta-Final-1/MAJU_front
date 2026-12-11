@@ -1,10 +1,10 @@
 import { Routes, Route } from "react-router-dom";
-import Splash from "./pages/Splash.jsx";
-import Onboarding from "./pages/Onboarding.jsx";
-import Start from "./pages/Start.jsx";
-import Login from "./pages/Login.jsx";
-import Signup from "./pages/Signup.jsx";
-import SignupDone from "./pages/SignupDone.jsx";
+import Splash from "./pages/start/Splash.jsx";
+import Onboarding from "./pages/start/Onboarding.jsx";
+import Start from "./pages/start/Start.jsx";
+import Login from "./pages/auth/Login.jsx";
+import Signup from "./pages/auth/Signup.jsx";
+import SignupDone from "./pages/auth/SignupDone.jsx";
 
 // 화면 주소(경로)와 화면 컴포넌트를 연결해요
 export default function App() {

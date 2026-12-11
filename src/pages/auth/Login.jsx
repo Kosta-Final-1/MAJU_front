@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { authErrorMessage, hasActiveSession, login } from "../features/auth/api/authApi.js";
+import { authErrorMessage, hasActiveSession, login } from "../../api/auth/authApi.js";
 import styles from "./Login.module.css";
 
 // MAJU Login 화면
