@@ -1,8 +1,11 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import styles from "./SignupDone.module.css";
 
 // MAJU SignupDone 화면
 export default function SignupDone() {
+  const { state } = useLocation();
+  if (!state?.signupCompleted) return <Navigate to="/signup" replace />;
+
   return (
     <div className="phone">
       <div className={styles.screen}>
@@ -39,6 +42,10 @@ export default function SignupDone() {
             비밀번호 확인 *
             <input type="password" placeholder="비밀번호 다시 입력" className={styles.input} />
           </label>
+          <label className={styles.field}>
+            닉네임 *
+            <input placeholder="4~15자" className={styles.input} />
+          </label>
           <label className={styles.consent}>
             <input type="checkbox" className={styles.checkbox} />
             [필수] 이용약관 및 개인정보 처리 안내 확인
@@ -47,7 +54,6 @@ export default function SignupDone() {
             <input type="checkbox" className={styles.checkbox} />
             [필수] 대화 상대가 실제 인물이 아닌 AI임을 확인했어요
           </label>
-          <div className={styles.helpText}>중복·누락·형식 오류는 해당 입력칸 아래에 안내해요.</div>
         </div>
         <div className={styles.footer}>
           <div className={styles.actions}>
@@ -68,7 +74,7 @@ export default function SignupDone() {
               <br />
               마주하는 시간을 시작해 볼까요?
             </div>
-            <Link to="/login" className={styles.confirmButton}>
+            <Link to="/login" replace className={styles.confirmButton}>
               확인
             </Link>
           </div>

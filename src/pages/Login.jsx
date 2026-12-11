@@ -1,11 +1,58 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { authErrorMessage, hasActiveSession, login } from "../features/auth/api/authApi.js";
 import styles from "./Login.module.css";
 
 // MAJU Login 화면
 export default function Login() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [isLoggedIn, setIsLoggedIn] = useState(hasActiveSession);
+
+  function handleInvalid(event) {
+    const email = event.currentTarget.elements.namedItem("email");
+    if (email.validity.valid) return;
+
+    event.preventDefault();
+    if (event.target === email) {
+      setEmailError(
+        email.validity.valueMissing
+          ? "이메일을 입력해 주세요."
+          : "올바른 이메일 주소를 입력해 주세요.",
+      );
+      email.focus();
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    setIsSubmitting(true);
+    setError("");
+    try {
+      await login(
+        {
+          id: fields.get("email").trim(),
+          password: fields.get("password"),
+        },
+        fields.has("remember"),
+      );
+      form.reset();
+      setIsLoggedIn(true);
+    } catch (error) {
+      setError(authErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <div className="phone">
-      <div className={styles.screen}>
+      <form className={styles.screen} onSubmit={handleSubmit} onInvalid={handleInvalid}>
         <div className={styles.header}>
           <Link to="/start" aria-label="뒤로" className={styles.backLink}>
             <svg
@@ -32,33 +79,59 @@ export default function Login() {
           </div>
           <label className={styles.field}>
             이메일
-            <input type="email" placeholder="name@example.com" className={styles.input} />
+            <input
+              type="email"
+              name="email"
+              autoComplete="username"
+              maxLength={255}
+              required
+              placeholder="name@example.com"
+              className={styles.input}
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? "login-email-error" : undefined}
+              onChange={() => setEmailError("")}
+            />
+            {emailError && (
+              <span id="login-email-error" role="alert" className={styles.formError}>
+                {emailError}
+              </span>
+            )}
           </label>
           <label className={styles.field}>
             비밀번호
-            <input type="password" placeholder="비밀번호 입력" className={styles.input} />
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+              placeholder="비밀번호 입력"
+              className={styles.input}
+            />
           </label>
           <div className={styles.options}>
             <label className={styles.rememberOption}>
-              <input type="checkbox" className={styles.checkbox} />
+              <input type="checkbox" name="remember" className={styles.checkbox} />
               로그인 상태 유지
             </label>
             <Link to="/login" className={styles.recoveryLink}>
               비밀번호 찾기
             </Link>
           </div>
-          <div className={styles.helpBox}>
-            로그인 후 가는 곳 · 기존 회원: 마주하기 / 첫 회원: 환영 안내 → ③ 나의 정보 / 페르소나
-            0명: E01
-          </div>
-          <a href="#" title="다음 화면(앱 메인)은 이 묶음에 없어요" className={styles.previewLink}>
-            첫 회원 흐름 보기 →
-          </a>
         </div>
         <div className={styles.footer}>
-          <a href="#" title="다음 화면(앱 메인)은 이 묶음에 없어요" className={styles.loginButton}>
-            로그인
-          </a>
+          {error && (
+            <div role="alert" className={styles.formError}>
+              {error}
+            </div>
+          )}
+          {isLoggedIn && (
+            <div role="status" className={styles.signupPrompt}>
+              로그인했어요.
+            </div>
+          )}
+          <button type="submit" disabled={isSubmitting} className={styles.loginButton}>
+            {isSubmitting ? "로그인 중…" : "로그인"}
+          </button>
           <div className={styles.signupPrompt}>
             처음이세요?{" "}
             <Link to="/signup" className={styles.signupLink}>
@@ -66,7 +139,7 @@ export default function Login() {
             </Link>
           </div>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

@@ -125,6 +125,9 @@
 }
 
 .loginButton {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   display: block;
   height: 52px;
   line-height: 52px;
@@ -135,6 +138,15 @@
   font-weight: 700;
   text-align: center;
   font-size: 16px;
+}
+
+.loginButton:disabled {
+  cursor: wait;
+}
+
+.formError {
+  color: #a03042;
+  font-size: 13px;
 }
 
 .signupPrompt {
