@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 0.625rem;
   position: relative;
   overflow: hidden;
   color: #2a364f;
@@ -37,9 +37,9 @@
 
 .wordmark {
   position: relative;
-  margin-top: -12px;
+  margin-top: -0.75rem;
   font-family: "Allison", cursive;
-  font-size: 66px;
+  font-size: 4.125rem;
   line-height: 0.9;
   color: #ffffff;
   text-shadow: 0 2px 6px rgba(142, 130, 184, 0.55);
@@ -47,10 +47,10 @@
 
 .subtitle {
   position: relative;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
-  letter-spacing: 8px;
-  padding-left: 8px;
+  letter-spacing: 0.5rem;
+  padding-left: 0.5rem;
   color: #45627f;
 }
 
@@ -60,7 +60,7 @@
   right: 0;
   bottom: 48px;
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #5f7a96;
 }
 
