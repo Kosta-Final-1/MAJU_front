@@ -70,8 +70,15 @@ export default function Interests({ memberId }) {
       setInterestError("입력한 관심사를 추가한 뒤 저장해 주세요.");
       return;
     }
+    const interestSettingsData = {
+      interests: settings.interests,
+      start: settings.start,
+      end: settings.end,
+      isDisabled: settings.isDisabled,
+    };
+
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify(settings));
+      sessionStorage.setItem(storageKey, JSON.stringify(interestSettingsData));
       navigate("/my", { replace: true });
     } catch {
       setError("이 브라우저에서 변경사항을 저장하지 못했어요.");
