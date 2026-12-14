@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { Link, useMatch } from "react-router-dom";
 import { hasActiveSession } from "../../api/auth/authApi.js";
 import { getProfile } from "../../api/member/memberApi.js";
+import ProfileDetails from "../../components/member/ProfileDetails.jsx";
 import Interests from "./Interests.jsx";
 import SettingsMenu from "./SettingsMenu.jsx";
 import styles from "./Member.module.css";
@@ -64,14 +65,7 @@ export default function MySettings() {
             </button>
           </>
         ) : profile && isProfile ? (
-          <dl className={styles.card}>
-            <dt>이메일</dt>
-            <dd>{profile.email}</dd>
-            <dt>닉네임</dt>
-            <dd>{profile.nickname}</dd>
-            <dt>생일</dt>
-            <dd>미 등록</dd>
-          </dl>
+          <ProfileDetails profile={profile} />
         ) : profile && isInterests ? (
           <Interests memberId={profile.id} />
         ) : profile ? (
