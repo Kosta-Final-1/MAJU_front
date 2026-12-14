@@ -11,7 +11,7 @@ const handleDialogKeyDown = (event) => {
 // MAJU SignupDone 화면
 export default function SignupDone() {
   const { state } = useLocation();
-  if (!state?.signupCompleted) return <Navigate to="/signup" replace />;
+  if (!state?.signupCompleted) return <Navigate to="/signup/terms" replace />;
 
   return (
     <div className="phone">

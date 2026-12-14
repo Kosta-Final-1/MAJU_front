@@ -134,7 +134,7 @@ export default function Login() {
           </button>
           <div className={styles.signupPrompt}>
             처음이세요?{" "}
-            <Link to="/signup" className={styles.signupLink}>
+            <Link to="/signup/terms" className={styles.signupLink}>
               회원가입
             </Link>
           </div>

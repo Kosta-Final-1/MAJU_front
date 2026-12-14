@@ -3,6 +3,7 @@ import Splash from "./pages/start/Splash.jsx";
 import Onboarding from "./pages/start/Onboarding.jsx";
 import Start from "./pages/start/Start.jsx";
 import Login from "./pages/auth/Login.jsx";
+import SignupTerms from "./pages/auth/SignupTerms.jsx";
 import Signup from "./pages/auth/Signup.jsx";
 import SignupDone from "./pages/auth/SignupDone.jsx";
 
@@ -14,6 +15,7 @@ export default function App() {
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/start" element={<Start />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/signup/terms" element={<SignupTerms />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/signup-done" element={<SignupDone />} />
     </Routes>

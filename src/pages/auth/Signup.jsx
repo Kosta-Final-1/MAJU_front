@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { authErrorMessage, checkEmailAvailability, signup } from "../../api/auth/authApi.js";
 import styles from "./Signup.module.css";
 
@@ -12,6 +12,8 @@ const REQUIRED_FIELD_MESSAGES = {
 // MAJU Signup 화면
 export default function Signup() {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const consents = state?.signupConsents;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -19,7 +21,6 @@ export default function Signup() {
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [missingField, setMissingField] = useState("");
-  const [invalidConsent, setInvalidConsent] = useState("");
 
   function handleInvalid(event) {
     const form = event.currentTarget;
@@ -45,23 +46,12 @@ export default function Signup() {
         setPasswordMismatch(false);
         field.focus();
       }
-      return;
     }
-
-    if (field.type !== "checkbox") return;
-    event.preventDefault();
-    if (field !== firstInvalidField) return;
-    setInvalidConsent(field.name);
-    field.focus();
   }
 
   function handleFieldChange(event) {
     if (event.target.name === missingField) setMissingField("");
     if (event.target.name === "passwordConfirmation") setPasswordMismatch(false);
-  }
-
-  function handleConsentChange(event) {
-    if (event.target.name === invalidConsent && event.target.checked) setInvalidConsent("");
   }
 
   async function handleCheckEmail(event) {
@@ -121,11 +111,20 @@ export default function Signup() {
     }
   }
 
+  if (!(consents?.age && consents.service && consents.privacy && consents.ai && consents.persona)) {
+    return <Navigate to="/signup/terms" replace />;
+  }
+
   return (
     <div className="phone">
       <form className={styles.screen} onSubmit={handleSubmit} onInvalid={handleInvalid}>
         <div className={styles.header}>
-          <Link to="/start" aria-label="뒤로" className={styles.backLink}>
+          <Link
+            to="/signup/terms"
+            state={{ signupConsents: consents }}
+            aria-label="뒤로"
+            className={styles.backLink}
+          >
             <svg
               width="22"
               height="22"
@@ -236,33 +235,11 @@ export default function Signup() {
               </span>
             )}
           </label>
-          <label className={styles.consent}>
-            <input
-              type="checkbox"
-              name="termsConsent"
-              required
-              className={styles.checkbox}
-              aria-invalid={invalidConsent === "termsConsent"}
-              onChange={handleConsentChange}
-            />
-            <span>[필수] 이용약관 및 개인정보 처리 안내 확인</span>
-          </label>
-          <label className={styles.consent}>
-            <input
-              type="checkbox"
-              name="aiConsent"
-              required
-              className={styles.checkbox}
-              aria-invalid={invalidConsent === "aiConsent"}
-              onChange={handleConsentChange}
-            />
-            <span>[필수] 대화 상대가 실제 인물이 아닌 AI임을 확인했어요</span>
-          </label>
           {error && <div role="alert" className={styles.formError}>{error}</div>}
         </div>
         <div className={styles.footer}>
           <div className={styles.actions}>
-            <Link to="/start" className={styles.cancelButton}>
+            <Link to="/signup/terms" state={{ signupConsents: consents }} className={styles.cancelButton}>
               취소
             </Link>
             <button type="submit" disabled={isSubmitting || isCheckingEmail} className={styles.signupButton}>
