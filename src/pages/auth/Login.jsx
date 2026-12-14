@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { authErrorMessage, hasActiveSession, login } from "../../api/auth/authApi.js";
+import { subscribeToSession } from "../../api/authInterceptor.js";
 import styles from "./Login.module.css";
 
 // MAJU Login 화면
@@ -8,7 +9,7 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [emailError, setEmailError] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(hasActiveSession);
+  const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
   function handleInvalid(event) {
     const email = event.currentTarget.elements.namedItem("email");
@@ -42,7 +43,6 @@ export default function Login() {
         fields.has("remember"),
       );
       form.reset();
-      setIsLoggedIn(true);
     } catch (error) {
       setError(authErrorMessage(error));
     } finally {

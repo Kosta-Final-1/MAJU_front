@@ -1,30 +1,80 @@
 const SESSION_KEY = "maju.auth";
+const SESSION_CHANGED_EVENT = "maju:session-changed";
+const MAX_TIMEOUT = 2_147_483_647;
 
-export function getAccessToken() {
-  for (const storageName of ["sessionStorage", "localStorage"]) {
-    try {
-      const session = JSON.parse(window[storageName].getItem(SESSION_KEY));
-      if (typeof session?.accessToken === "string" && session.expiresAt > Date.now()) {
-        return session.accessToken;
-      }
-    } catch {
-      // Try the other storage when this one is unavailable or has invalid data.
+const readSession = (storageName) => {
+  try {
+    const session = JSON.parse(window[storageName].getItem(SESSION_KEY));
+    if (typeof session?.accessToken === "string" && session.accessToken.trim() &&
+        Number.isFinite(session.expiresAt)) {
+      return session;
     }
+  } catch {
+    // The other storage can still contain an available session.
   }
   return null;
+};
+
+const getActiveSession = () => {
+  const tabSession = readSession("sessionStorage");
+  const sharedSession = readSession("localStorage");
+  const now = Date.now();
+
+  if (sharedSession &&
+      (sharedSession.savedAt ?? 0) > (tabSession?.savedAt ?? 0)) {
+    return sharedSession.expiresAt > now ? sharedSession : null;
+  }
+  if (tabSession?.expiresAt > now) return tabSession;
+  return sharedSession?.expiresAt > now ? sharedSession : null;
+};
+
+export function getAccessToken() {
+  return getActiveSession()?.accessToken ?? null;
+}
+
+export function subscribeToSession(onChange) {
+  let timer;
+
+  const scheduleExpiration = () => {
+    clearTimeout(timer);
+    const session = getActiveSession();
+    if (session) {
+      timer = setTimeout(refresh, Math.min(MAX_TIMEOUT, Math.max(0, session.expiresAt - Date.now())));
+    }
+  };
+
+  const refresh = () => {
+    scheduleExpiration();
+    onChange();
+  };
+
+  const handleStorage = (event) => {
+    if (event.key === SESSION_KEY || event.key === null) refresh();
+  };
+
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(SESSION_CHANGED_EVENT, refresh);
+  window.addEventListener("focus", refresh);
+  scheduleExpiration();
+
+  return () => {
+    clearTimeout(timer);
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(SESSION_CHANGED_EVENT, refresh);
+    window.removeEventListener("focus", refresh);
+  };
 }
 
 export function saveAccessToken(accessToken, expiresIn, remember) {
   const storage = remember ? window.localStorage : window.sessionStorage;
-  const previousStorage = remember ? window.sessionStorage : window.localStorage;
+  const savedAt = Date.now();
   storage.setItem(
     SESSION_KEY,
-    JSON.stringify({
-      accessToken,
-      expiresAt: Date.now() + expiresIn * 1000,
-    }),
+    JSON.stringify({ accessToken, expiresAt: savedAt + expiresIn * 1000, savedAt }),
   );
-  previousStorage.removeItem(SESSION_KEY);
+
+  if (remember) window.sessionStorage.removeItem(SESSION_KEY);
+  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
 }
 
 export function attachAccessToken(config, requestUrl) {
