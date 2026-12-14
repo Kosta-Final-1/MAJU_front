@@ -266,3 +266,15 @@
 .thirdDot {
   animation-delay: 0.4s;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .backgroundImage,
+  .animatedRow,
+  .typingDot {
+    animation: none;
+  }
+
+  .animatedRow {
+    opacity: 1;
+  }
+}
