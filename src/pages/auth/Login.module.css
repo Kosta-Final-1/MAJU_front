@@ -15,8 +15,8 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
 }
 
 .backLink {
@@ -29,7 +29,7 @@
 
 .headerTitle {
   flex: 1;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 
@@ -39,27 +39,27 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px 20px 20px;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem 1.25rem;
 }
 
 .title {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.4;
 }
 
 .description {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #45627f;
-  margin-top: 4px;
+  margin-top: 0.25rem;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -68,8 +68,8 @@
   border-radius: 12px;
   border: 1px solid #bdc3c7;
   background: #ffffff;
-  padding: 0 14px;
-  font-size: 15px;
+  padding: 0 0.875rem;
+  font-size: 0.9375rem;
   color: #2a364f;
 }
 
@@ -77,14 +77,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #45627f;
 }
 
 .rememberOption {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .checkbox {
@@ -96,32 +96,32 @@
 
 .recoveryNotice {
   color: #45627f;
-  padding: 6px 0;
+  padding: 0.375rem 0;
 }
 
 .helpBox {
-  padding: 12px 14px;
+  padding: 0.75rem 0.875rem;
   border-radius: 12px;
   background: #ebe7df;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: #2a364f;
 }
 
 .previewLink {
   align-self: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #45627f;
   text-decoration: underline;
-  padding: 6px;
+  padding: 0.375rem;
 }
 
 .footer {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 20px 34px;
+  gap: 0.625rem;
+  padding: 0.75rem 1.25rem 2.125rem;
 }
 
 .loginButton {
@@ -130,14 +130,14 @@
   cursor: pointer;
   display: block;
   height: 52px;
-  line-height: 52px;
+  line-height: 3.25rem;
   box-sizing: border-box;
   border-radius: 16px;
   background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
   color: #2a364f;
   font-weight: 700;
   text-align: center;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .loginButton:disabled {
@@ -146,12 +146,12 @@
 
 .formError {
   color: #a03042;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .signupPrompt {
   text-align: center;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #45627f;
 }
 
