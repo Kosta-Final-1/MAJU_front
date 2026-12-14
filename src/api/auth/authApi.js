@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import apiClient from "../apiClient.js";
-import { getAccessToken, saveAccessToken } from "../authInterceptor.js";
+import { getAccessToken, getSharedSessionId, saveAccessToken } from "../authInterceptor.js";
 
 export function hasActiveSession() {
   return Boolean(getAccessToken());
@@ -12,7 +12,11 @@ export async function checkEmailAvailability(email) {
   return data.available;
 }
 
+export class LoginSessionChangedError extends Error {}
+
 export async function login({ id, password }, remember) {
+  if (hasActiveSession()) throw new LoginSessionChangedError();
+  const initialSharedSessionId = getSharedSessionId();
   const { data } = await apiClient.post("/auth/login", { id, password }, { skipAuth: true });
   const { accessToken, tokenType, expiresIn } = data;
   if (
@@ -23,7 +27,11 @@ export async function login({ id, password }, remember) {
     throw new Error("Invalid login response");
   }
 
-  if (!hasActiveSession()) saveAccessToken(accessToken, expiresIn, remember);
+  if (hasActiveSession() || getSharedSessionId() !== initialSharedSessionId) {
+    throw new LoginSessionChangedError();
+  }
+
+  saveAccessToken(accessToken, expiresIn, remember);
 }
 
 export async function signup({ email, password, nickname }) {

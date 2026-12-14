@@ -52,6 +52,12 @@ export function getAccessToken() {
   return getActiveSession()?.accessToken ?? null;
 }
 
+// 시작: authApi.login이 요청 시작과 응답 시점에 호출합니다.
+// 역할: 공유 세션 변경 여부를 비교할 식별자를 반환합니다. 다음: 충돌 여부를 판단합니다.
+export function getSharedSessionId() {
+  return readSession("localStorage")?.sessionId ?? null;
+}
+
 // 시작: authApi.login이 로그인 응답을 검증한 후 호출합니다.
 // 역할: 탭 상태를 먼저 저장하고, 로그인 유지일 때만 공유 토큰을 기록합니다.
 // 다음: 모든 저장이 성공하면 화면에 세션 변경을 알리고, 실패하면 로그인 폼에 오류를 전달합니다.
