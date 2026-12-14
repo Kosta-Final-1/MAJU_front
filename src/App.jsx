@@ -19,6 +19,7 @@ export default function App() {
       <Route path="/signup" element={<Signup />} />
       <Route path="/signup-done" element={<SignupDone />} />
       <Route path="/my" element={<MySettings />} />
+      <Route path="/my/profile" element={<MySettings />} />
     </Routes>
   );
 }
