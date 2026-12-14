@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { authErrorMessage, hasActiveSession, login } from "../../api/auth/authApi.js";
+import { Link, useNavigate } from "react-router-dom";
+import { authErrorMessage, login } from "../../api/auth/authApi.js";
 import styles from "./Login.module.css";
 
 // MAJU Login 화면
@@ -8,7 +8,7 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [emailError, setEmailError] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(hasActiveSession);
+  const navigate = useNavigate();
 
   function handleInvalid(event) {
     const email = event.currentTarget.elements.namedItem("email");
@@ -41,8 +41,7 @@ export default function Login() {
         },
         fields.has("remember"),
       );
-      form.reset();
-      setIsLoggedIn(true);
+      navigate("/my", { replace: true });
     } catch (error) {
       setError(authErrorMessage(error));
     } finally {
@@ -122,11 +121,6 @@ export default function Login() {
           {error && (
             <div role="alert" className={styles.formError}>
               {error}
-            </div>
-          )}
-          {isLoggedIn && (
-            <div role="status" className={styles.signupPrompt}>
-              로그인했어요.
             </div>
           )}
           <button type="submit" disabled={isSubmitting} className={styles.loginButton}>

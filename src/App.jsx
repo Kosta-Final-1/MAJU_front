@@ -6,6 +6,8 @@ import Login from "./pages/auth/Login.jsx";
 import Signup from "./pages/auth/Signup.jsx";
 import SignupDone from "./pages/auth/SignupDone.jsx";
 
+import MySettings from "./pages/member/MySettings.jsx";
+
 // 화면 주소(경로)와 화면 컴포넌트를 연결해요
 export default function App() {
   return (
@@ -16,6 +18,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/signup-done" element={<SignupDone />} />
+      <Route path="/my" element={<MySettings />} />
     </Routes>
   );
 }
