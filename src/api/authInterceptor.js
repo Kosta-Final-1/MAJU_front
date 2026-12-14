@@ -4,7 +4,7 @@ const SHARED_SESSION_KEY = "maju.auth.shared";
 const REJECTED_SESSION_KEY = "maju.auth.rejected";
 const SESSION_REQUIRED_EVENT = "maju:session-required";
 const MAX_TIMEOUT = 2_147_483_647;
-const tabValues = new Map();
+const tabStorageFallback = new Map();
 
 const readSession = (storageName) => {
   try {
@@ -20,19 +20,21 @@ const readSession = (storageName) => {
 };
 
 const readTabValue = (key) => {
+  if (tabStorageFallback.has(key)) return tabStorageFallback.get(key);
+
   try {
-    return window.sessionStorage.getItem(key) ?? tabValues.get(key) ?? null;
+    return window.sessionStorage.getItem(key);
   } catch {
-    return tabValues.get(key) ?? null;
+    return null;
   }
 };
 
 const writeTabValue = (key, token) => {
-  tabValues.set(key, token);
   try {
     window.sessionStorage.setItem(key, token);
+    tabStorageFallback.delete(key);
   } catch {
-    // Keep the binding in memory when browser storage is unavailable.
+    tabStorageFallback.set(key, token);
   }
 };
 
@@ -112,14 +114,13 @@ export function subscribeToSession(onChange) {
 
 export function saveAccessToken(accessToken, expiresIn, remember) {
   const storage = remember ? window.localStorage : window.sessionStorage;
-  const savedAt = Date.now();
   storage.setItem(
     SESSION_KEY,
-    JSON.stringify({ accessToken, expiresAt: savedAt + expiresIn * 1000, savedAt }),
+    JSON.stringify({ accessToken, expiresAt: Date.now() + expiresIn * 1000 }),
   );
 
   window.sessionStorage.removeItem(REJECTED_SESSION_KEY);
-  tabValues.delete(REJECTED_SESSION_KEY);
+  tabStorageFallback.delete(REJECTED_SESSION_KEY);
   if (remember) {
     writeTabValue(SHARED_SESSION_KEY, accessToken);
     window.sessionStorage.removeItem(SESSION_KEY);
