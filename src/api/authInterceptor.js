@@ -1,6 +1,10 @@
 const SESSION_KEY = "maju.auth";
 const SESSION_CHANGED_EVENT = "maju:session-changed";
+const SHARED_SESSION_KEY = "maju.auth.shared";
+const REJECTED_SESSION_KEY = "maju.auth.rejected";
+const SESSION_REQUIRED_EVENT = "maju:session-required";
 const MAX_TIMEOUT = 2_147_483_647;
+const tabValues = new Map();
 
 const readSession = (storageName) => {
   try {
@@ -15,16 +19,58 @@ const readSession = (storageName) => {
   return null;
 };
 
+const readTabValue = (key) => {
+  try {
+    return window.sessionStorage.getItem(key) ?? tabValues.get(key) ?? null;
+  } catch {
+    return tabValues.get(key) ?? null;
+  }
+};
+
+const writeTabValue = (key, token) => {
+  tabValues.set(key, token);
+  try {
+    window.sessionStorage.setItem(key, token);
+  } catch {
+    // Keep the binding in memory when browser storage is unavailable.
+  }
+};
+
+export function bindSharedSession() {
+  if (readSession("sessionStorage") || readTabValue(SHARED_SESSION_KEY)) return;
+
+  const session = readSession("localStorage");
+  if (session?.expiresAt > Date.now()) {
+    writeTabValue(SHARED_SESSION_KEY, session.accessToken);
+  }
+}
+
 const getActiveSession = () => {
   const tabSession = readSession("sessionStorage");
   const sharedSession = readSession("localStorage");
-  const latestSession = tabSession &&
-    (tabSession.savedAt ?? 0) >= (sharedSession?.savedAt ?? 0)
-    ? tabSession
-    : sharedSession;
+  const boundToken = readTabValue(SHARED_SESSION_KEY);
+  const session = tabSession ?? (boundToken && boundToken !== sharedSession?.accessToken
+    ? null
+    : sharedSession);
 
-  return latestSession?.expiresAt > Date.now() ? latestSession : null;
+  return session?.expiresAt > Date.now() &&
+    session.accessToken !== readTabValue(REJECTED_SESSION_KEY) ? session : null;
 };
+
+export function subscribeToSessionRequired(onRequired) {
+  window.addEventListener(SESSION_REQUIRED_EVENT, onRequired);
+  return () => window.removeEventListener(SESSION_REQUIRED_EVENT, onRequired);
+}
+
+const requireSession = () => window.dispatchEvent(new Event(SESSION_REQUIRED_EVENT));
+
+export function rejectAccessToken(token) {
+  if (!token || token !== getAccessToken()) return;
+
+  writeTabValue(REJECTED_SESSION_KEY, token);
+  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+  requireSession();
+}
 
 export function getAccessToken() {
   return getActiveSession()?.accessToken ?? null;
@@ -42,6 +88,7 @@ export function subscribeToSession(onChange) {
   };
 
   const refresh = () => {
+    bindSharedSession();
     scheduleExpiration();
     onChange();
   };
@@ -71,7 +118,12 @@ export function saveAccessToken(accessToken, expiresIn, remember) {
     JSON.stringify({ accessToken, expiresAt: savedAt + expiresIn * 1000, savedAt }),
   );
 
-  if (remember) window.sessionStorage.removeItem(SESSION_KEY);
+  window.sessionStorage.removeItem(REJECTED_SESSION_KEY);
+  tabValues.delete(REJECTED_SESSION_KEY);
+  if (remember) {
+    writeTabValue(SHARED_SESSION_KEY, accessToken);
+    window.sessionStorage.removeItem(SESSION_KEY);
+  }
   window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
 }
 
@@ -80,7 +132,14 @@ export function attachAccessToken(config, requestUrl) {
   const url = new URL(requestUrl, window.location.origin);
   if (url.origin !== window.location.origin) return config;
 
+  bindSharedSession();
   const token = getAccessToken();
-  if (token) config.headers.set("Authorization", `Bearer ${token}`);
+  if (!token) {
+    requireSession();
+    throw new Error("An active session is required");
+  }
+
+  config.majuSessionToken = token;
+  config.headers.set("Authorization", `Bearer ${token}`);
   return config;
 }

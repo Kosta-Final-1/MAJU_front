@@ -1,0 +1,19 @@
+.page {
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  min-height: min(100dvh, 844px);
+  padding: 2rem 1.25rem;
+  background: #f3f1ed;
+  color: #2a364f;
+}
+
+.page h1 {
+  font-size: 1.375rem;
+}
+
+.page a {
+  display: inline-block;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(90deg, #bed5eb, #ded0e9);
+}
