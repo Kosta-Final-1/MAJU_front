@@ -18,14 +18,12 @@ const readSession = (storageName) => {
 const getActiveSession = () => {
   const tabSession = readSession("sessionStorage");
   const sharedSession = readSession("localStorage");
-  const now = Date.now();
+  const latestSession = tabSession &&
+    (tabSession.savedAt ?? 0) >= (sharedSession?.savedAt ?? 0)
+    ? tabSession
+    : sharedSession;
 
-  if (sharedSession &&
-      (sharedSession.savedAt ?? 0) > (tabSession?.savedAt ?? 0)) {
-    return sharedSession.expiresAt > now ? sharedSession : null;
-  }
-  if (tabSession?.expiresAt > now) return tabSession;
-  return sharedSession?.expiresAt > now ? sharedSession : null;
+  return latestSession?.expiresAt > Date.now() ? latestSession : null;
 };
 
 export function getAccessToken() {
