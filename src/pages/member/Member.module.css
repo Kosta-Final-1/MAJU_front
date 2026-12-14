@@ -98,3 +98,65 @@
 .error {
   color: #9b263c;
 }
+
+.email, .metrics dt, .tile small {
+  color: #45627f;
+  font-size: 0.8125rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 1rem;
+  padding: 0.75rem 0;
+  border-radius: 0.875rem;
+  background: linear-gradient(110deg, #aacbea, #d5c2e4);
+  text-align: center;
+}
+
+.metrics div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+}
+
+.metrics dd {
+  margin: 0;
+}
+
+.group {
+  margin-bottom: 1rem;
+}
+
+.group h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  min-height: 5.375rem;
+  padding: 0.75rem;
+  border-radius: 0.875rem;
+  background: #fff;
+  font-size: 0.875rem;
+}
+
+.tileIcon {
+  color: #45627f;
+  font-size: 1.125rem;
+  line-height: 1;
+}

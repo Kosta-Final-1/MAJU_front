@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { Link, Outlet, useMatch } from "react-router-dom";
 import { hasActiveSession } from "../../api/auth/authApi.js";
 import { getProfile } from "../../api/member/memberApi.js";
+import SettingsMenu from "./SettingsMenu.jsx";
 import styles from "./Member.module.css";
 
 export default function MySettings() {
@@ -31,7 +32,7 @@ export default function MySettings() {
     <main className={`phone ${styles.page}`}>
       <header className={styles.header}>
         <Link to={isEditing ? "/my" : "/start"} aria-label="뒤로 가기">‹</Link>
-        <h1>{isEditing ? "회원정보 수정" : "마이 설정"}</h1>
+        <h1>{isEditing ? "나의 정보" : "마이 설정"}</h1>
       </header>
       {needsLogin ? (
         <>
@@ -53,22 +54,7 @@ export default function MySettings() {
           onUnauthorized: () => setError("login"),
         }} />
       ) : profile ? (
-        <>
-          <div className={styles.summary}>
-            <span className={styles.avatar} aria-hidden="true">
-              {Array.from(profile.nickname)[0]}
-            </span>
-            <div><strong>{profile.nickname}</strong><div>{profile.email}</div></div>
-          </div>
-          <section className={styles.card}>
-            <h2>나의 정보</h2>
-            <dl>
-              <dt>이메일</dt><dd>{profile.email}</dd>
-              <dt>닉네임</dt><dd>{profile.nickname}</dd>
-            </dl>
-            <Link className={styles.action} to="/my/profile/edit">회원정보 수정</Link>
-          </section>
-        </>
+        <SettingsMenu profile={profile} />
       ) : <p role="status">회원정보를 불러오는 중이에요.</p>}
     </main>
   );
