@@ -58,7 +58,7 @@ export default function MySettings() {
             <dt>닉네임</dt>
             <dd>{profile.nickname}</dd>
             <dt>생일</dt>
-            <dd>—</dd>
+            <dd>미등록</dd>
           </dl>
         ) : profile && isInterests ? (
           <Interests memberId={profile.id} />

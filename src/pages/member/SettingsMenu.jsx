@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import styles from "./Member.module.css";
 
 const SETTINGS_GROUPS = [
@@ -35,9 +36,9 @@ export default function SettingsMenu({ profile }) {
         </div>
       </div>
       <dl className={styles.metrics}>
-        {["페르소나", "내 생일", "함께한 날"].map((label) => (
-          <div key={label}><dt>{label}</dt><dd aria-label="정보 없음">—</dd></div>
-        ))}
+        <div><dt>페르소나</dt><dd aria-label="정보 없음">—</dd></div>
+        <div><dt>내 생일</dt><dd>미등록</dd></div>
+        <div><dt>함께한 날</dt><dd>{formatDaysTogether(profile.createdAt)}</dd></div>
       </dl>
       {SETTINGS_GROUPS.map(({ title, columns, items, compact }) => (
         <section className={styles.group} key={title}>
