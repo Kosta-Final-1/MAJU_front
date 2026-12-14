@@ -15,7 +15,11 @@ export async function checkEmailAvailability(email) {
 export async function login({ id, password }, remember) {
   const { data } = await apiClient.post("/auth/login", { id, password }, { skipAuth: true });
   const { accessToken, tokenType, expiresIn } = data;
-  if (!accessToken || tokenType?.toLowerCase() !== "bearer" || !(expiresIn > 0)) {
+  if (
+    typeof accessToken !== "string" || !accessToken.trim() ||
+    typeof tokenType !== "string" || tokenType.toLowerCase() !== "bearer" ||
+    !Number.isFinite(expiresIn) || expiresIn <= 0
+  ) {
     throw new Error("Invalid login response");
   }
 
