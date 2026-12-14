@@ -55,7 +55,7 @@ export default function SignupTerms() {
   return (
     <main className={`phone ${styles.page}`}>
       <header className={styles.header}>
-        <Link to="/login" aria-label="뒤로 가기">‹</Link>
+        <Link to="/login" state={{ fromApp: true }} aria-label="뒤로 가기">‹</Link>
         <h1>약관 동의</h1>
       </header>
       <form className={styles.form} onSubmit={handleSubmit}>

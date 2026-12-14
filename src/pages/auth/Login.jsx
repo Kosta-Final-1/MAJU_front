@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { authErrorMessage, hasActiveSession, login } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
 import styles from "./Login.module.css";
@@ -9,6 +9,7 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [emailError, setEmailError] = useState("");
+  const { state } = useLocation();
   const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
   function handleInvalid(event) {
@@ -28,7 +29,7 @@ export default function Login() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || hasActiveSession()) return;
 
     const form = event.currentTarget;
     const fields = new FormData(form);
@@ -48,6 +49,10 @@ export default function Login() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (isLoggedIn || state?.fromApp !== true) {
+    return <Navigate to="/start" replace />;
   }
 
   return (
@@ -122,11 +127,6 @@ export default function Login() {
           {error && (
             <div role="alert" className={styles.formError}>
               {error}
-            </div>
-          )}
-          {isLoggedIn && (
-            <div role="status" className={styles.signupPrompt}>
-              로그인했어요.
             </div>
           )}
           <button type="submit" disabled={isSubmitting} className={styles.loginButton}>

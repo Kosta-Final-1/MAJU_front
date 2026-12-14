@@ -67,7 +67,7 @@ export default function SignupDone() {
             <Link to="/start" className={styles.cancelButton}>
               취소
             </Link>
-            <Link to="/login" className={styles.signupButton}>
+            <Link to="/login" state={{ fromApp: true }} className={styles.signupButton}>
               가입하기
             </Link>
           </div>
@@ -87,7 +87,13 @@ export default function SignupDone() {
               <br />
               마주하는 시간을 시작해 볼까요?
             </div>
-            <Link to="/login" replace ref={focusConfirmation} className={styles.confirmButton}>
+            <Link
+              to="/login"
+              state={{ fromApp: true }}
+              replace
+              ref={focusConfirmation}
+              className={styles.confirmButton}
+            >
               확인
             </Link>
           </div>

@@ -23,7 +23,7 @@ export async function login({ id, password }, remember) {
     throw new Error("Invalid login response");
   }
 
-  saveAccessToken(accessToken, expiresIn, remember);
+  if (!hasActiveSession()) saveAccessToken(accessToken, expiresIn, remember);
 }
 
 export async function signup({ email, password, nickname }) {
