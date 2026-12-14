@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { authErrorMessage, login } from "../../api/auth/authApi.js";
 import styles from "./Login.module.css";
 
@@ -9,6 +9,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [emailError, setEmailError] = useState("");
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   function handleInvalid(event) {
     const email = event.currentTarget.elements.namedItem("email");
@@ -118,6 +119,9 @@ export default function Login() {
           </div>
         </div>
         <div className={styles.footer}>
+          {state?.passwordChanged && (
+            <div role="status">비밀번호를 변경했어요. 다시 로그인해 주세요.</div>
+          )}
           {error && (
             <div role="alert" className={styles.formError}>
               {error}

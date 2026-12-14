@@ -36,3 +36,8 @@ export function attachAccessToken(config, requestUrl) {
   if (token) config.headers.set("Authorization", `Bearer ${token}`);
   return config;
 }
+
+export function clearAccessToken() {
+  window.sessionStorage.removeItem(SESSION_KEY);
+  window.localStorage.removeItem(SESSION_KEY);
+}

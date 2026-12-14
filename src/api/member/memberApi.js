@@ -4,3 +4,8 @@ export async function getProfile(signal) {
   const { data } = await apiClient.get("/members/me", { signal });
   return data;
 }
+
+export async function updateProfile(changes) {
+  const { data } = await apiClient.patch("/members/me", changes);
+  return data;
+}
