@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { Link, useMatch } from "react-router-dom";
 import { hasActiveSession } from "../../api/auth/authApi.js";
 import { getProfile } from "../../api/member/memberApi.js";
+import Interests from "./Interests.jsx";
 import SettingsMenu from "./SettingsMenu.jsx";
 import styles from "./Member.module.css";
 
@@ -11,6 +12,8 @@ export default function MySettings() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const isProfile = Boolean(useMatch("/my/profile"));
+  const isInterests = Boolean(useMatch("/my/interests"));
+  const title = isInterests ? "관심사 · 선톡" : isProfile ? "나의 정보" : "마이 설정";
   const isSignedIn = hasActiveSession();
 
   useEffect(() => {
@@ -31,8 +34,8 @@ export default function MySettings() {
   return (
     <main className={`phone ${styles.page}`}>
       <header className={styles.header}>
-        <Link to={isProfile ? "/my" : "/start"} aria-label="뒤로 가기">‹</Link>
-        <h1>{isProfile ? "나의 정보" : "마이 설정"}</h1>
+        <Link to={isProfile || isInterests ? "/my" : "/start"} aria-label="뒤로 가기">‹</Link>
+        <h1>{title}</h1>
       </header>
       {needsLogin ? (
         <>
@@ -53,7 +56,11 @@ export default function MySettings() {
           <dd>{profile.email}</dd>
           <dt>닉네임</dt>
           <dd>{profile.nickname}</dd>
+          <dt>생일</dt>
+          <dd>—</dd>
         </dl>
+      ) : profile && isInterests ? (
+        <Interests memberId={profile.id} />
       ) : profile ? (
         <SettingsMenu profile={profile} />
       ) : <p role="status">회원정보를 불러오는 중이에요.</p>}

@@ -4,32 +4,27 @@ import styles from "./Member.module.css";
 const SETTINGS_GROUPS = [
   {
     title: "나의 정보",
-    columns: 3,
-    items: [
-      { title: "프로필", icon: "▧", description: "이메일 · 닉네임", to: "/my/profile" },
-      { title: "닉네임·생일", icon: "♙", description: "닉네임", to: "/my/profile" },
-      { title: "관심사", icon: "♡" },
-    ],
-  },
-  {
-    title: "알림",
     columns: 2,
-    items: [{ title: "선톡 시간대", icon: "◷" }, { title: "알림 목록", icon: "♧" }],
+    items: [
+      { title: "프로필", icon: "▧", description: "닉네임 · 생일", to: "/my/profile" },
+      { title: "관심사", icon: "♡", description: "관심사 · 선톡 시간대", to: "/my/interests" },
+    ],
   },
   { title: "나의 날", columns: 1, items: [{ title: "나의 날", icon: "▦" }] },
-  {
-    title: "구독·결제",
-    columns: 3,
-    items: [
-      { title: "구독 관리", icon: "▤" },
-      { title: "결제 내역", icon: "☷" },
-      { title: "페르소나 선택", icon: "◎" },
-    ],
-  },
   {
     title: "계정",
     columns: 2,
     items: [{ title: "로그아웃", icon: "↪" }, { title: "회원 탈퇴", icon: "−" }],
+  },
+  {
+    title: "추후 개발 예정",
+    columns: 2,
+    items: [
+      { title: "알림 목록", icon: "♧" },
+      { title: "구독 관리", icon: "▤" },
+      { title: "결제 내역", icon: "☷" },
+      { title: "페르소나 선택", icon: "◎" },
+    ],
   },
 ];
 
