@@ -1,14 +1,23 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { authErrorMessage, login } from "../../api/auth/authApi.js";
+import { useState, useSyncExternalStore } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import {
+  authErrorMessage,
+  hasActiveSession,
+  login,
+  LoginSessionChangedError,
+} from "../../api/auth/authApi.js";
+import { subscribeToSession } from "../../api/authInterceptor.js";
 import styles from "./Login.module.css";
 
 // MAJU Login 화면
 export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [hasSessionConflict, setHasSessionConflict] = useState(false);
   const [emailError, setEmailError] = useState("");
+  const { state } = useLocation();
   const navigate = useNavigate();
+  const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
   function handleInvalid(event) {
     const email = event.currentTarget.elements.namedItem("email");
@@ -33,20 +42,30 @@ export default function Login() {
     const fields = new FormData(form);
     setIsSubmitting(true);
     setError("");
+    setHasSessionConflict(false);
     try {
       await login(
         {
           id: fields.get("email").trim(),
           password: fields.get("password"),
         },
-        fields.has("remember"),
+        fields.has("remember"), //로그인 유지 여부
       );
       navigate("/my", { replace: true });
     } catch (error) {
+      if (error instanceof LoginSessionChangedError) {
+        form.elements.namedItem("password").value = "";
+        setHasSessionConflict(true);
+        return;
+      }
       setError(authErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (state?.fromApp !== true || (isLoggedIn && !isSubmitting && !hasSessionConflict)) {
+    return <Navigate to="/start" replace />;
   }
 
   return (
@@ -112,23 +131,33 @@ export default function Login() {
               <input type="checkbox" name="remember" className={styles.checkbox} />
               로그인 상태 유지
             </label>
-            <Link to="/login" className={styles.recoveryLink}>
-              비밀번호 찾기
-            </Link>
+            <span className={styles.recoveryNotice}>비밀번호 찾기 준비 중</span>
           </div>
         </div>
         <div className={styles.footer}>
+          {hasSessionConflict && (
+            <div role="alert" className={styles.formError}>
+              다른 탭에서 로그인 상태가 변경되어 이 로그인 요청을 완료하지 않았어요.
+              {isLoggedIn
+                ? " 시작 화면에서 현재 로그인 상태를 확인해 주세요."
+                : " 다시 시도해 주세요."}
+            </div>
+          )}
           {error && (
             <div role="alert" className={styles.formError}>
               {error}
             </div>
           )}
-          <button type="submit" disabled={isSubmitting} className={styles.loginButton}>
+          <button
+            type="submit"
+            disabled={isSubmitting || isLoggedIn}
+            className={styles.loginButton}
+          >
             {isSubmitting ? "로그인 중…" : "로그인"}
           </button>
           <div className={styles.signupPrompt}>
             처음이세요?{" "}
-            <Link to="/signup" className={styles.signupLink}>
+            <Link to="/signup/terms" className={styles.signupLink}>
               회원가입
             </Link>
           </div>

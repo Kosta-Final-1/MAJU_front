@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { isAxiosError } from "axios";
 import { Link, useMatch } from "react-router-dom";
 import { hasActiveSession } from "../../api/auth/authApi.js";
+import { subscribeToSession } from "../../api/authInterceptor.js";
 import { getProfile } from "../../api/member/memberApi.js";
 import ProfileDetails from "../../components/member/ProfileDetails.jsx";
 import Interests from "./Interests.jsx";
@@ -15,14 +16,16 @@ export default function MySettings() {
   const isProfile = Boolean(useMatch("/my/profile"));
   const isInterests = Boolean(useMatch("/my/interests"));
   const title = isInterests ? "관심사 · 선톡" : isProfile ? "나의 정보" : "마이 설정";
-  const isSignedIn = hasActiveSession();
+  const isSignedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
   useEffect(() => {
     if (!isSignedIn) return;
     const controller = new AbortController();
 
     getProfile(controller.signal)
-      .then(setProfile)
+      .then((data) => {
+        if (!controller.signal.aborted) setProfile(data);
+      })
       .catch((cause) => {
         if (controller.signal.aborted) return;
         const status = isAxiosError(cause) ? cause.response?.status : undefined;
@@ -46,7 +49,7 @@ export default function MySettings() {
         {needsLogin ? (
           <>
             <p>회원정보를 보려면 로그인해 주세요.</p>
-            <Link className={styles.action} to="/login" replace>
+            <Link className={styles.action} to="/login" state={{ fromApp: true }} replace>
               로그인
             </Link>
           </>
