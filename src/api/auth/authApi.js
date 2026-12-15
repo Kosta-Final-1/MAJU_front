@@ -2,6 +2,11 @@ import { isAxiosError } from "axios";
 import apiClient from "../apiClient.js";
 import { getAccessToken, getSharedSessionId, saveAccessToken } from "../authInterceptor.js";
 
+/**
+ * 여기서 하는 작업은 auth에 관련된 작업
+ * 이메일 중복확인을 요청, 로그인, 회원가입
+ */
+
 export function hasActiveSession() {
   return Boolean(getAccessToken());
 }
@@ -12,25 +17,33 @@ export async function checkEmailAvailability(email) {
   return data.available;
 }
 
+// customError
 export class LoginSessionChangedError extends Error {}
 
 export async function login({ id, password }, remember) {
   if (hasActiveSession()) throw new LoginSessionChangedError();
   const initialSharedSessionId = getSharedSessionId();
+  // 3번째 인자는 이 요청에서만 사용하는 인자.
+  // ../authInterceptor.js attachAccessToken()에서 첫번째 if에서 확인 -> 로그인 요청은 보내되, 기존 세션 토큰이 안붙게 하기 위함.
   const { data } = await apiClient.post("/auth/login", { id, password }, { skipAuth: true });
   const { accessToken, tokenType, expiresIn } = data;
+
+  //응답 형식 검사
   if (
-    typeof accessToken !== "string" || !accessToken.trim() ||
-    typeof tokenType !== "string" || tokenType.toLowerCase() !== "bearer" ||
-    !Number.isFinite(expiresIn) || expiresIn <= 0
+    typeof accessToken !== "string" ||
+    !accessToken.trim() ||
+    typeof tokenType !== "string" ||
+    tokenType.toLowerCase() !== "bearer" ||
+    !Number.isFinite(expiresIn) ||
+    expiresIn <= 0
   ) {
     throw new Error("Invalid login response");
   }
-
+  // hasActiveSession() 지금 이 탭에 사용할 수 있는 세션이 있는지 확인
+  // getSharedSessionId() 요청을 보내기 전과 후의 getSharedSessionId()의 값 변화가 있는지.
   if (hasActiveSession() || getSharedSessionId() !== initialSharedSessionId) {
     throw new LoginSessionChangedError();
   }
-
   saveAccessToken(accessToken, expiresIn, remember);
 }
 

@@ -1,7 +1,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import {
-  authErrorMessage, hasActiveSession, login, LoginSessionChangedError,
+  authErrorMessage,
+  hasActiveSession,
+  login,
+  LoginSessionChangedError,
 } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
 import styles from "./Login.module.css";
@@ -45,7 +48,7 @@ export default function Login() {
           id: fields.get("email").trim(),
           password: fields.get("password"),
         },
-        fields.has("remember"),
+        fields.has("remember"), //로그인 유지 여부
       );
       form.reset();
     } catch (error) {
@@ -127,16 +130,16 @@ export default function Login() {
               <input type="checkbox" name="remember" className={styles.checkbox} />
               로그인 상태 유지
             </label>
-            <span className={styles.recoveryNotice}>
-              비밀번호 찾기 준비 중
-            </span>
+            <span className={styles.recoveryNotice}>비밀번호 찾기 준비 중</span>
           </div>
         </div>
         <div className={styles.footer}>
           {hasSessionConflict && (
             <div role="alert" className={styles.formError}>
               다른 탭에서 로그인 상태가 변경되어 이 로그인 요청을 완료하지 않았어요.
-              {isLoggedIn ? " 시작 화면에서 현재 로그인 상태를 확인해 주세요." : " 다시 시도해 주세요."}
+              {isLoggedIn
+                ? " 시작 화면에서 현재 로그인 상태를 확인해 주세요."
+                : " 다시 시도해 주세요."}
             </div>
           )}
           {error && (
@@ -144,7 +147,11 @@ export default function Login() {
               {error}
             </div>
           )}
-          <button type="submit" disabled={isSubmitting || isLoggedIn} className={styles.loginButton}>
+          <button
+            type="submit"
+            disabled={isSubmitting || isLoggedIn}
+            className={styles.loginButton}
+          >
             {isSubmitting ? "로그인 중…" : "로그인"}
           </button>
           <div className={styles.signupPrompt}>
