@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import {
   authErrorMessage,
   hasActiveSession,
@@ -16,7 +16,6 @@ export default function Login() {
   const [hasSessionConflict, setHasSessionConflict] = useState(false);
   const [emailError, setEmailError] = useState("");
   const { state } = useLocation();
-  const navigate = useNavigate();
   const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
   function handleInvalid(event) {
@@ -51,7 +50,6 @@ export default function Login() {
         },
         fields.has("remember"), //로그인 유지 여부
       );
-      navigate("/my", { replace: true });
     } catch (error) {
       if (error instanceof LoginSessionChangedError) {
         form.elements.namedItem("password").value = "";
@@ -64,8 +62,11 @@ export default function Login() {
     }
   }
 
-  if (state?.fromApp !== true || (isLoggedIn && !isSubmitting && !hasSessionConflict)) {
+  if (state?.fromApp !== true) {
     return <Navigate to="/start" replace />;
+  }
+  if (isLoggedIn && !isSubmitting && !hasSessionConflict) {
+    return <Navigate to="/my" replace />;
   }
 
   return (
