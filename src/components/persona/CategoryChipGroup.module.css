@@ -46,3 +46,9 @@
   color: #45627f;
   font-size: 0.8125rem;
 }
+
+.error {
+  margin: 0.375rem 0 0;
+  color: #a03042;
+  font-size: 0.75rem;
+}

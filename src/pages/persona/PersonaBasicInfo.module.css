@@ -54,6 +54,13 @@
   font-size: 0.9375rem;
 }
 
+.error {
+  margin: 0;
+  color: #a03042;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
 /* 불러오는 중·실패 문구도 칩 자리와 같은 위치에 구분선과 함께 보인다. */
 .status {
   margin: 0;
