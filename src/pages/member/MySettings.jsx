@@ -34,7 +34,7 @@ export default function MySettings() {
       .catch((cause) => {
         if (controller.signal.aborted) return;
         const status = isAxiosError(cause) ? cause.response?.status : undefined;
-        setError(status === 401 || status === 403 ? "login" : "request");
+        setError(status === 401 ? "login" : "request");
       });
 
     return () => controller.abort();

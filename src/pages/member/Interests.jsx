@@ -29,7 +29,7 @@ export default function Interests({ memberId }) {
   const [error, setError] = useState("");
   const availableInterests = [...new Set([...INTERESTS, ...settings.interests])];
 
-  function handleInterestChange(interest, isChecked) {
+  const handleInterestChange = (interest, isChecked) => {
     setInterestError("");
     setSettings((previous) => ({
       ...previous,
@@ -37,9 +37,9 @@ export default function Interests({ memberId }) {
         ? [...new Set([...previous.interests, interest])]
         : previous.interests.filter((value) => value !== interest),
     }));
-  }
+  };
 
-  function handleAddInterest() {
+  const handleAddInterest = () => {
     const interest = input.trim().replace(/\s+/g, " ");
     if (!interest) {
       setInterestError("관심사를 입력해 주세요.");
@@ -53,18 +53,18 @@ export default function Interests({ memberId }) {
     const preset = INTERESTS.find((value) => value.toLowerCase() === interest.toLowerCase());
     handleInterestChange(preset ?? interest, true);
     setInput("");
-  }
+  };
 
-  function handleTimeChange(event) {
+  const handleTimeChange = (event) => {
     const { name, value } = event.target;
     const hour = Number(value);
     setSettings((previous) => {
       if (name === "start") return { ...previous, start: Math.min(hour, previous.end - 1) };
       return { ...previous, end: Math.max(hour, previous.start + 1) };
     });
-  }
+  };
 
-  function handleSubmit(event) {
+  const handleSubmit = (event) => {
     event.preventDefault();
     if (input.trim()) {
       setInterestError("입력한 관심사를 추가한 뒤 저장해 주세요.");
@@ -83,7 +83,7 @@ export default function Interests({ memberId }) {
     } catch {
       setError("이 브라우저에서 변경사항을 저장하지 못했어요.");
     }
-  }
+  };
 
   return (
     <form className={interestStyles.form} onSubmit={handleSubmit}>
