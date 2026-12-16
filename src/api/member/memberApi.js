@@ -10,3 +10,7 @@ export async function updateProfile(changes) {
   const { data } = await apiClient.patch("/members/me", changes);
   return data;
 }
+
+export async function changePassword(currentPassword, newPassword) {
+  await apiClient.patch("/members/me/password", { currentPassword, newPassword });
+}

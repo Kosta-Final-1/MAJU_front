@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { updateProfile } from "../../api/member/memberApi.js";
+import { changePassword, updateProfile } from "../../api/member/memberApi.js";
 import styles from "./Member.module.css";
 
 const PASSWORD_PATTERN = "[A-Za-z0-9]{4,30}";
@@ -11,6 +11,8 @@ export default function ProfileEdit({ profile, onUpdate }) {
   const [isChangingPassword, setIsChangingPassword] = useState(state?.changePassword === true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordChanged, setPasswordChanged] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
@@ -27,15 +29,7 @@ export default function ProfileEdit({ profile, onUpdate }) {
 
     const changes = {};
     if (nickname !== profile.nickname) changes.nickname = nickname;
-    if (isChangingPassword) {
-      const newPassword = fields.get("newPassword");
-      if (newPassword !== fields.get("passwordConfirmation")) {
-        setError("새 비밀번호와 비밀번호 확인이 일치하지 않아요.");
-        return;
-      }
-      changes.currentPassword = fields.get("currentPassword");
-      changes.newPassword = newPassword;
-    }
+
     if (!Object.keys(changes).length) {
       navigate("/my/profile", { replace: true });
       return;
@@ -50,10 +44,39 @@ export default function ProfileEdit({ profile, onUpdate }) {
     } catch (cause) {
       const response = isAxiosError(cause) ? cause.response : undefined;
       if (response?.status === 401) return;
-      setError(
+      setError("변경사항을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (event) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const newPassword = fields.get("newPassword");
+    setPasswordChanged(false);
+    if (newPassword !== fields.get("passwordConfirmation")) {
+      setPasswordError("새 비밀번호와 비밀번호 확인이 일치하지 않아요.");
+      return;
+    }
+
+    setPasswordError("");
+    setIsSubmitting(true);
+    try {
+      await changePassword(fields.get("currentPassword"), newPassword);
+      form.reset();
+      setPasswordChanged(true);
+      setIsChangingPassword(false);
+    } catch (cause) {
+      const response = isAxiosError(cause) ? cause.response : undefined;
+      if (response?.status === 401) return;
+      setPasswordError(
         response?.data?.code === "INVALID_CURRENT_PASSWORD"
           ? "현재 비밀번호를 확인해 주세요."
-          : "변경사항을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.",
+          : "비밀번호를 변경하지 못했어요. 다시 시도해 주세요.",
       );
     } finally {
       setIsSubmitting(false);
@@ -61,26 +84,46 @@ export default function ProfileEdit({ profile, onUpdate }) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <fieldset className={styles.fields} disabled={isSubmitting}>
-        <div>
-          <strong>이메일</strong>
-          <div>{profile.email}</div>
+    <>
+      <form onSubmit={handleSubmit}>
+        <fieldset className={styles.fields} disabled={isSubmitting}>
+          <div>
+            <strong>이메일</strong>
+            <div>{profile.email}</div>
+          </div>
+          <label>
+            닉네임
+            <input name="nickname" defaultValue={profile.nickname} required />
+          </label>
+        </fieldset>
+        {error && (
+          <p role="alert" className={styles.error}>
+            {error}
+          </p>
+        )}
+        <div className={styles.actions}>
+          {!isSubmitting && <Link to="/my/profile">취소</Link>}
+          <button className={styles.action} type="submit" disabled={isSubmitting}>
+            프로필 저장
+          </button>
         </div>
-        <label>
-          닉네임
-          <input name="nickname" defaultValue={profile.nickname} required />
-        </label>
-        <label className={styles.toggle}>
-          <input
-            type="checkbox"
-            checked={isChangingPassword}
-            onChange={(event) => setIsChangingPassword(event.target.checked)}
-          />
-          비밀번호 변경
-        </label>
-        {isChangingPassword && (
-          <>
+      </form>
+      <label className={styles.toggle}>
+        <input
+          type="checkbox"
+          checked={isChangingPassword}
+          disabled={isSubmitting}
+          onChange={(event) => {
+            setIsChangingPassword(event.target.checked);
+            setPasswordError("");
+            setPasswordChanged(false);
+          }}
+        />
+        비밀번호 변경
+      </label>
+      {isChangingPassword && (
+        <form onSubmit={handlePasswordSubmit}>
+          <fieldset className={styles.fields} disabled={isSubmitting}>
             <p>비밀번호는 영문 또는 숫자 4~30자로 입력해 주세요.</p>
             <label>
               현재 비밀번호
@@ -112,20 +155,16 @@ export default function ProfileEdit({ profile, onUpdate }) {
                 required
               />
             </label>
-          </>
-        )}
-      </fieldset>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
+          </fieldset>
+          {passwordError && <p role="alert" className={styles.error}>{passwordError}</p>}
+          <div className={styles.actions}>
+            <button className={styles.action} type="submit" disabled={isSubmitting}>
+              비밀번호 변경
+            </button>
+          </div>
+        </form>
       )}
-      <div className={styles.actions}>
-        {!isSubmitting && <Link to="/my/profile">취소</Link>}
-        <button className={styles.action} type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "저장 중…" : "변경사항 저장"}
-        </button>
-      </div>
-    </form>
+      {passwordChanged && <p role="status">비밀번호를 변경했어요.</p>}
+    </>
   );
 }
