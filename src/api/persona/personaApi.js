@@ -10,8 +10,7 @@ export async function getPersonaCategories(signal) {
 export async function createPersona(body) {
   const { data } = await apiClient.post("/personas", body);
   //응답이 이상하면 화면 이동전에 여기서 멈추게한다.
-  if (!Number.isInteger(data?.personaId))
-    throw new Error("Invalid persona create response");
+  if (!Number.isInteger(data?.personaId)) throw new Error("Invalid persona create response");
   return data;
 }
 

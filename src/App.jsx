@@ -9,6 +9,7 @@ import SignupTerms from "./pages/auth/SignupTerms.jsx";
 import Signup from "./pages/auth/Signup.jsx";
 import SignupDone from "./pages/auth/SignupDone.jsx";
 import SessionExpired from "./pages/auth/SessionExpired.jsx";
+import PersonaBasicInfo from "./pages/persona/PersonaBasicInfo.jsx";
 
 import MySettings from "./pages/member/MySettings.jsx";
 
@@ -36,6 +37,8 @@ export default function App() {
       <Route path="/my" element={<MySettings />} />
       <Route path="/my/profile" element={<MySettings />} />
       <Route path="/my/interests" element={<MySettings />} />
+      <Route path="/personas/new" element={<PersonaBasicInfo />} />
+      <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo />} />
     </Routes>
   );
 }
