@@ -136,9 +136,6 @@ export default function Login() {
           </div>
         </div>
         <div className={styles.footer}>
-          {state?.passwordChanged && (
-            <div role="status">비밀번호를 변경했어요. 다시 로그인해 주세요.</div>
-          )}
           {hasSessionConflict && (
             <div role="alert" className={styles.formError}>
               다른 탭에서 로그인 상태가 변경되어 이 로그인 요청을 완료하지 않았어요.

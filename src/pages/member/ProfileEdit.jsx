@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { clearAccessToken, getAccessToken } from "../../api/authInterceptor.js";
 import { updateProfile } from "../../api/member/memberApi.js";
 import styles from "./Member.module.css";
 
@@ -44,22 +43,18 @@ export default function ProfileEdit({ profile, onUpdate }) {
 
     setError("");
     setIsSubmitting(true);
-    const requestToken = getAccessToken();
     try {
       const updatedProfile = await updateProfile(changes);
-      if (isChangingPassword) {
-        clearAccessToken(requestToken);
-        navigate("/login", { replace: true, state: { fromApp: true, passwordChanged: true } });
-        return;
-      }
       onUpdate(updatedProfile);
       navigate("/my/profile", { replace: true });
     } catch (cause) {
       const response = isAxiosError(cause) ? cause.response : undefined;
       if (response?.status === 401) return;
-      setError(response?.data?.code === "INVALID_CURRENT_PASSWORD"
-        ? "현재 비밀번호를 확인해 주세요."
-        : "변경사항을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.");
+      setError(
+        response?.data?.code === "INVALID_CURRENT_PASSWORD"
+          ? "현재 비밀번호를 확인해 주세요."
+          : "변경사항을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -90,28 +85,41 @@ export default function ProfileEdit({ profile, onUpdate }) {
             <label>
               현재 비밀번호
               <input
-                name="currentPassword" type="password" autoComplete="current-password"
-                pattern={PASSWORD_PATTERN} required
+                name="currentPassword"
+                type="password"
+                autoComplete="current-password"
+                pattern={PASSWORD_PATTERN}
+                required
               />
             </label>
             <label>
               새 비밀번호
               <input
-                name="newPassword" type="password" autoComplete="new-password"
-                pattern={PASSWORD_PATTERN} required
+                name="newPassword"
+                type="password"
+                autoComplete="new-password"
+                pattern={PASSWORD_PATTERN}
+                required
               />
             </label>
             <label>
               새 비밀번호 확인
               <input
-                name="passwordConfirmation" type="password" autoComplete="new-password"
-                pattern={PASSWORD_PATTERN} required
+                name="passwordConfirmation"
+                type="password"
+                autoComplete="new-password"
+                pattern={PASSWORD_PATTERN}
+                required
               />
             </label>
           </>
         )}
       </fieldset>
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
       <div className={styles.actions}>
         {!isSubmitting && <Link to="/my/profile">취소</Link>}
         <button className={styles.action} type="submit" disabled={isSubmitting}>

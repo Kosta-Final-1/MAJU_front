@@ -181,9 +181,9 @@ export function attachAccessToken(config, requestUrl) {
   return config;
 }
 
-// 현재 탭의 요청에 쓰인 토큰만 무효화하고 로그인 상태를 갱신합니다.
-export function clearAccessToken(token) {
-  if (!token || token !== getAccessToken()) return false;
+// 보호 요청이 401을 반환하면 현재 세션을 무효화하고 재로그인을 안내합니다.
+export function rejectAccessToken(token) {
+  if (!token || token !== getAccessToken()) return;
 
   rejectedToken = token;
   try {
@@ -192,11 +192,5 @@ export function clearAccessToken(token) {
     // 저장에 실패해도 현재 문서에서는 같은 토큰으로 다시 요청하지 않습니다.
   }
   window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
-  return true;
-}
-
-// 보호 요청이 401을 반환하면 현재 세션을 무효화하고 재로그인을 안내합니다.
-export function rejectAccessToken(token) {
-  if (!clearAccessToken(token)) return;
   window.dispatchEvent(new Event(SESSION_REQUIRED_EVENT));
 }
