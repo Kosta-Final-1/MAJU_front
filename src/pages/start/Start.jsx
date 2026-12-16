@@ -60,7 +60,9 @@ export default function Start() {
             <div className={styles.description}>기억과 이야기가 이어지는 곳, MAJU</div>
           </div>
           {isLoggedIn ? (
-            <p className={styles.description} role="status">로그인했어요.</p>
+            <Link to="/my" className={styles.startLink}>
+              마이페이지
+            </Link>
           ) : (
             <Link to="/login" state={{ fromApp: true }} className={styles.startLink}>
               시작하기

@@ -10,6 +10,8 @@ import Signup from "./pages/auth/Signup.jsx";
 import SignupDone from "./pages/auth/SignupDone.jsx";
 import SessionExpired from "./pages/auth/SessionExpired.jsx";
 
+import MySettings from "./pages/member/MySettings.jsx";
+
 // 화면 주소(경로)와 화면 컴포넌트를 연결해요
 export default function App() {
   const navigate = useNavigate();
@@ -31,6 +33,9 @@ export default function App() {
       <Route path="/signup/terms" element={<SignupTerms />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/signup-done" element={<SignupDone />} />
+      <Route path="/my" element={<MySettings />} />
+      <Route path="/my/profile" element={<MySettings />} />
+      <Route path="/my/interests" element={<MySettings />} />
     </Routes>
   );
 }

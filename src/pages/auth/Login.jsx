@@ -50,7 +50,6 @@ export default function Login() {
         },
         fields.has("remember"), //로그인 유지 여부
       );
-      form.reset();
     } catch (error) {
       if (error instanceof LoginSessionChangedError) {
         form.elements.namedItem("password").value = "";
@@ -63,8 +62,11 @@ export default function Login() {
     }
   }
 
-  if (state?.fromApp !== true || (isLoggedIn && !isSubmitting && !hasSessionConflict)) {
+  if (state?.fromApp !== true) {
     return <Navigate to="/start" replace />;
+  }
+  if (isLoggedIn && !isSubmitting && !hasSessionConflict) {
+    return <Navigate to="/my" replace />;
   }
 
   return (
