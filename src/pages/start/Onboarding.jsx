@@ -111,15 +111,19 @@ export default function Onboarding() {
               ></span>
             ))}
           </div>
-          <div className={i === 2 ? styles.hidden : undefined}>
-            <button type="button" onClick={() => go(1)} className={styles.nextButton}>
-              다음
-            </button>
-          </div>
-          <div className={i === 2 ? undefined : styles.hidden}>
-            <Link to="/start" className={styles.startLink}>
-              시작하기
-            </Link>
+          <div className={styles.navigation}>
+            {i > 0 && (
+              <button type="button" onClick={() => go(-1)} className={styles.previousButton}>
+                이전
+              </button>
+            )}
+            {i === 2 ? (
+              <Link to="/start" className={styles.startLink}>시작하기</Link>
+            ) : (
+              <button type="button" onClick={() => go(1)} className={styles.nextButton}>
+                다음
+              </button>
+            )}
           </div>
         </div>
       </div>

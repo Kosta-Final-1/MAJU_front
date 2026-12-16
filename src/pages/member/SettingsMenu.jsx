@@ -1,35 +1,27 @@
 import { Link } from "react-router-dom";
+import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import styles from "./Member.module.css";
 
 const SETTINGS_GROUPS = [
   {
     title: "나의 정보",
-    columns: 3,
+    columns: 2,
     items: [
-      { title: "프로필", icon: "▧", description: "이메일 · 비밀번호", to: "/my/profile/edit" },
-      { title: "닉네임·생일", icon: "♙", description: "닉네임", to: "/my/profile/edit" },
-      { title: "관심사", icon: "♡" },
+      { title: "프로필", icon: "▧", description: "닉네임 · 생일", to: "/my/profile" },
+      { title: "관심사", icon: "♡", description: "관심사 · 선톡 시간대", to: "/my/interests" },
     ],
   },
-  {
-    title: "알림",
-    columns: 2,
-    items: [{ title: "선톡 시간대", icon: "◷" }, { title: "알림 목록", icon: "♧" }],
-  },
   { title: "나의 날", columns: 1, items: [{ title: "나의 날", icon: "▦" }] },
+  { title: "계정", compact: true, items: [{ title: "로그아웃" }, { title: "회원 탈퇴" }] },
   {
-    title: "구독·결제",
-    columns: 3,
+    title: "추후 개발 예정",
+    columns: 2,
     items: [
+      { title: "알림 목록", icon: "♧" },
       { title: "구독 관리", icon: "▤" },
       { title: "결제 내역", icon: "☷" },
       { title: "페르소나 선택", icon: "◎" },
     ],
-  },
-  {
-    title: "계정",
-    columns: 2,
-    items: [{ title: "로그아웃", icon: "↪" }, { title: "회원 탈퇴", icon: "−" }],
   },
 ];
 
@@ -44,17 +36,19 @@ export default function SettingsMenu({ profile }) {
         </div>
       </div>
       <dl className={styles.metrics}>
-        {["페르소나", "내 생일", "함께한 날"].map((label) => (
-          <div key={label}><dt>{label}</dt><dd aria-label="정보 없음">—</dd></div>
-        ))}
+        <div><dt>페르소나</dt><dd aria-label="정보 없음">—</dd></div>
+        <div><dt>내 생일</dt><dd>미 등록</dd></div>
+        <div><dt>함께한 날</dt><dd>{formatDaysTogether(profile.createdAt)}</dd></div>
       </dl>
-      {SETTINGS_GROUPS.map(({ title, columns, items }) => (
+      {SETTINGS_GROUPS.map(({ title, columns, items, compact }) => (
         <section className={styles.group} key={title}>
           <h2>{title}</h2>
-          <ul className={styles.tiles} style={{ "--columns": columns }}>
+          <ul className={compact ? styles.accountItems : styles.tiles} style={{ "--columns": columns }}>
             {items.map(({ title: label, icon, description, to }) => (
               <li key={label}>
-                {to ? (
+                {compact ? (
+                  <span aria-disabled="true">{label}</span>
+                ) : to ? (
                   <Link className={styles.tile} to={to}>
                     <span className={styles.tileIcon} aria-hidden="true">{icon}</span>
                     <strong>{label}</strong>

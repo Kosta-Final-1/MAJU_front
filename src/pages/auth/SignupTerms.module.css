@@ -1,0 +1,163 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 390px);
+  height: min(100dvh, 844px);
+  background: #f3f1ed;
+  color: #2a364f;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.header a {
+  padding: 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+.form {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.content,
+.policyText {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.content::-webkit-scrollbar,
+.policyText::-webkit-scrollbar {
+  display: block;
+  width: 0.375rem;
+}
+
+.content::-webkit-scrollbar-thumb,
+.policyText::-webkit-scrollbar-thumb {
+  border-radius: 1rem;
+  background: #a6a1af;
+}
+
+.content {
+  min-height: 0;
+  flex: 1;
+  padding: 0.5rem 1.25rem 1.25rem;
+}
+
+.content h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.hint,
+.check small,
+.footer p {
+  color: #45627f;
+  font-size: 0.8125rem;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin-block: 0.625rem;
+  padding: 0.75rem;
+  border: 1px solid #e5e1da;
+  border-radius: 0.875rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+.check input {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.125rem 0 0;
+  accent-color: #625681;
+}
+
+.check small {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.policy h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.required,
+.optional {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: #f4e1e5;
+  color: #96384e;
+  font-size: 0.75rem;
+}
+
+.optional {
+  background: #e7dff2;
+  color: #625681;
+}
+
+.policyText {
+  max-height: 15rem;
+  padding: 0.75rem;
+  border: 1px solid #e5e1da;
+  border-radius: 0.875rem;
+  background: #fff;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.policyText p {
+  margin: 0;
+}
+
+.policyText p + p {
+  margin-top: 0.5rem;
+}
+
+.footer {
+  padding: 0.5rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid #e5e1da;
+  text-align: center;
+}
+
+.footer p {
+  margin: 0 0 0.375rem;
+}
+
+.footer button {
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #bed5eb, #ded0e9);
+  color: #2a364f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.footer button:disabled {
+  background: #e5e1da;
+  color: #526079;
+  cursor: default;
+}
