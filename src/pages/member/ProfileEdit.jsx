@@ -2,12 +2,17 @@ import { useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { changePassword, updateProfile } from "../../api/member/memberApi.js";
+import BirthdayPicker from "../../components/birthday/BirthdayPicker.jsx";
 import styles from "./Member.module.css";
 
 const PASSWORD_PATTERN = "[A-Za-z0-9]{4,30}";
 
 export default function ProfileEdit({ profile, onUpdate }) {
   const { state } = useLocation();
+  const [birthdaySelection, setBirthdaySelection] = useState({
+    value: profile.birthday,
+    isPartial: false,
+  });
   const [isChangingPassword, setIsChangingPassword] = useState(state?.changePassword === true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -29,6 +34,12 @@ export default function ProfileEdit({ profile, onUpdate }) {
 
     const changes = {};
     if (nickname !== profile.nickname) changes.nickname = nickname;
+    if (birthdaySelection.isPartial) {
+      setError("생일의 연도, 월, 일을 확인해 주세요.");
+      return;
+    }
+    const birthday = birthdaySelection.value;
+    if (birthday && birthday !== profile.birthday) changes.birthday = birthday;
 
     if (!Object.keys(changes).length) {
       navigate("/my/profile", { replace: true });
@@ -95,6 +106,14 @@ export default function ProfileEdit({ profile, onUpdate }) {
             닉네임
             <input name="nickname" defaultValue={profile.nickname} required />
           </label>
+          <BirthdayPicker
+            label="내 생일"
+            hint="생일은 등록 후 수정할 수 있지만 삭제할 수 없어요."
+            defaultValue={profile.birthday}
+            allowEmpty={!profile.birthday}
+            disabled={isSubmitting}
+            onChange={setBirthdaySelection}
+          />
         </fieldset>
         {error && (
           <p role="alert" className={styles.error}>
