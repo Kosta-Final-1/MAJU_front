@@ -114,6 +114,25 @@
   color: #9b263c;
 }
 
+.savedDialog {
+  box-sizing: border-box;
+  width: min(20rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid #d6cfe4;
+  border-radius: 1rem;
+  color: #2a364f;
+  text-align: center;
+}
+
+.savedDialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+.savedDialog::backdrop {
+  background: #2a364f66;
+}
+
 .email, .metrics dt, .tile small {
   color: #45627f;
   font-size: 0.8125rem;

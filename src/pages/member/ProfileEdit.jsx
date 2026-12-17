@@ -1,28 +1,53 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate } from "react-router-dom";
 import { changePassword, updateProfile } from "../../api/member/memberApi.js";
 import BirthdayPicker from "../../components/birthday/BirthdayPicker.jsx";
 import styles from "./Member.module.css";
 
 const PASSWORD_PATTERN = "[A-Za-z0-9]{4,30}";
 
-export default function ProfileEdit({ profile, onUpdate }) {
+export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmittingChange }) {
   const { state } = useLocation();
   const [birthdaySelection, setBirthdaySelection] = useState({
     value: profile.birthday,
     isPartial: false,
   });
   const [isChangingPassword, setIsChangingPassword] = useState(state?.changePassword === true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const savePending = useRef(false);
+  const savedDialogRef = useRef(null);
+  const isActive = useRef(false);
   const [error, setError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordChanged, setPasswordChanged] = useState(false);
   const navigate = useNavigate();
+  useEffect(() => {
+    isActive.current = true;
+    return () => {
+      isActive.current = false;
+    };
+  }, []);
+  const blocker = useBlocker(({ nextLocation }) =>
+    (savePending.current || savedDialogRef.current?.open) &&
+      nextLocation.pathname !== "/session-expired",
+  );
+  useEffect(() => {
+    if (blocker.state === "blocked") blocker.reset();
+  }, [blocker]);
+  useBeforeUnload((event) => {
+    if (!savePending.current) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
+
+  const setSubmitting = (pending) => {
+    savePending.current = pending;
+    onSubmittingChange(pending);
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (savePending.current) return;
 
     const fields = new FormData(event.currentTarget);
     const nickname = fields.get("nickname").trim();
@@ -47,23 +72,26 @@ export default function ProfileEdit({ profile, onUpdate }) {
     }
 
     setError("");
-    setIsSubmitting(true);
+    setSubmitting(true);
     try {
       const updatedProfile = await updateProfile(changes);
       onUpdate(updatedProfile);
-      navigate("/my/profile", { replace: true });
     } catch (cause) {
       const response = isAxiosError(cause) ? cause.response : undefined;
       if (response?.status === 401) return;
       setError("변경사항을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.");
+      return;
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
+    }
+    if (isActive.current) {
+      savedDialogRef.current.showModal();
     }
   };
 
   const handlePasswordSubmit = async (event) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (savePending.current) return;
 
     const form = event.currentTarget;
     const fields = new FormData(form);
@@ -75,7 +103,7 @@ export default function ProfileEdit({ profile, onUpdate }) {
     }
 
     setPasswordError("");
-    setIsSubmitting(true);
+    setSubmitting(true);
     try {
       await changePassword(fields.get("currentPassword"), newPassword);
       form.reset();
@@ -90,12 +118,13 @@ export default function ProfileEdit({ profile, onUpdate }) {
           : "비밀번호를 변경하지 못했어요. 다시 시도해 주세요.",
       );
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
   return (
     <>
+      {isSubmitting && <p role="status">변경사항을 저장하는 중이에요.</p>}
       <form onSubmit={handleSubmit}>
         <fieldset className={styles.fields} disabled={isSubmitting}>
           <div>
@@ -184,6 +213,24 @@ export default function ProfileEdit({ profile, onUpdate }) {
         </form>
       )}
       {passwordChanged && <p role="status">비밀번호를 변경했어요.</p>}
+      <dialog
+        ref={savedDialogRef}
+        className={styles.savedDialog}
+        aria-labelledby="profile-saved-title"
+        onCancel={(event) => event.preventDefault()}
+      >
+        <h2 id="profile-saved-title">프로필을 저장했어요.</h2>
+        <button
+          className={styles.action}
+          type="button"
+          onClick={() => {
+            savedDialogRef.current.close();
+            navigate("/my/profile", { replace: true });
+          }}
+        >
+          확인
+        </button>
+      </dialog>
     </>
   );
 }

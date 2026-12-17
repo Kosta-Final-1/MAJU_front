@@ -14,6 +14,7 @@ export default function MySettings() {
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const isProfile = Boolean(useMatch("/my/profile"));
   const isEditing = Boolean(useMatch("/my/profile/edit"));
   const isInterests = Boolean(useMatch("/my/interests"));
@@ -53,9 +54,11 @@ export default function MySettings() {
   return (
     <main className={`phone ${styles.page}`}>
       <header className={styles.header}>
-        <Link to={backTo} aria-label="뒤로 가기">
-          ‹
-        </Link>
+        {isEditing && isSubmitting ? (
+          <span aria-label="뒤로 가기" aria-disabled="true">‹</span>
+        ) : (
+          <Link to={backTo} aria-label="뒤로 가기">‹</Link>
+        )}
         <h1>{title}</h1>
       </header>
       <div className={styles.scrollContent}>
@@ -81,7 +84,12 @@ export default function MySettings() {
             </button>
           </>
         ) : profile && isEditing ? (
-          <ProfileEdit profile={profile} onUpdate={setProfile} />
+          <ProfileEdit
+            profile={profile}
+            onUpdate={setProfile}
+            isSubmitting={isSubmitting}
+            onSubmittingChange={setIsSubmitting}
+          />
         ) : profile && isProfile ? (
           <ProfileDetails profile={profile} />
         ) : profile && isInterests ? (

@@ -18,7 +18,7 @@ export default function DateWheel({ label, options, value, onChange, disabled = 
 
   useLayoutEffect(() => {
     const wheel = wheelRef.current;
-    const rowHeight = wheel.firstElementChild?.offsetHeight;
+    const rowHeight = wheel.firstElementChild?.getBoundingClientRect().height;
     if (
       rowHeight &&
       selectedIndex >= 0 &&
@@ -36,7 +36,7 @@ export default function DateWheel({ label, options, value, onChange, disabled = 
   //스크롤 핸들러
   const handleScroll = (event) => {
     const wheel = event.currentTarget;
-    const rowHeight = wheel.firstElementChild?.offsetHeight;
+    const rowHeight = wheel.firstElementChild?.getBoundingClientRect().height;
     if (disabled || dragStart.current || !rowHeight) return;
     const index = Math.max(0, Math.min(lastIndex, Math.round(wheel.scrollTop / rowHeight)));
     if (index !== selectedIndex) selectIndex(index);

@@ -38,9 +38,10 @@ const clampYear = (year) => Math.max(MIN_DATE_YEAR, Math.min(year, MAX_MEMORY_YE
 
 //day의 최대 일수를 지정하는 함수
 function getDayLimit(year, month) {
-  if (year === null || month === null) return 31;
+  if (month === null) return 31;
   const endOfMonth = new Date(0);
-  endOfMonth.setUTCFullYear(year, month, 0);
+  // 연도 미상일 때는 윤년을 기준으로 2월 29일까지 허용한다.
+  endOfMonth.setUTCFullYear(year ?? 2000, month, 0);
   return endOfMonth.getUTCDate();
 }
 

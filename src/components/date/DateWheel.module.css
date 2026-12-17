@@ -30,7 +30,7 @@
   display: grid;
   height: var(--date-wheel-row-height, 2.625rem);
   place-items: center;
-  color: #a5adbc;
+  color: #626d80;
   scroll-snap-align: center;
   cursor: grab;
 }
