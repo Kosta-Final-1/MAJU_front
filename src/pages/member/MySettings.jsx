@@ -17,8 +17,13 @@ export default function MySettings() {
   const isProfile = Boolean(useMatch("/my/profile"));
   const isEditing = Boolean(useMatch("/my/profile/edit"));
   const isInterests = Boolean(useMatch("/my/interests"));
-  const title = isEditing ? "회원정보 수정" : isInterests ? "관심사 · 선톡" :
-    isProfile ? "나의 정보" : "마이 설정";
+  const title = isEditing
+    ? "회원정보 수정"
+    : isInterests
+      ? "관심사 · 선톡"
+      : isProfile
+        ? "나의 정보"
+        : "마이 설정";
   const backTo = isEditing ? "/my/profile" : isProfile || isInterests ? "/my" : "/start";
   const isSignedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
