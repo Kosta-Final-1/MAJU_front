@@ -48,18 +48,23 @@ export default function MySettings() {
         setError(status === 401 ? "login" : "request");
       });
 
-    if (isSettingsHome) {
-      getPersonaCount(controller.signal)
-        .then((count) => {
-          if (!controller.signal.aborted) setPersonaCount(count);
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setPersonaCount(null);
-        });
-    }
+    return () => controller.abort();
+  }, [attempt, isSignedIn]);
+
+  useEffect(() => {
+    if (!isSignedIn || !isSettingsHome) return;
+    const controller = new AbortController();
+
+    getPersonaCount(controller.signal)
+      .then((count) => {
+        if (!controller.signal.aborted) setPersonaCount(count);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setPersonaCount(null);
+      });
 
     return () => controller.abort();
-  }, [attempt, isSettingsHome, isSignedIn]);
+  }, [isSettingsHome, isSignedIn]);
 
   const needsLogin = !isSignedIn || error === "login";
 
