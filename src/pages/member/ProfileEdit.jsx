@@ -1,11 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate } from "react-router-dom";
-import { changePassword, updateProfile } from "../../api/member/memberApi.js";
+import { changePassword, getProfile, updateProfile } from "../../api/member/memberApi.js";
 import BirthdayPicker from "../../components/birthday/BirthdayPicker.jsx";
 import styles from "./Member.module.css";
 
 const PASSWORD_PATTERN = "[A-Za-z0-9]{4,30}";
+
+function isSaveOutcomeUncertain(cause) {
+  if (!isAxiosError(cause)) return false;
+  const status = cause.response?.status;
+  return status === undefined ? Boolean(cause.request) : status === 408 || status >= 500;
+}
+
+function matchesProfileChanges(profile, changes) {
+  return Object.entries(changes).every(([field, value]) => profile[field] === value);
+}
 
 export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmittingChange }) {
   const { state } = useLocation();
@@ -15,6 +25,7 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
   });
   const [isChangingPassword, setIsChangingPassword] = useState(state?.changePassword === true);
   const savePending = useRef(false);
+  const unconfirmedChanges = useRef(null);
   const savedDialogRef = useRef(null);
   const isActive = useRef(false);
   const [error, setError] = useState("");
@@ -45,6 +56,18 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
     onSubmittingChange(pending);
   };
 
+  const refreshProfile = async () => {
+    try {
+      const latestProfile = await getProfile();
+      onUpdate(latestProfile);
+      return latestProfile;
+    } catch (cause) {
+      if (isAxiosError(cause) && cause.response?.status === 401) return null;
+      setError("저장 결과를 확인하지 못했어요. 입력한 내용은 유지했어요. 다시 시도해 주세요.");
+      return null;
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (savePending.current) return;
@@ -57,35 +80,55 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
       return;
     }
 
-    const changes = {};
-    if (nickname !== profile.nickname) changes.nickname = nickname;
     if (birthdaySelection.isPartial) {
       setError("생일의 연도, 월, 일을 확인해 주세요.");
       return;
     }
     const birthday = birthdaySelection.value;
-    if (birthday && birthday !== profile.birthday) changes.birthday = birthday;
-
-    if (!Object.keys(changes).length) {
-      navigate("/my/profile", { replace: true });
-      return;
-    }
-
     setError("");
     setSubmitting(true);
     try {
-      const updatedProfile = await updateProfile(changes);
-      onUpdate(updatedProfile);
-    } catch (cause) {
-      const response = isAxiosError(cause) ? cause.response : undefined;
-      if (response?.status === 401) return;
-      setError("변경사항을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.");
-      return;
+      const previousChanges = unconfirmedChanges.current;
+      const currentProfile = previousChanges ? await refreshProfile() : profile;
+      if (!currentProfile || !isActive.current) return;
+
+      const changes = {};
+      if (nickname !== currentProfile.nickname) changes.nickname = nickname;
+      if (birthday && birthday !== currentProfile.birthday) changes.birthday = birthday;
+
+      if (!Object.keys(changes).length) {
+        unconfirmedChanges.current = null;
+        if (previousChanges && matchesProfileChanges(currentProfile, previousChanges)) {
+          savedDialogRef.current.showModal();
+        } else {
+          savePending.current = false;
+          navigate("/my/profile", { replace: true });
+        }
+        return;
+      }
+
+      try {
+        onUpdate(await updateProfile(changes));
+      } catch (cause) {
+        if (isAxiosError(cause) && cause.response?.status === 401) return;
+        if (!isSaveOutcomeUncertain(cause)) {
+          setError("변경사항을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.");
+          return;
+        }
+
+        unconfirmedChanges.current = changes;
+        const latestProfile = await refreshProfile();
+        if (!latestProfile) return;
+        if (!matchesProfileChanges(latestProfile, changes)) {
+          setError("아직 저장이 확인되지 않았어요. 입력한 내용을 유지했어요. 다시 시도해 주세요.");
+          return;
+        }
+      }
+
+      unconfirmedChanges.current = null;
+      if (isActive.current) savedDialogRef.current.showModal();
     } finally {
       setSubmitting(false);
-    }
-    if (isActive.current) {
-      savedDialogRef.current.showModal();
     }
   };
 
