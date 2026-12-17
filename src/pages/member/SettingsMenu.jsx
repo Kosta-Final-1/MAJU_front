@@ -3,6 +3,8 @@ import BirthdayDisplay from "../../components/member/BirthdayDisplay.jsx";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import styles from "./Member.module.css";
 
+const DEFAULT_PERSONA_LIMIT = 3;
+
 const SETTINGS_GROUPS = [
   {
     title: "나의 정보",
@@ -27,7 +29,7 @@ const SETTINGS_GROUPS = [
 ];
 
 export default function SettingsMenu({ profile }) {
-  // console.log(profile);
+  console.log(profile);
   return (
     <>
       <div className={styles.summary}>
@@ -42,7 +44,7 @@ export default function SettingsMenu({ profile }) {
       <dl className={styles.metrics}>
         <div>
           <dt>페르소나</dt>
-          <dd aria-label="정보 없음">—</dd>
+          <dd>{profile.personaCount ?? 0}/{DEFAULT_PERSONA_LIMIT}</dd>
         </div>
         <div>
           <dt>내 생일</dt>
