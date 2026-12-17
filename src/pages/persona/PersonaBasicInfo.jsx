@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CategoryChipGroup from "../../components/persona/CategoryChipGroup.jsx";
 import PersonaStepHeader from "../../components/persona/PersonaStepHeader.jsx";
@@ -8,6 +9,8 @@ import styles from "./PersonaBasicInfo.module.css";
 const TOTAL_STEPS = 5;
 const CURRENT_STEP = 1;
 const STEP_LABEL = "기본 정보";
+// 한 번에 하나만 펼치려고 어느 묶음이 열렸는지 이름으로 구분한다.
+const CHIP_GROUP = { RELATIONSHIP: "relationship", PERSONALITY: "personality" };
 
 /** 페르소나 기본정보 화면: 이름·호칭·관계·성격을 입력한다. */
 export default function PersonaBasicInfo() {
@@ -15,6 +18,12 @@ export default function PersonaBasicInfo() {
   const { categories, hasError, retry } = usePersonaCategories();
   const { form, errors, handleChange, toggleRelationship, togglePersonality, validate } =
     useBasicInfoForm();
+  const [openGroup, setOpenGroup] = useState(null);
+  // 묶음 이름을 받아서 "열기/닫기 요청을 처리하는 함수"를 만든다.
+  // 하나를 열면 openGroup이 그 이름으로 바뀌어서 다른 묶음은 저절로 닫힌다.
+  const changeOpenGroup = (group) => (nextOpen) => {
+    setOpenGroup(nextOpen ? group : null);
+  };
 
   const handleBack = () => {
     navigate(-1);
@@ -36,45 +45,48 @@ export default function PersonaBasicInfo() {
       <h2 className={styles.heading}>누구와 마주하고 싶나요?</h2>
       {/* 사진 업로드 API가 아직 없어서 자리만 둔다. */}
       <button type="button" className={styles.photo} disabled aria-label="사진 등록(준비중)">
-        📷
+        <span aria-hidden="true">📷</span>
+        <span className={styles.photoLabel}>사진 등록</span>
       </button>
       {/* 브라우저 기본 검사를 끄고 직접 검사한다. 공백만 넣은 값도 막기 위해서다. */}
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <div className={styles.field}>
-          <label htmlFor="persona-name">내가 부르는 이름 *</label>
-          <input
-            id="persona-name"
-            className={styles.input}
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            required
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={errors.name ? "persona-name-error" : undefined}
-          />
-          {errors.name && (
-            <p id="persona-name-error" role="alert" className={styles.error}>
-              {errors.name}
-            </p>
-          )}
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="persona-user-call-name">하루가 나를 부를 때 *</label>
-          <input
-            id="persona-user-call-name"
-            className={styles.input}
-            name="userCallName"
-            value={form.userCallName}
-            onChange={handleChange}
-            required
-            aria-invalid={Boolean(errors.userCallName)}
-            aria-describedby={errors.userCallName ? "persona-user-call-name-error" : undefined}
-          />
-          {errors.userCallName && (
-            <p id="persona-user-call-name-error" role="alert" className={styles.error}>
-              {errors.userCallName}
-            </p>
-          )}
+        <div className={styles.card}>
+          <div className={styles.field}>
+            <label htmlFor="persona-name">내가 부르는 이름 *</label>
+            <input
+              id="persona-name"
+              className={styles.input}
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              required
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "persona-name-error" : undefined}
+            />
+            {errors.name && (
+              <p id="persona-name-error" role="alert" className={styles.error}>
+                {errors.name}
+              </p>
+            )}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="persona-user-call-name">하루가 나를 부를 때 *</label>
+            <input
+              id="persona-user-call-name"
+              className={styles.input}
+              name="userCallName"
+              value={form.userCallName}
+              onChange={handleChange}
+              required
+              aria-invalid={Boolean(errors.userCallName)}
+              aria-describedby={errors.userCallName ? "persona-user-call-name-error" : undefined}
+            />
+            {errors.userCallName && (
+              <p id="persona-user-call-name-error" role="alert" className={styles.error}>
+                {errors.userCallName}
+              </p>
+            )}
+          </div>
         </div>
         {/* 실패를 먼저 본다. 실패해도 categories는 null이라 순서를 바꾸면 "불러오는 중"이 계속 보인다. */}
         {hasError ? (
@@ -91,17 +103,22 @@ export default function PersonaBasicInfo() {
         ) : (
           <>
             <CategoryChipGroup
-              legend="관계 (복수 선택 가능)"
+              title="관계"
+              isRequired
               options={categories.relationships}
               selected={form.relationships}
               onToggle={toggleRelationship}
               errorMessage={errors.relationships}
+              isOpen={openGroup === CHIP_GROUP.RELATIONSHIP}
+              onOpenChange={changeOpenGroup(CHIP_GROUP.RELATIONSHIP)}
             />
             <CategoryChipGroup
-              legend="성격 (복수 선택 가능)"
+              title="성격"
               options={categories.personalities}
               selected={form.personalities}
               onToggle={togglePersonality}
+              isOpen={openGroup === CHIP_GROUP.PERSONALITY}
+              onOpenChange={changeOpenGroup(CHIP_GROUP.PERSONALITY)}
             />
           </>
         )}

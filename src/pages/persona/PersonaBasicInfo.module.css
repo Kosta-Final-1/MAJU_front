@@ -17,8 +17,9 @@
   font-weight: 700;
 }
 
-/* 사진 API가 생기기 전까지 자리만 보여준다. */
+/* 사진 API가 생기기 전까지 자리만 보여준다. relative는 라벨을 원 기준으로 놓으려고 둔다. */
 .photo {
+  position: relative;
   align-self: center;
   width: 7.5rem;
   height: 7.5rem;
@@ -28,11 +29,36 @@
   font-size: 2rem;
 }
 
+/* 원 아래쪽 가운데에 살짝 걸치게 둔다. */
+.photoLabel {
+  position: absolute;
+  bottom: -0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.125rem 0.5rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2a364f;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
 .form {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+/* 이름·호칭은 꼭 채울 기본 정보라 흰 카드 하나로 묶어서 칩 묶음과 구분한다. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #ffffff;
 }
 
 .field {
@@ -44,7 +70,7 @@
 }
 
 .input {
-  height: 3rem;
+  height: 2.5rem;
   box-sizing: border-box;
   padding: 0 0.875rem;
   border: 1px solid #bdc3c7;
