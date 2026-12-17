@@ -181,8 +181,7 @@ export function attachAccessToken(config, requestUrl) {
   return config;
 }
 
-// 시작: 보호 요청이 401을 반환할 때 Axios 응답 인터셉터에서 호출합니다.
-// 역할: 현재 탭이 사용한 토큰을 무효 처리합니다. 다음: 세션을 갱신하고 재로그인 안내로 이동합니다.
+// 보호 요청이 401을 반환하면 현재 세션을 무효화하고 재로그인을 안내합니다.
 export function rejectAccessToken(token) {
   if (!token || token !== getAccessToken()) return;
 
