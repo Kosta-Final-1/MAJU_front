@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import BirthdayDisplay from "./BirthdayDisplay.jsx";
 import styles from "./ProfileDetails.module.css";
 
 export default function ProfileDetails({ profile }) {
@@ -46,7 +47,7 @@ export default function ProfileDetails({ profile }) {
         <div className={styles.field}>
           <dt>내 생일</dt>
           <dd className={styles.birthday}>
-            <span>미 등록</span>
+            <span><BirthdayDisplay birthday={profile.birthday} /></span>
           </dd>
         </div>
       </dl>

@@ -1,14 +1,15 @@
 .wheel {
   position: relative;
-  height: calc(var(--birthday-row-height) * 3);
+  height: calc(var(--date-wheel-row-height, 2.625rem) * 3);
   box-sizing: border-box;
-  padding-block: var(--birthday-row-height);
+  padding-block: var(--date-wheel-row-height, 2.625rem);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scroll-snap-type: y mandatory;
-  scroll-padding-block: var(--birthday-row-height);
+  scroll-padding-block: var(--date-wheel-row-height, 2.625rem);
   scrollbar-width: none;
   text-align: center;
+  user-select: none;
 }
 
 .wheel:focus-visible {
@@ -21,15 +22,26 @@
   overflow: hidden;
 }
 
+.wheel[data-dragging="true"] {
+  scroll-snap-type: none;
+}
+
 .option {
   display: grid;
-  height: var(--birthday-row-height);
+  height: var(--date-wheel-row-height, 2.625rem);
   place-items: center;
   color: #a5adbc;
   scroll-snap-align: center;
-  cursor: pointer;
+  cursor: grab;
 }
 
+.wheel[data-dragging="true"] .option {
+  cursor: grabbing;
+}
+
+.wheel[aria-disabled="true"] .option {
+  cursor: default;
+}
 .option[aria-selected="true"] {
   color: #526079;
   font-weight: 700;

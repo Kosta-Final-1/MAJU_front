@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import BirthdayDisplay from "../../components/member/BirthdayDisplay.jsx";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import styles from "./Member.module.css";
 
@@ -37,7 +38,12 @@ export default function SettingsMenu({ profile }) {
       </div>
       <dl className={styles.metrics}>
         <div><dt>페르소나</dt><dd aria-label="정보 없음">—</dd></div>
-        <div><dt>내 생일</dt><dd>미 등록</dd></div>
+        <div>
+          <dt>내 생일</dt>
+          <dd>
+            <BirthdayDisplay birthday={profile.birthday} />
+          </dd>
+        </div>
         <div><dt>함께한 날</dt><dd>{formatDaysTogether(profile.createdAt)}</dd></div>
       </dl>
       {SETTINGS_GROUPS.map(({ title, columns, items, compact }) => (

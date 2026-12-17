@@ -23,7 +23,6 @@ export default function MySettings() {
   const isSignedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
   // TODO(MAJU-15 후속): 백엔드 API 계약이 정해지면 아래 항목을 연동한다.
-  // - 생일: 조회·저장을 연동하고, 값이 없으면 ‘미 등록’으로 표시한다.
   // - 페르소나 개수: 조회한 실제 개수를 마이페이지에 표시한다.
   // - 관심사: 선택하거나 직접 입력한 관심사를 서버에서 조회·저장한다.
   // - 선톡: 시간대와 ‘선톡 받지 않기’를 서버에 저장하고 발송에 반영한다.
