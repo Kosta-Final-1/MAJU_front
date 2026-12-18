@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { logout } from "../../api/auth/authApi.js";
+import { withdraw } from "../../api/member/memberApi.js";
 import BirthdayDisplay from "../../components/member/BirthdayDisplay.jsx";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import styles from "./Member.module.css";
@@ -17,7 +18,7 @@ const SETTINGS_GROUPS = [
     ],
   },
   { title: "나의 날", columns: 1, items: [{ title: "나의 날", icon: "▦" }] },
-  { title: "계정", compact: true, items: [{ title: "로그아웃", action: "logout" }, { title: "회원 탈퇴" }] },
+  { title: "계정", compact: true, items: [{ title: "로그아웃", action: "logout" }, { title: "회원 탈퇴", action: "withdraw" }] },
   {
     title: "추후 개발 예정",
     columns: 2,
@@ -37,14 +38,15 @@ export default function SettingsMenu({ profile }) {
 
   async function handleAccountAction(action) {
     if (pendingAction) return;
+    if (action === "withdraw" && !window.confirm("정말 회원 탈퇴하시겠어요? 탈퇴하면 계정을 복구할 수 없습니다.")) return;
 
     setPendingAction(action);
     setAccountError("");
     try {
-      await logout();
+      await (action === "withdraw" ? withdraw() : logout());
       navigate("/start", { replace: true });
     } catch {
-      setAccountError("로그아웃에 실패했어요. 다시 시도해 주세요.");
+      setAccountError(action === "withdraw" ? "회원 탈퇴에 실패했어요. 다시 시도해 주세요." : "로그아웃에 실패했어요. 다시 시도해 주세요.");
     } finally {
       setPendingAction(null);
     }
@@ -63,7 +65,7 @@ export default function SettingsMenu({ profile }) {
       <dl className={styles.metrics}>
         <div>
           <dt>페르소나</dt>
-          <dd>{profile.personaCount ?? 0}/{DEFAULT_PERSONA_LIMIT}</dd>
+          <dd>{profile.personaCount ?? "—"}/{DEFAULT_PERSONA_LIMIT}</dd>
         </div>
         <div>
           <dt>내 생일</dt>
@@ -88,7 +90,7 @@ export default function SettingsMenu({ profile }) {
                 {compact ? (
                   action ? (
                     <button type="button" disabled={Boolean(pendingAction)} onClick={() => handleAccountAction(action)}>
-                    {pendingAction === action ? label + " 중…" : label}
+                      {pendingAction === action ? label + " 중…" : label}
                     </button>
                   ) : (
                     <span aria-disabled="true">{label}</span>

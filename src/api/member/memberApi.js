@@ -1,4 +1,5 @@
 import apiClient from "../apiClient.js";
+import { clearAccessToken } from "../authInterceptor.js";
 
 export async function getProfile(signal) {
   const { data } = await apiClient.get("/members/me", { signal });
@@ -13,4 +14,9 @@ export async function updateProfile(changes) {
 
 export async function changePassword(currentPassword, newPassword) {
   await apiClient.patch("/members/me/password", { currentPassword, newPassword });
+}
+
+export async function withdraw() {
+  const { config } = await apiClient.delete("/members/me");
+  clearAccessToken(config.majuSessionToken);
 }
