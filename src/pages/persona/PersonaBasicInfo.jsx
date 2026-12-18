@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import CategoryChipGroup from "../../components/persona/CategoryChipGroup.jsx";
 import PersonaStepHeader from "../../components/persona/PersonaStepHeader.jsx";
 import useBasicInfoForm from "../../hooks/persona/useBasicInfoForm.js";
+import useCreatePersona from "../../hooks/persona/useCreatePersona.js";
 import usePersonaCategories from "../../hooks/persona/usePersonaCategories.js";
 import styles from "./PersonaBasicInfo.module.css";
 
@@ -18,6 +19,7 @@ export default function PersonaBasicInfo() {
   const { categories, hasError, retry } = usePersonaCategories();
   const { form, errors, handleChange, toggleRelationship, togglePersonality, validate } =
     useBasicInfoForm();
+  const { isSubmitting, submitError, submit } = useCreatePersona();
   const [openGroup, setOpenGroup] = useState(null);
   // 묶음 이름을 받아서 "열기/닫기 요청을 처리하는 함수"를 만든다.
   // 하나를 열면 openGroup이 그 이름으로 바뀌어서 다른 묶음은 저절로 닫힌다.
@@ -31,7 +33,9 @@ export default function PersonaBasicInfo() {
   const handleSubmit = (event) => {
     event.preventDefault();
 
+    // 검사를 통과한 값만 저장한다. 틀린 칸이 있으면 에러를 보여주고 여기서 멈춘다.
     if (!validate()) return;
+    submit(form);
   };
 
   return (
@@ -122,13 +126,22 @@ export default function PersonaBasicInfo() {
             />
           </>
         )}
-        <div className={styles.actions}>
-          <button type="button" className={styles.prevButton} onClick={handleBack}>
-            이전
-          </button>
-          <button type="submit" className={styles.nextButton}>
-            다음
-          </button>
+        {/* 실패 문구가 버튼 바로 위에 붙어 있도록 버튼 줄과 함께 묶어서 아래로 민다. */}
+        <div className={styles.footer}>
+          {submitError && (
+            <p role="alert" className={styles.error}>
+              {submitError}
+            </p>
+          )}
+          <div className={styles.actions}>
+            <button type="button" className={styles.prevButton} onClick={handleBack}>
+              이전
+            </button>
+            {/* 저장하는 동안 다시 누르지 못하게 막고, 기다리는 중임을 글자로 알려준다. */}
+            <button type="submit" className={styles.nextButton} disabled={isSubmitting}>
+              {isSubmitting ? "저장 중…" : "다음"}
+            </button>
+          </div>
         </div>
       </form>
     </main>
