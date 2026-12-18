@@ -66,7 +66,13 @@ export default function Login() {
     return <Navigate to="/start" replace />;
   }
   if (isLoggedIn && !isSubmitting && !hasSessionConflict) {
-    return <Navigate to="/my" replace />;
+    const returnTo = state.returnTo;
+    const isInternalPath =
+      typeof returnTo?.pathname === "string" &&
+      returnTo.pathname.startsWith("/") &&
+      !returnTo.pathname.startsWith("//") &&
+      !returnTo.pathname.includes("\\");
+    return <Navigate to={isInternalPath ? returnTo : "/my"} replace />;
   }
 
   return (

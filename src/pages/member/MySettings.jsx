@@ -1,8 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { isAxiosError } from "axios";
+import { useEffect, useState } from "react";
 import { Link, useMatch } from "react-router-dom";
-import { hasActiveSession } from "../../api/auth/authApi.js";
-import { subscribeToSession } from "../../api/authInterceptor.js";
 import { getProfile } from "../../api/member/memberApi.js";
 import { getPersonaCount } from "../../api/persona/personaApi.js";
 import ProfileDetails from "../../components/member/ProfileDetails.jsx";
@@ -29,30 +26,27 @@ export default function MySettings() {
         ? "나의 정보"
         : "마이 설정";
   const backTo = isEditing ? "/my/profile" : isProfile || isInterests ? "/my" : "/start";
-  const isSignedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
   // TODO(MAJU-15 후속): 백엔드 API 계약이 정해지면 아래 항목을 연동한다.
   // - 관심사: 선택하거나 직접 입력한 관심사를 서버에서 조회·저장한다.
   // - 선톡: 시간대와 ‘선톡 받지 않기’를 서버에 저장하고 발송에 반영한다.
   useEffect(() => {
-    if (!isSignedIn) return;
     const controller = new AbortController();
 
     getProfile(controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) setProfile(data);
       })
-      .catch((cause) => {
+      .catch(() => {
         if (controller.signal.aborted) return;
-        const status = isAxiosError(cause) ? cause.response?.status : undefined;
-        setError(status === 401 ? "login" : "request");
+        setError("request");
       });
 
     return () => controller.abort();
-  }, [attempt, isSignedIn]);
+  }, [attempt]);
 
   useEffect(() => {
-    if (!isSignedIn || !isSettingsHome) return;
+    if (!isSettingsHome) return;
     const controller = new AbortController();
 
     getPersonaCount(controller.signal)
@@ -64,9 +58,7 @@ export default function MySettings() {
       });
 
     return () => controller.abort();
-  }, [isSettingsHome, isSignedIn]);
-
-  const needsLogin = !isSignedIn || error === "login";
+  }, [isSettingsHome]);
 
   return (
     <main className={`phone ${styles.page}`}>
@@ -79,14 +71,7 @@ export default function MySettings() {
         <h1>{title}</h1>
       </header>
       <div className={styles.scrollContent}>
-        {needsLogin ? (
-          <>
-            <p>회원정보를 보려면 로그인해 주세요.</p>
-            <Link className={styles.action} to="/login" state={{ fromApp: true }} replace>
-              로그인
-            </Link>
-          </>
-        ) : error ? (
+        {error ? (
           <>
             <p role="alert">회원정보를 불러오지 못했어요.</p>
             <button

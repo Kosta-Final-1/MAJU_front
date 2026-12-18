@@ -194,3 +194,14 @@ export function rejectAccessToken(token) {
   window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
   window.dispatchEvent(new Event(SESSION_REQUIRED_EVENT));
 }
+
+export function clearAccessToken(token) {
+  if (!token) return;
+  const shared = readSession("localStorage");
+  const tab = readSession("sessionStorage");
+  if (shared?.accessToken === token) window.localStorage.removeItem(SESSION_KEY);
+  if (tab?.accessToken === token || (shared?.accessToken === token && tab?.sharedSessionId === shared.sessionId)) {
+    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ signedOut: true }));
+  }
+  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+}
