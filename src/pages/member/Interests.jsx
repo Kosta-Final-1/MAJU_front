@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import styles from "./Member.module.css";
 import interestStyles from "./Interests.module.css";
 
+// TODO 추후에 등록하는 api연동하기
+
 const INTERESTS = ["여행하기", "운동하기", "요리하기", "영화/OTT 보기", "음악 듣기", "독서하기"];
 const DEFAULT_SETTINGS = { interests: [], start: 12, end: 18, isDisabled: false };
 const HOURS_PER_DAY = 24;
@@ -90,7 +92,9 @@ export default function Interests({ memberId }) {
       <section className={interestStyles.section} aria-labelledby="interest-title">
         <h2 id="interest-title">무엇을 좋아하세요?</h2>
         <fieldset>
-          <legend>나의 관심사 <small>(복수 선택 가능)</small></legend>
+          <legend>
+            나의 관심사 <small>(복수 선택 가능)</small>
+          </legend>
           <div className={interestStyles.options}>
             {availableInterests.map((interest) => (
               <label key={interest}>
@@ -124,9 +128,15 @@ export default function Interests({ memberId }) {
                 handleAddInterest();
               }}
             />
-            <button type="button" onClick={handleAddInterest}>추가</button>
+            <button type="button" onClick={handleAddInterest}>
+              추가
+            </button>
           </div>
-          {interestError && <small id="interest-error" role="alert">{interestError}</small>}
+          {interestError && (
+            <small id="interest-error" role="alert">
+              {interestError}
+            </small>
+          )}
         </div>
       </section>
       <section className={interestStyles.section} aria-labelledby="message-time-title">
@@ -148,18 +158,30 @@ export default function Interests({ memberId }) {
           >
             <div className={interestStyles.track} aria-hidden="true" />
             <input
-              type="range" name="start" min={0} max={HOURS_PER_DAY}
-              value={settings.start} onChange={handleTimeChange}
-              aria-label="선톡 시작 시간" aria-valuetext={formatHour(settings.start)}
+              type="range"
+              name="start"
+              min={0}
+              max={HOURS_PER_DAY}
+              value={settings.start}
+              onChange={handleTimeChange}
+              aria-label="선톡 시작 시간"
+              aria-valuetext={formatHour(settings.start)}
             />
             <input
-              type="range" name="end" min={0} max={HOURS_PER_DAY}
-              value={settings.end} onChange={handleTimeChange}
-              aria-label="선톡 종료 시간" aria-valuetext={formatHour(settings.end)}
+              type="range"
+              name="end"
+              min={0}
+              max={HOURS_PER_DAY}
+              value={settings.end}
+              onChange={handleTimeChange}
+              aria-label="선톡 종료 시간"
+              aria-valuetext={formatHour(settings.end)}
             />
           </div>
           <div className={interestStyles.marks} aria-hidden="true">
-            {TIME_MARKS.map((hour) => <span key={hour}>{hour}시</span>)}
+            {TIME_MARKS.map((hour) => (
+              <span key={hour}>{hour}시</span>
+            ))}
           </div>
           <small className={interestStyles.hint}>이 시간 사이에 페르소나가 먼저 말을 걸어요.</small>
         </fieldset>
@@ -179,7 +201,9 @@ export default function Interests({ memberId }) {
       {error && <p role="alert">{error}</p>}
       <div className={interestStyles.actions}>
         <Link to="/my">취소</Link>
-        <button className={styles.action} type="submit">변경사항 저장</button>
+        <button className={styles.action} type="submit">
+          변경사항 저장
+        </button>
       </div>
     </form>
   );
