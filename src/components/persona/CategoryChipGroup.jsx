@@ -15,8 +15,34 @@ const buildChips = (options, selected) => {
 };
 
 /**
+ * 입력칸 하나로 직접 적는 묶음(관계)의 "+ 직접 입력" 칩이다.
+ * 펼쳤을 때는 켜고 끄는 칩이고, 접혔을 때는 적은 이름을 고른 칩처럼 보여준다. 누르면 묶음을 펼친다.
+ */
+function CustomToggleChip({ isOpen, isCustomOn, customName, onCustomToggle, onOpenChange }) {
+  if (isOpen) {
+    return (
+      <button
+        type="button"
+        aria-pressed={isCustomOn}
+        className={isCustomOn ? styles.chipSelected : styles.addChip}
+        onClick={onCustomToggle}
+      >
+        + 직접 입력
+      </button>
+    );
+  }
+  if (!isCustomOn || !customName.trim()) return null;
+  return (
+    <button type="button" className={styles.chipSelected} onClick={() => onOpenChange(true)}>
+      {customName.trim()}
+    </button>
+  );
+}
+
+/**
  * 관계·성격 같은 선택지 묶음 하나를 칩 버튼으로 그린다. 여러 개를 고를 수 있다.
- * onAddCustom을 넘긴 묶음만 "+ 직접 입력" 칩이 보인다.
+ * 직접 입력은 두 가지다. onAddCustom을 넘기면 "추가"로 칩이 늘어나고(성격),
+ * onCustomToggle을 넘기면 켜고 끄는 칩과 children으로 받은 입력칸이 보인다(관계).
  */
 export default function CategoryChipGroup({
   title,
@@ -29,6 +55,10 @@ export default function CategoryChipGroup({
   isRequired,
   onAddCustom,
   customPlaceholder,
+  isCustomOn = false,
+  customName = "",
+  onCustomToggle,
+  children,
 }) {
   // 관계·성격 묶음이 한 화면에 같이 있어서 에러 문구 id가 겹치지 않게 만든다.
   const errorId = useId();
@@ -40,6 +70,9 @@ export default function CategoryChipGroup({
   // 접혔을 때는 고른 칩만 보여준다.
   const visibleChips = isOpen ? chips : chips.filter((chip) => selected.includes(chip.name));
   const canAddCustom = isOpen && Boolean(onAddCustom);
+  // 직접 적은 관계가 있으면 칩을 안 골라도 고른 것이 있는 것으로 본다.
+  const hasCustomName = isCustomOn && Boolean(customName.trim());
+  const hasAnyChoice = chips.length > 0 || Boolean(onAddCustom) || Boolean(onCustomToggle);
 
   return (
     <fieldset className={styles.fieldset} aria-describedby={errorMessage ? errorId : undefined}>
@@ -59,11 +92,11 @@ export default function CategoryChipGroup({
         </button>
       </legend>
       <div id={bodyId}>
-        {!isOpen && selected.length === 0 ? (
+        {!isOpen && selected.length === 0 && !hasCustomName ? (
           <button type="button" className={styles.placeholder} onClick={() => onOpenChange(true)}>
             아직 고르지 않았어요 · 눌러서 골라요
           </button>
-        ) : chips.length === 0 && !canAddCustom ? (
+        ) : !hasAnyChoice ? (
           <p className={styles.empty}>선택할 항목이 없어요.</p>
         ) : (
           <div className={styles.chips}>
@@ -82,6 +115,15 @@ export default function CategoryChipGroup({
                 </button>
               );
             })}
+            {onCustomToggle && (
+              <CustomToggleChip
+                isOpen={isOpen}
+                isCustomOn={isCustomOn}
+                customName={customName}
+                onCustomToggle={onCustomToggle}
+                onOpenChange={onOpenChange}
+              />
+            )}
             {canAddCustom && !isAdding && (
               <button type="button" className={styles.addChip} onClick={() => setIsAdding(true)}>
                 + 직접 입력
@@ -97,6 +139,7 @@ export default function CategoryChipGroup({
             onClose={() => setIsAdding(false)}
           />
         )}
+        {isOpen && isCustomOn && children}
       </div>
       {errorMessage && (
         <p id={errorId} role="alert" className={styles.error}>

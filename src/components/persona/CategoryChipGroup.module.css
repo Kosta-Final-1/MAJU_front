@@ -116,6 +116,25 @@
   font-size: 0.875rem;
 }
 
+.customLabel {
+  display: block;
+  margin-bottom: 0.375rem;
+  color: #2a364f;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* 관계 이름 입력칸은 줄 하나를 다 쓴다. 성격 입력칸은 .customRow 안에서 "추가" 버튼과 너비를 나눈다. */
+.customField > .customInput {
+  width: 100%;
+}
+
+.customHint {
+  margin: 0.375rem 0 0;
+  color: #45627f;
+  font-size: 0.75rem;
+}
+
 .addButton {
   flex-shrink: 0;
   padding: 0 1rem;

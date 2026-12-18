@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import CategoryChipGroup from "../../components/persona/CategoryChipGroup.jsx";
 import PersonaStepHeader from "../../components/persona/PersonaStepHeader.jsx";
+import RelationshipCustomField from "../../components/persona/RelationshipCustomField.jsx";
 import useBasicInfoForm from "../../hooks/persona/useBasicInfoForm.js";
 import useDraftPersona from "../../hooks/persona/useDraftPersona.js";
 import usePersonaCategories from "../../hooks/persona/usePersonaCategories.js";
@@ -21,17 +22,24 @@ export default function PersonaBasicInfo() {
   // /personas/new에는 없고, /personas/drafts/:personaId/step/1로 돌아왔을 때만 있다.
   const { personaId } = useParams();
   const { categories, hasError, retry } = usePersonaCategories();
+  const relationshipOptions = categories?.relationships ?? [];
   const {
     form,
     errors,
     handleChange,
     toggleRelationship,
+    toggleCustomRelationship,
     togglePersonality,
     addPersonality,
     fillForm,
     validate,
-  } = useBasicInfoForm();
-  const draft = useDraftPersona(personaId, (data) => fillForm(toBasicInfoForm(data)));
+  } = useBasicInfoForm(relationshipOptions.map((option) => option.name));
+  // 목록에 없는 관계를 직접 입력칸으로 옮기려면 관계 목록이 있어야 해서, 목록이 온 뒤에 초안을 불러온다.
+  const draft = useDraftPersona(categories ? personaId : undefined, (data) =>
+    fillForm(toBasicInfoForm(data, relationshipOptions)),
+  );
+  // 목록을 기다리는 동안에도 초안은 아직 안 온 것이라 불러오는 중으로 본다. 목록이 실패하면 그 안내를 대신 보여준다.
+  const isDraftLoading = Boolean(personaId) && !hasError && (!categories || draft.isLoading);
   const { isSubmitting, submitError, submit } = useSaveBasicInfo(personaId);
   const [openGroup, setOpenGroup] = useState(null);
   // 묶음 이름을 받아서 "열기/닫기 요청을 처리하는 함수"를 만든다.
@@ -73,7 +81,7 @@ export default function PersonaBasicInfo() {
             다시 시도
           </button>
         </div>
-      ) : draft.isLoading ? (
+      ) : isDraftLoading ? (
         <p className={styles.status} role="status">
           저장한 내용을 불러오는 중이에요.
         </p>
@@ -142,10 +150,23 @@ export default function PersonaBasicInfo() {
                 options={categories.relationships}
                 selected={form.relationships}
                 onToggle={toggleRelationship}
-                errorMessage={errors.relationships}
+                // 접혀 있으면 입력칸이 안 보이므로, 직접 입력 에러도 묶음 아래에 보여준다.
+                errorMessage={
+                  errors.relationships ??
+                  (openGroup === CHIP_GROUP.RELATIONSHIP ? undefined : errors.customRelationship)
+                }
                 isOpen={openGroup === CHIP_GROUP.RELATIONSHIP}
                 onOpenChange={changeOpenGroup(CHIP_GROUP.RELATIONSHIP)}
-              />
+                isCustomOn={form.isCustomRelationship}
+                customName={form.customRelationship}
+                onCustomToggle={toggleCustomRelationship}
+              >
+                <RelationshipCustomField
+                  value={form.customRelationship}
+                  onChange={handleChange}
+                  errorMessage={errors.customRelationship}
+                />
+              </CategoryChipGroup>
               <CategoryChipGroup
                 title="성격"
                 options={categories.personalities}

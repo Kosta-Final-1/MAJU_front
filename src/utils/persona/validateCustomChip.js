@@ -1,10 +1,10 @@
 import { CHIP_SEPARATOR } from "./toPersonaRequest.js";
-import { countCharacters } from "./validateBasicInfo.js";
+import { countCharacters } from "./countCharacters.js";
 
 export const CUSTOM_CHIP_MAX_LENGTH = 30;
 
 /**
- * 직접 입력한 칩 이름을 검사해서 틀리면 문구를, 맞으면 ""를 돌려준다. CustomChipInput에서 "추가"를 누를 때 쓴다.
+ * 직접 입력한 칩 이름을 검사해서 틀리면 문구를, 맞으면 ""를 돌려준다. 성격 "추가"(CustomChipInput)와 관계 직접 입력 검사(validateBasicInfo)에서 쓴다.
  * existingNames는 목록 칩과 이미 고른 칩 이름이다. 같은 이름이 두 번 들어가면 저장할 때 겹쳐 보이기 때문에 막는다.
  */
 export const validateCustomChip = (value, existingNames) => {
