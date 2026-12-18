@@ -24,6 +24,11 @@ export default function useBasicInfoForm() {
     setForm((prev) => ({ ...prev, personalities: toggleSelection(prev.personalities, item) }));
   };
 
+  // 1단계로 돌아왔을 때 저장된 초안 값으로 폼 전체를 한 번에 바꾼다.
+  const fillForm = (values) => {
+    setForm(values);
+  };
+
   // 에러 표시를 켜고, 통과했는지 돌려준다.
   const validate = () => {
     setShowErrors(true);
@@ -36,6 +41,7 @@ export default function useBasicInfoForm() {
     handleChange,
     toggleRelationship,
     togglePersonality,
+    fillForm,
     validate,
   };
 }

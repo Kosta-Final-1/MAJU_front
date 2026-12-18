@@ -32,7 +32,7 @@ export async function updateDraftPersona(personaId, body) {
 }
 
 /**
- * 페르소나 요청이 실패했을 때 화면에 보여줄 문구를 돌려준다. useCreatePersona의 실패 처리에서 쓴다.
+ * 페르소나 요청이 실패했을 때 화면에 보여줄 문구를 돌려준다. useSaveBasicInfo와 useDraftPersona의 실패 처리에서 쓴다.
  * axios 에러가 아니면(응답 모양이 이상해서 직접 던진 에러) 저장 실패 문구를 보여준다.
  * 서버가 꺼져 있으면 response가 없어서 ?.로 읽고 기본 문구로 보낸다.
  * 401은 인터셉터가 먼저 세션 만료 화면으로 보내서 여기서 다루지 않는다.
