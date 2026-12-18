@@ -65,7 +65,7 @@ export default function SettingsMenu({ profile }) {
       <dl className={styles.metrics}>
         <div>
           <dt>페르소나</dt>
-          <dd>{profile.personaCount ?? 0}/{DEFAULT_PERSONA_LIMIT}</dd>
+          <dd>{profile.personaCount ?? "—"}/{DEFAULT_PERSONA_LIMIT}</dd>
         </div>
         <div>
           <dt>내 생일</dt>
