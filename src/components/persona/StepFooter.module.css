@@ -1,0 +1,46 @@
+/* margin-top: auto로 실패 문구와 버튼 줄을 화면 맨 아래로 민다. */
+.footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.625rem;
+}
+
+.prevButton,
+.nextButton {
+  height: 3.25rem;
+  border-radius: 1rem;
+  color: #2a364f;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.prevButton {
+  border: 1px solid #bdc3c7;
+  background: #ffffff;
+}
+
+.nextButton {
+  border: 0;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  font-weight: 700;
+}
+
+/* 저장 중에는 누를 수 없다는 것이 보이도록 흐리게 한다. */
+.nextButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  color: #a03042;
+  font-size: 0.75rem;
+  font-weight: 400;
+}

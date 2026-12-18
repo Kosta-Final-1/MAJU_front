@@ -1,0 +1,35 @@
+/* 이름·호칭은 꼭 채울 기본 정보라 흰 카드 하나로 묶어서 칩 묶음과 구분한다. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #ffffff;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.input {
+  height: 2.5rem;
+  box-sizing: border-box;
+  padding: 0 0.875rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  color: #2a364f;
+  font-size: 0.9375rem;
+}
+
+.error {
+  margin: 0;
+  color: #a03042;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
