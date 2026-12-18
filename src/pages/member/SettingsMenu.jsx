@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { logout } from "../../api/auth/authApi.js";
 import BirthdayDisplay from "../../components/member/BirthdayDisplay.jsx";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import styles from "./Member.module.css";
@@ -15,7 +17,7 @@ const SETTINGS_GROUPS = [
     ],
   },
   { title: "나의 날", columns: 1, items: [{ title: "나의 날", icon: "▦" }] },
-  { title: "계정", compact: true, items: [{ title: "로그아웃" }, { title: "회원 탈퇴" }] },
+  { title: "계정", compact: true, items: [{ title: "로그아웃", action: "logout" }, { title: "회원 탈퇴" }] },
   {
     title: "추후 개발 예정",
     columns: 2,
@@ -29,7 +31,24 @@ const SETTINGS_GROUPS = [
 ];
 
 export default function SettingsMenu({ profile }) {
-  console.log(profile);
+  const navigate = useNavigate();
+  const [pendingAction, setPendingAction] = useState(null);
+  const [accountError, setAccountError] = useState("");
+
+  async function handleAccountAction(action) {
+    if (pendingAction) return;
+
+    setPendingAction(action);
+    setAccountError("");
+    try {
+      await logout();
+      navigate("/start", { replace: true });
+    } catch {
+      setAccountError("로그아웃에 실패했어요. 다시 시도해 주세요.");
+    } finally {
+      setPendingAction(null);
+    }
+  }
   return (
     <>
       <div className={styles.summary}>
@@ -64,10 +83,16 @@ export default function SettingsMenu({ profile }) {
             className={compact ? styles.accountItems : styles.tiles}
             style={{ "--columns": columns }}
           >
-            {items.map(({ title: label, icon, description, to }) => (
+            {items.map(({ title: label, icon, description, to, action }) => (
               <li key={label}>
                 {compact ? (
-                  <span aria-disabled="true">{label}</span>
+                  action ? (
+                    <button type="button" disabled={Boolean(pendingAction)} onClick={() => handleAccountAction(action)}>
+                    {pendingAction === action ? label + " 중…" : label}
+                    </button>
+                  ) : (
+                    <span aria-disabled="true">{label}</span>
+                  )
                 ) : to ? (
                   <Link className={styles.tile} to={to}>
                     <span className={styles.tileIcon} aria-hidden="true">
@@ -88,6 +113,7 @@ export default function SettingsMenu({ profile }) {
               </li>
             ))}
           </ul>
+          {compact && accountError && <p role="alert" className={styles.error}>{accountError}</p>}
         </section>
       ))}
     </>
