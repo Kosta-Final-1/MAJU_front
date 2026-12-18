@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPersona, personaErrorMessage, updateDraftPersona } from "../../api/persona/personaApi.js";
-import { toBasicInfoRequest, toPersonaRequest } from "../../utils/persona/toPersonaRequest.js";
+import { toPersonaRequest } from "../../utils/persona/toPersonaRequest.js";
 
 // 기본정보는 1단계라서 저장이 끝나면 2단계 화면으로 간다.
 const NEXT_STEP = 2;
@@ -9,7 +9,7 @@ const NEXT_STEP = 2;
 // personaId가 있으면 이미 만든 초안을 고치고, 없으면 새로 만든다. 어느 쪽이든 초안 id를 돌려준다.
 const saveBasicInfo = async (personaId, form) => {
   if (personaId) {
-    await updateDraftPersona(personaId, toBasicInfoRequest(form));
+    await updateDraftPersona(personaId, toPersonaRequest(form));
     return personaId;
   }
   const { personaId: createdId } = await createPersona(toPersonaRequest(form));

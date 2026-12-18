@@ -2,7 +2,15 @@ import { useState } from "react";
 import { toggleSelection } from "../../utils/persona/toggleSelection.js";
 import { validateBasicInfo } from "../../utils/persona/validateBasicInfo.js";
 
-const INITIAL_FORM = { name: "", userCallName: "", relationships: [], personalities: [] };
+// 말투·배경은 1단계 화면에 칸이 없다. 초안 PATCH가 모든 칸을 덮어써서, 불러온 값을 지우지 않도록 함께 들고 있는다.
+const INITIAL_FORM = {
+  name: "",
+  userCallName: "",
+  relationships: [],
+  personalities: [],
+  speechStyle: "",
+  backgroundRules: "",
+};
 
 /** 페르소나 기본정보(이름·호칭·관계·성격) 입력값과 에러를 관리한다. 에러는 "다음"을 한 번 누른 뒤부터 보여준다. */
 export default function useBasicInfoForm() {
