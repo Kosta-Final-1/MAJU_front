@@ -1,0 +1,261 @@
+.form {
+  margin: 0;
+}
+.fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.fields input, .fields textarea, .fields select {
+  font: inherit;
+  color: #2a364f;
+  box-sizing: border-box;
+}
+.label {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  margin: 0.875rem 0 0.5rem;
+}
+.label > input, .label select, .label textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  border: 1px solid #c3c9d2;
+  background: #fff;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  min-height: 2.75rem;
+}
+.label textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+.actions {
+  display: flex;
+  gap: 0.625rem;
+}
+.actions button {
+  word-break: keep-all;
+  line-height: 1.5;
+  flex: 1;
+  min-height: 3rem;
+  border: 1px solid #c3c9d2;
+  border-radius: 0.875rem;
+  background: #fff;
+  color: #2a364f;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  padding: 0.625rem;
+}
+.actions .primary {
+  flex: 1.5;
+  background: linear-gradient(105deg, #c4d9ee, #e3d6ed);
+  border-color: transparent;
+}
+.actions .destructive {
+  border-color: #ead4d9;
+  color: #b5485e;
+}
+.actions button:disabled, .fields button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.note {
+  color: #68809e;
+  font-size: 0.625rem;
+  line-height: 1.8;
+  margin: 0.75rem 0;
+}
+.counter {
+  display: block;
+  text-align: right;
+  color: #68809e;
+  font-size: 0.625rem;
+  margin: 0.375rem 0 1rem;
+}
+.pill {
+  border: 0;
+  border-radius: 2rem;
+  background: #e6e0f3;
+  padding: 0.5rem 0.75rem;
+  color: #51446e;
+  font-size: 0.75rem;
+}
+.avatars {
+  display: flex;
+  gap: 0.625rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.2rem;
+}
+.avatars button {
+  flex-shrink: 0;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: #e8e1f1;
+  font-size: 1.75rem;
+  cursor: pointer;
+}
+.avatars button[aria-pressed="true"] {
+  border-color: #786a99;
+  box-shadow: 0 0 0 2px #fff inset;
+}
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.375rem;
+}
+.photoGrid button {
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0;
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  background: #e8e1f1;
+  cursor: pointer;
+}
+.photoGrid button[aria-pressed="true"] {
+  border-color: #786a99;
+}
+.photoGrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photoGrid span {
+  position: absolute;
+  right: 0.25rem;
+  top: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  background: #786a99;
+  color: #fff;
+  border-radius: 50%;
+}
+.filePicker {
+  display: block;
+  padding: 0.75rem;
+  border: 1px dashed #7f93ac;
+  border-radius: 0.75rem;
+  color: #45627f;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+}
+.filePicker input {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.625rem;
+  width: 100%;
+}
+.fileList label, .planList label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1rem 0.75rem;
+  margin: 0.5rem 0;
+  border: 1px solid #c3c9d2;
+  border-radius: 0.875rem;
+  background: #fff;
+  font-size: 0.75rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.fileList label:has(input:checked), .planList label:has(input:checked) {
+  border-color: #a597d0;
+  background: #eee9f7;
+}
+.fileList small, .planList small {
+  display: block;
+  margin-top: 0.375rem;
+  font-size: 0.625rem;
+  color: #68809e;
+}
+.planList {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  line-height: 1.8;
+  margin-top: 1rem;
+}
+.checkbox input, .planList input, .fileList input {
+  accent-color: #786a99;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.details {
+  background: #ede9e1;
+  border-radius: 0.875rem;
+  padding: 0.75rem;
+  margin: 0 0 1rem;
+}
+.details > div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  font-size: 0.6875rem;
+  line-height: 1.7;
+}
+.details dt {
+  color: #68809e;
+}
+.details dd {
+  margin: 0;
+  text-align: right;
+}
+.day {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.day h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+.day p {
+  font-size: 0.75rem;
+  color: #68809e;
+}
+.day blockquote {
+  margin: 1.25rem 0;
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+.demoLink {
+  display: block;
+  margin: 0.75rem auto 0;
+  border: 0;
+  color: #68809e;
+  font-size: 0.625rem;
+  background: none;
+  text-decoration: underline;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.error {
+  color: #b5485e;
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

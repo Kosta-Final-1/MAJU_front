@@ -23,6 +23,7 @@ import RequireAuth from "./components/auth/RequireAuth.jsx";
 import MySettings from "./pages/member/MySettings.jsx";
 import MajuHome from "./pages/chat/MajuHome.jsx";
 import ChatRoom from "./pages/chat/ChatRoom.jsx";
+import PopupGallery from "./pages/popup/PopupGallery.jsx";
 
 //RequireAuth는 인증이 필요하도록 가드를 하는것 추후 개발할때 추가하면 된다.
 
@@ -51,6 +52,7 @@ export default function App() {
       <Route path="/chat-rooms/:roomId" element={<ChatRoom />} />
       {import.meta.env.DEV && (
         <>
+          <Route path="/dev/popups" element={<PopupGallery />} />
           <Route path="/dev/maju" element={<MajuHome isPreview />} />
           <Route path="/dev/chat-rooms/:roomId" element={<ChatRoom isPreview />} />
         </>
