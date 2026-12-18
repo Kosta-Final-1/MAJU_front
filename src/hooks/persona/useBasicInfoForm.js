@@ -32,6 +32,11 @@ export default function useBasicInfoForm() {
     setForm((prev) => ({ ...prev, personalities: toggleSelection(prev.personalities, item) }));
   };
 
+  // 직접 입력한 성격을 고른 칩 맨 뒤에 넣는다. 목록 칩과 같은 배열이라 저장·복원을 따로 할 필요가 없다.
+  const addPersonality = (item) => {
+    setForm((prev) => ({ ...prev, personalities: [...prev.personalities, item] }));
+  };
+
   // 1단계로 돌아왔을 때 저장된 초안 값으로 폼 전체를 한 번에 바꾼다.
   const fillForm = (values) => {
     setForm(values);
@@ -49,6 +54,7 @@ export default function useBasicInfoForm() {
     handleChange,
     toggleRelationship,
     togglePersonality,
+    addPersonality,
     fillForm,
     validate,
   };

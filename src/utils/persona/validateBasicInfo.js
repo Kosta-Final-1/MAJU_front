@@ -2,7 +2,7 @@ export const NAME_MAX_LENGTH = 30;
 export const USER_CALL_NAME_MAX_LENGTH = 30;
 
 // 이모지처럼 두 칸을 차지하는 글자도 1자로 센다. 백엔드가 이렇게 센다.
-const countCharacters = (text) => [...text].length;
+export const countCharacters = (text) => [...text].length;
 
 /** 페르소나 기본정보(이름·호칭·관계)를 검사해서 틀린 칸만 { 칸이름: 문구 }로 돌려준다. 다 맞으면 빈 객체다. */
 export const validateBasicInfo = ({ name, userCallName, relationships }) => {

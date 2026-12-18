@@ -1,7 +1,23 @@
-import { useId } from "react";
+import { useId, useState } from "react";
+import CustomChipInput from "./CustomChipInput.jsx";
 import styles from "./CategoryChipGroup.module.css";
 
-/** 관계·성격 같은 선택지 묶음 하나를 칩 버튼으로 그린다. 여러 개를 고를 수 있다. */
+/**
+ * 목록 칩 뒤에, 고른 이름 중 목록에 없는 것(직접 추가했거나 초안에서 불러온 것)을 칩으로 붙인다.
+ * 직접 추가한 이름도 고른 배열에 그대로 들어 있어서, 따로 저장하지 않고 여기서 골라내 그린다.
+ */
+const buildChips = (options, selected) => {
+  const optionNames = options.map((option) => option.name);
+  const customChips = selected
+    .filter((name) => !optionNames.includes(name))
+    .map((name) => ({ key: `custom-${name}`, name }));
+  return [...options.map((option) => ({ key: option.categoryId, name: option.name })), ...customChips];
+};
+
+/**
+ * 관계·성격 같은 선택지 묶음 하나를 칩 버튼으로 그린다. 여러 개를 고를 수 있다.
+ * onAddCustom을 넘긴 묶음만 "+ 직접 입력" 칩이 보인다.
+ */
 export default function CategoryChipGroup({
   title,
   options,
@@ -11,15 +27,19 @@ export default function CategoryChipGroup({
   isOpen,
   onOpenChange,
   isRequired,
+  onAddCustom,
+  customPlaceholder,
 }) {
   // 관계·성격 묶음이 한 화면에 같이 있어서 에러 문구 id가 겹치지 않게 만든다.
   const errorId = useId();
-  //머리줄 버튼이 여닫는 영역을 가리킬 때 쓴다.
+  // 머리줄 버튼이 여닫는 영역을 가리킬 때 쓴다.
   const bodyId = useId();
-  //접혔을 때는 고른 칩만 보여준다.
-  const visibleOptions = isOpen
-    ? options
-    : options.filter((option) => selected.includes(option.name));
+  // "+ 직접 입력"을 눌러 입력칸을 연 상태인지. 묶음을 접으면 입력칸도 같이 숨는다.
+  const [isAdding, setIsAdding] = useState(false);
+  const chips = buildChips(options, selected);
+  // 접혔을 때는 고른 칩만 보여준다.
+  const visibleChips = isOpen ? chips : chips.filter((chip) => selected.includes(chip.name));
+  const canAddCustom = isOpen && Boolean(onAddCustom);
 
   return (
     <fieldset className={styles.fieldset} aria-describedby={errorMessage ? errorId : undefined}>
@@ -43,26 +63,39 @@ export default function CategoryChipGroup({
           <button type="button" className={styles.placeholder} onClick={() => onOpenChange(true)}>
             아직 고르지 않았어요 · 눌러서 골라요
           </button>
-        ) : options.length === 0 ? (
+        ) : chips.length === 0 && !canAddCustom ? (
           <p className={styles.empty}>선택할 항목이 없어요.</p>
         ) : (
           <div className={styles.chips}>
-            {visibleOptions.map((option) => {
-              const isSelected = selected.includes(option.name);
+            {visibleChips.map((chip) => {
+              const isSelected = selected.includes(chip.name);
               return (
                 <button
-                  key={option.categoryId}
+                  key={chip.key}
                   type="button"
                   aria-pressed={isSelected}
                   className={isSelected ? styles.chipSelected : styles.chip}
                   // 접혔을 때 누르면 선택을 풀지 않고 펼친다. 실수로 풀리는걸 막는다.
-                  onClick={() => (isOpen ? onToggle(option.name) : onOpenChange(true))}
+                  onClick={() => (isOpen ? onToggle(chip.name) : onOpenChange(true))}
                 >
-                  {option.name}
+                  {chip.name}
                 </button>
               );
             })}
+            {canAddCustom && !isAdding && (
+              <button type="button" className={styles.addChip} onClick={() => setIsAdding(true)}>
+                + 직접 입력
+              </button>
+            )}
           </div>
+        )}
+        {canAddCustom && isAdding && (
+          <CustomChipInput
+            existingNames={chips.map((chip) => chip.name)}
+            placeholder={customPlaceholder}
+            onAdd={onAddCustom}
+            onClose={() => setIsAdding(false)}
+          />
         )}
       </div>
       {errorMessage && (

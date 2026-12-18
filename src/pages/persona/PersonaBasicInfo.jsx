@@ -21,8 +21,16 @@ export default function PersonaBasicInfo() {
   // /personas/new에는 없고, /personas/drafts/:personaId/step/1로 돌아왔을 때만 있다.
   const { personaId } = useParams();
   const { categories, hasError, retry } = usePersonaCategories();
-  const { form, errors, handleChange, toggleRelationship, togglePersonality, fillForm, validate } =
-    useBasicInfoForm();
+  const {
+    form,
+    errors,
+    handleChange,
+    toggleRelationship,
+    togglePersonality,
+    addPersonality,
+    fillForm,
+    validate,
+  } = useBasicInfoForm();
   const draft = useDraftPersona(personaId, (data) => fillForm(toBasicInfoForm(data)));
   const { isSubmitting, submitError, submit } = useSaveBasicInfo(personaId);
   const [openGroup, setOpenGroup] = useState(null);
@@ -143,6 +151,8 @@ export default function PersonaBasicInfo() {
                 options={categories.personalities}
                 selected={form.personalities}
                 onToggle={togglePersonality}
+                onAddCustom={addPersonality}
+                customPlaceholder="예: 책임감 강한, 눈물 많은"
                 isOpen={openGroup === CHIP_GROUP.PERSONALITY}
                 onOpenChange={changeOpenGroup(CHIP_GROUP.PERSONALITY)}
               />
