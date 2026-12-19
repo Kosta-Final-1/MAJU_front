@@ -19,7 +19,6 @@ export default function MySettings() {
   const title = isEditing ? "회원정보 수정" : isProfile ? "나의 정보" : "마이 설정";
   const backTo = isEditing ? "/my/profile" : isProfile ? "/my" : "/start";
 
-  // TODO(MAJU-15 후속): 백엔드 API 계약이 정해지면 아래 항목을 연동한다.
   useEffect(() => {
     const controller = new AbortController();
 
