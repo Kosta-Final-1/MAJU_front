@@ -59,9 +59,13 @@ export async function getPersonaCount(signal) {
 const PREVIEW_TIMEOUT_MS = 60000;
 const HTTP_SERVICE_UNAVAILABLE = 503;
 
-/** 초안으로 AI 예시 대화를 만든다. "다시 생성"도 같은 요청을 다시 보낸다. 응답의 messages만 쓴다. */
-export async function previewDraftPersona(personaId, signal) {
-  const { data } = await apiClient.post(`/personas/drafts/${personaId}/preview`, null, {
+/**
+ * 초안으로 AI 예시 대화를 만든다. "다시 생성"도 같은 요청을 다시 보낸다. 응답의 messages만 쓴다.
+ * feedback(말풍선에 남긴 의견)이 있으면 함께 보낸다. 서버는 의견을 반영해 초안의 성격·말투·호칭·배경도 고쳐 저장한다.
+ */
+export async function previewDraftPersona(personaId, signal, feedback = "") {
+  const body = feedback ? { feedback } : null;
+  const { data } = await apiClient.post(`/personas/drafts/${personaId}/preview`, body, {
     signal,
     timeout: PREVIEW_TIMEOUT_MS,
   });
