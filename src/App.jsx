@@ -18,6 +18,11 @@ import PersonaDayAdd from "./pages/persona/PersonaDayAdd.jsx";
 import PersonaProfilePreview from "./pages/persona/PersonaProfilePreview.jsx";
 import PersonaChatPreview from "./pages/persona/PersonaChatPreview.jsx";
 import PersonaCreated from "./pages/persona/PersonaCreated.jsx";
+import PersonaSettings from "./pages/persona/settings/PersonaSettings.jsx";
+import PersonaSettingsBasic from "./pages/persona/settings/PersonaSettingsBasic.jsx";
+import PersonaSettingsMore from "./pages/persona/settings/PersonaSettingsMore.jsx";
+import PersonaSettingsPreview from "./pages/persona/settings/PersonaSettingsPreview.jsx";
+import PersonaSettingsTone from "./pages/persona/settings/PersonaSettingsTone.jsx";
 
 import RequireAuth from "./components/auth/RequireAuth.jsx";
 import MySettings from "./pages/member/MySettings.jsx";
@@ -73,6 +78,14 @@ export default function App() {
         <Route path="/personas/drafts/:personaId/step/5" element={<PersonaProfilePreview />} />
         <Route path="/personas/drafts/:personaId/chat-preview" element={<PersonaChatPreview />} />
         <Route path="/personas/:personaId/created" element={<PersonaCreated />} />
+        <Route path="/personas/:personaId/settings" element={<PersonaSettings />} />
+        <Route path="/personas/:personaId/settings/basic" element={<PersonaSettingsBasic />} />
+        <Route path="/personas/:personaId/settings/tone" element={<PersonaSettingsTone />} />
+        <Route path="/personas/:personaId/settings/more" element={<PersonaSettingsMore />} />
+        <Route path="/personas/:personaId/settings/days" element={<PersonaDays isSettings />} />
+        <Route path="/personas/:personaId/settings/days/new" element={<PersonaDayAdd isSettings />} />
+        <Route path="/personas/:personaId/settings/days/:memoryId/edit" element={<PersonaDayAdd isSettings />} />
+        <Route path="/personas/:personaId/settings/preview" element={<PersonaSettingsPreview />} />
       </Route>
       {/* 위 어느 주소와도 맞지 않으면 여기로 온다. 로그인과 상관없이 보여준다. */}
       <Route path="*" element={<NotFound />} />

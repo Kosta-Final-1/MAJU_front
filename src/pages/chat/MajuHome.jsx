@@ -44,6 +44,14 @@ export default function MajuHome({ isPreview = false }) {
     }
     navigate(NEW_PERSONA_PATH);
   };
+  // 톱니를 누르면 고른 페르소나의 설정 화면으로 간다. 미리보기에는 진짜 페르소나가 없어서 막는다.
+  const goToSettings = (persona) => {
+    if (isPreview) {
+      setError("미리보기에서는 설정을 열 수 없어요.");
+      return;
+    }
+    navigate(`/personas/${persona.personaId}/settings`);
+  };
   const enterRequest = useRef(null);
   const entering = useRef(false);
   const drag = useRef(null);
@@ -211,7 +219,7 @@ export default function MajuHome({ isPreview = false }) {
               );
             })}
             {selected && !selected.isCreate && <button type="button" className={styles.settings}
-              aria-label={`${selected.name} 설정`} onClick={() => setError("페르소나 설정 화면은 준비 중이에요.")}>
+              aria-label={`${selected.name} 설정`} onClick={() => goToSettings(selected)}>
               <ChatIcon name="settings" size={20} />
             </button>}
           </div>
