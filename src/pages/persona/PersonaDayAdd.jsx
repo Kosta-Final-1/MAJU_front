@@ -8,7 +8,7 @@ import StatusMessage from "../../components/persona/StatusMessage.jsx";
 import useMemoryDetail from "../../hooks/memory/useMemoryDetail.js";
 import useMemoryForm from "../../hooks/memory/useMemoryForm.js";
 import useSavePersonaMemory from "../../hooks/memory/useSavePersonaMemory.js";
-import useDraftPersona from "../../hooks/persona/useDraftPersona.js";
+import usePersonaName from "../../hooks/persona/usePersonaName.js";
 import {
   MEMORY_CATEGORY_MAX,
   MEMORY_CATEGORY_NAMES,
@@ -27,22 +27,24 @@ const CATEGORY_OPTIONS = MEMORY_CATEGORY_NAMES.map((name) => ({ categoryId: `mem
 /**
  * 페르소나 만들기 4단계 안의 기억일 등록·수정 화면. 저장하면 바로 서버에 남고 목록으로 돌아간다.
  * 주소에 memoryId가 있으면(…/days/:memoryId/edit) 그 기억일을 불러와 폼을 채우고 수정한다.
+ * isSettings면 페르소나 설정의 그 사람의 날 목록으로 돌아간다.
  */
-export default function PersonaDayAdd() {
+export default function PersonaDayAdd({ isSettings = false }) {
   const navigate = useNavigate();
   const { personaId, memoryId } = useParams();
   const titleId = useId();
   const titleErrorId = useId();
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
-  const [draftName, setDraftName] = useState(null);
-  // 초안은 이름을 보여주고, 없는 초안이면 안내하려고 불러온다.
-  const draft = useDraftPersona(personaId, (data) => setDraftName(data.name));
+  // 페르소나는 이름을 보여주고, 없는 페르소나면 안내하려고 불러온다.
+  const { name: draftName, source: draft } = usePersonaName(personaId, isSettings);
   const formState = useMemoryForm();
   // 수정할 때만 기억일을 불러온다. 새로 등록할 때는 memoryId가 없어서 아무것도 하지 않는다.
   const memoryDetail = useMemoryDetail(memoryId, (data) => formState.fillForm(toMemoryForm(data)));
   const isMemoryLoading = Boolean(memoryId) && !memoryDetail.memory;
   const { form, errors } = formState;
-  const listUrl = `/personas/drafts/${personaId}/step/4`;
+  const listUrl = isSettings
+    ? `/personas/${personaId}/settings/days`
+    : `/personas/drafts/${personaId}/step/4`;
   const goToList = () => navigate(listUrl, { replace: true });
   const saveState = useSavePersonaMemory(personaId, memoryId, goToList);
 

@@ -1,0 +1,158 @@
+/* 사진·이름·관계 줄이다. */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: #ebe7df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.profileText {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.profileSub {
+  margin: 0.125rem 0 0;
+  font-size: 0.75rem;
+  color: #45627f;
+}
+
+/* 함께한 날·기억일 수를 담는 그라데이션 띠다. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0.625rem 0.375rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(90deg, #a7c7e7 0%, #b9c2e9 45%, #c8bfe7 75%, #d6c4e4 100%);
+  text-align: center;
+}
+
+.stats dt {
+  font-size: 0.6875rem;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* 숫자를 위, 이름을 아래에 보이려고 순서를 뒤집는다. */
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.groupHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.groupCaption {
+  font-size: 0.6875rem;
+  color: #5f7a96;
+}
+
+.grid3,
+.grid2 {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 흰 바로가기 칸이다. 글이 길면 한 줄에서 말줄임표로 자른다. */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  min-width: 0;
+  padding: 0.6875rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  color: #2a364f;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tileTitle,
+.tileTitleDanger,
+.tileDetail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tileTitle,
+.tileTitleDanger {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.tileTitleDanger {
+  color: #a23b52;
+}
+
+.tileDetail {
+  font-size: 0.6875rem;
+  color: #5f7a96;
+}
+
+.notice {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #45627f;
+  text-align: center;
+}
+
+/* 화면 맨 아래로 미는 완료 버튼이다. */
+.doneButton {
+  margin-top: auto;
+  height: 3.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}

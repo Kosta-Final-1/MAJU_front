@@ -94,3 +94,14 @@ export async function getDraftPersonas(signal) {
   const { data } = await apiClient.get("/personas/drafts", { signal });
   return Array.isArray(data) ? data : [];
 }
+
+/** 완성된 페르소나의 일부 칸을 고친다. 보내지 않은(null) 칸은 바뀌지 않는다. 비울 수 있는 칸은 ""로 비운다. */
+export async function updatePersona(personaId, body) {
+  const { data } = await apiClient.patch(`/personas/${personaId}`, body);
+  return data;
+}
+
+/** 완성된 페르소나를 지운다. */
+export async function deletePersona(personaId) {
+  await apiClient.delete(`/personas/${personaId}`);
+}
