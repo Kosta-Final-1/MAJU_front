@@ -13,7 +13,7 @@ import styles from "../PersonaBasicInfo.module.css";
 
 /**
  * 페르소나 설정 › 말투(P_Set_Tone). 만들기 2단계와 같은 칩과 미리보기 카드로 말투만 고친다.
- * 와이어프레임의 카톡 파일 올리기는 카톡 대화 첨부 화면을 만들 때 함께 붙인다.
+ * 와이어프레임의 카톡 파일 올리기 칸은 카톡 대화 첨부 화면으로 가는 버튼으로 대신한다.
  */
 export default function PersonaSettingsTone() {
   const navigate = useNavigate();
@@ -54,6 +54,13 @@ export default function PersonaSettingsTone() {
             memoError={formState.errors.memo}
             onMemoChange={formState.handleMemoChange}
           />
+          <button
+            type="button"
+            className={styles.kakaoLink}
+            onClick={() => navigate(`/personas/${personaId}/settings/kakao`, { replace: true })}
+          >
+            + 카톡 대화로 말투 찾기 (.txt)
+          </button>
           <StepFooter
             submitError={saveState.submitError}
             isSubmitting={saveState.isSubmitting}

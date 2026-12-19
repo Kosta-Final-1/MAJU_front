@@ -156,3 +156,8 @@
   font-family: inherit;
   cursor: pointer;
 }
+
+.doneButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
