@@ -102,6 +102,10 @@ export default function MajuHome({ isPreview = false }) {
           {error && <button type="button" onClick={() => {
             setError(""); setIsLoading(true); setAttempt((v) => v + 1);
           }}>다시 불러오기</button>}
+          {/* 목록을 잘 받았는데 비어 있으면 첫 페르소나를 만들러 갈 수 있게 한다. */}
+          {!error && <button type="button" className={styles.create} onClick={goToCreate}>
+            + 첫 페르소나 만들기
+          </button>}
         </section> : <>
           <div className={`${styles.carousel} ${isDragging ? styles.dragging : ""}`}
             role="region" aria-label="대화 대상 선택"
