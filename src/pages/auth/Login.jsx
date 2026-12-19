@@ -72,7 +72,8 @@ export default function Login() {
       returnTo.pathname.startsWith("/") &&
       !returnTo.pathname.startsWith("//") &&
       !returnTo.pathname.includes("\\");
-    return <Navigate to={isInternalPath ? returnTo : "/maju"} replace />;
+    // 돌아갈 곳이 없으면 환영 화면으로 간다. 완성된 페르소나가 있으면 환영 화면이 다시 /maju로 보낸다.
+    return <Navigate to={isInternalPath ? returnTo : "/welcome"} replace />;
   }
 
   return (
