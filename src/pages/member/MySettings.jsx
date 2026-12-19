@@ -13,11 +13,12 @@ export default function MySettings() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSettingsHome = Boolean(useMatch("/my"));
+  const isSettingsHome = Boolean(useMatch("/my/settings"));
   const isProfile = Boolean(useMatch("/my/profile"));
   const isEditing = Boolean(useMatch("/my/profile/edit"));
   const title = isEditing ? "회원정보 수정" : isProfile ? "나의 정보" : "마이 설정";
-  const backTo = isEditing ? "/my/profile" : isProfile ? "/my" : "/start";
+  // 마이 설정은 마이 홈(/my)으로, 나의 정보는 마이 설정으로 돌아간다.
+  const backTo = isEditing ? "/my/profile" : isProfile ? "/my/settings" : "/my";
 
   useEffect(() => {
     const controller = new AbortController();

@@ -1,0 +1,86 @@
+/* 설정 화면의 바로가기 칸 묶음이다. 페르소나 설정과 마이 설정에서 함께 쓴다. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.groupHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.groupCaption {
+  font-size: 0.6875rem;
+  color: #5f7a96;
+}
+
+.grid1,
+.grid2,
+.grid3 {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 흰 바로가기 칸이다. 글이 길면 한 줄에서 말줄임표로 자른다. */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  min-width: 0;
+  padding: 0.6875rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  color: #2a364f;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tileTitle,
+.tileTitleDanger,
+.tileDetail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tileTitle,
+.tileTitleDanger {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.tileTitleDanger {
+  color: #a23b52;
+}
+
+.tileDetail {
+  font-size: 0.6875rem;
+  color: #5f7a96;
+}
+
+.tile:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
