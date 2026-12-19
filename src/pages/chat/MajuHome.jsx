@@ -7,6 +7,7 @@ import ChatIcon from "../../components/chat/ChatIcon.jsx";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import { chatError } from "../../utils/chat/chatFormat.js";
 import { PREVIEW_PERSONAS } from "../../utils/chat/chatPreview.js";
+import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
 import styles from "./MajuHome.module.css";
 
 const NEW_PERSONA_PATH = "/personas/new";
@@ -37,9 +38,15 @@ export default function MajuHome({ isPreview = false }) {
   // 첫 페르소나 안내 팝업(E01)을 "나중에"로 닫았는지.
   const [isFirstGuideClosed, setIsFirstGuideClosed] = useState(false);
   // 만들기 화면으로 간다. 미리보기(/dev/maju)는 실제 API를 쓰지 않는 화면이라 이동하지 않는다.
+  // 생성 한도 팝업(E02)을 열었는지. 무료 칸(3개)을 다 쓰고 "만들기"를 누르면 연다.
+  const [isLimitOpen, setIsLimitOpen] = useState(false);
   const goToCreate = () => {
     if (isPreview) {
       setError("미리보기에서는 페르소나를 만들 수 없어요.");
+      return;
+    }
+    if (personas.length >= FREE_SLOT_COUNT) {
+      setIsLimitOpen(true);
       return;
     }
     navigate(NEW_PERSONA_PATH);
@@ -205,7 +212,9 @@ export default function MajuHome({ isPreview = false }) {
                     aria-label={persona?.isCreate ? "새 페르소나 만들기 선택" : "잠긴 페르소나 슬롯"} aria-pressed={isSelected}
                     onClick={() => {
                       if (isSelected) {
+                        // 가운데 온 "+" 칸은 만들기로, 잠긴 칸은 구독 관리로 간다.
                         if (persona?.isCreate) goToCreate();
+                        else if (!isPreview) navigate(SUBSCRIPTION_PATH);
                         return;
                       }
                       const count = slots.length;
@@ -245,6 +254,16 @@ export default function MajuHome({ isPreview = false }) {
           confirmLabel="첫 페르소나 만들기"
           onCancel={() => setIsFirstGuideClosed(true)}
           onConfirm={goToCreate}
+        />
+      )}
+      {isLimitOpen && (
+        <ConfirmDialog
+          title="더 만들 수 없어요"
+          message={`무료로는 페르소나를 ${FREE_SLOT_COUNT}개까지 만들 수 있어요. 지금 ${personas.length} / ${FREE_SLOT_COUNT}개예요. 유료로 바꾸면 ${TOTAL_SLOT_COUNT}개까지 만들 수 있어요.`}
+          cancelLabel="돌아가기"
+          confirmLabel="구독 안내 보기"
+          onCancel={() => setIsLimitOpen(false)}
+          onConfirm={() => navigate(SUBSCRIPTION_PATH)}
         />
       )}
     </main>

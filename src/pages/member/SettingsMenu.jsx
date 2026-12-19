@@ -6,10 +6,14 @@ import { ShortcutGroup, ShortcutTile } from "../../components/common/ShortcutGri
 import BirthdayDisplay from "../../components/member/BirthdayDisplay.jsx";
 import { formatBirthdayCountdown } from "../../utils/member/formatBirthdayCountdown.js";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
+import {
+  PAYMENT_HISTORY_PATH,
+  PERSONA_PICK_PATH,
+  SUBSCRIPTION_PATH,
+} from "../../utils/subscription/subscriptionPlans.js";
 import styles from "./Member.module.css";
 
 const DEFAULT_PERSONA_LIMIT = 3;
-const NOT_READY = "준비 중이에요.";
 
 // 계정 팝업 문구다(E11 로그아웃). 성공하면 갈 주소와 실패 문구도 함께 둔다. 탈퇴는 탈퇴 화면에서 E15로 묻는다.
 const ACCOUNT_ACTIONS = {
@@ -29,7 +33,6 @@ const ACCOUNT_ACTIONS = {
  */
 export default function SettingsMenu({ profile }) {
   const navigate = useNavigate();
-  const [notice, setNotice] = useState("");
   // 지금 열린 계정 팝업 이름(logout)이다. 없으면 null.
   const [openAction, setOpenAction] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -37,7 +40,6 @@ export default function SettingsMenu({ profile }) {
   // 두 번 눌러도 요청이 한 번만 가도록 막는다.
   const busyRef = useRef(false);
   const action = openAction ? ACCOUNT_ACTIONS[openAction] : null;
-  const showNotReady = () => setNotice(NOT_READY);
 
   const openDialog = (name) => {
     setAccountError("");
@@ -103,21 +105,16 @@ export default function SettingsMenu({ profile }) {
       <ShortcutGroup title="나의 날" caption="페르소나들이 함께 챙겨요" columns={1}>
         <ShortcutTile title="나의 날" detail="내 생일 · 기억일 · 오래 전 / 먼 훗날" onClick={() => navigate("/my/days")} />
       </ShortcutGroup>
-      {/* 구독·결제는 서버 기능이 없어서 화면을 만들 때까지 안내만 한다. */}
+      {/* 구독·결제 API가 없어서 세 화면 모두 무료 상태로 보여주고, 결제·저장 버튼은 "준비 중"으로 막는다. */}
       <ShortcutGroup title="구독·결제" columns={3}>
-        <ShortcutTile title="구독 관리" detail="무료" onClick={showNotReady} />
-        <ShortcutTile title="결제 내역" detail="최근 결제 없음" onClick={showNotReady} />
-        <ShortcutTile title="페르소나 선택" detail={`사용할 ${DEFAULT_PERSONA_LIMIT}명`} onClick={showNotReady} />
+        <ShortcutTile title="구독 관리" detail="무료" onClick={() => navigate(SUBSCRIPTION_PATH)} />
+        <ShortcutTile title="결제 내역" detail="최근 결제 없음" onClick={() => navigate(PAYMENT_HISTORY_PATH)} />
+        <ShortcutTile title="페르소나 선택" detail={`사용할 ${DEFAULT_PERSONA_LIMIT}명`} onClick={() => navigate(PERSONA_PICK_PATH)} />
       </ShortcutGroup>
       <ShortcutGroup title="계정" columns={2}>
         <ShortcutTile title="로그아웃" detail="다음에 또 만나요" onClick={() => openDialog("logout")} />
         <ShortcutTile title="회원 탈퇴" detail="모든 기록 삭제" isDanger onClick={() => navigate("/my/leave")} />
       </ShortcutGroup>
-      {notice && (
-        <p role="status" className={styles.notice}>
-          {notice}
-        </p>
-      )}
       {action && (
         <ConfirmDialog
           title={action.title}

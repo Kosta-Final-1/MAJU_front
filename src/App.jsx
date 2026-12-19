@@ -30,6 +30,9 @@ import MyDayAdd from "./pages/member/MyDayAdd.jsx";
 import MyDays from "./pages/member/MyDays.jsx";
 import MyHome from "./pages/member/MyHome.jsx";
 import MyLeave from "./pages/member/MyLeave.jsx";
+import MySubscription from "./pages/subscription/MySubscription.jsx";
+import PaymentHistory from "./pages/subscription/PaymentHistory.jsx";
+import PersonaPick from "./pages/subscription/PersonaPick.jsx";
 import MySettings from "./pages/member/MySettings.jsx";
 import MajuHome from "./pages/chat/MajuHome.jsx";
 import Welcome from "./pages/welcome/Welcome.jsx";
@@ -78,6 +81,9 @@ export default function App() {
         <Route path="/my/days/new" element={<MyDayAdd />} />
         <Route path="/my/days/:memoryId/edit" element={<MyDayAdd />} />
         <Route path="/my/leave" element={<MyLeave />} />
+        <Route path="/my/subscription" element={<MySubscription />} />
+        <Route path="/my/subscription/history" element={<PaymentHistory />} />
+        <Route path="/my/subscription/personas" element={<PersonaPick />} />
         <Route path="/my/profile" element={<MySettings />} />
         <Route path="/my/profile/edit" element={<MySettings />} />
         <Route path="/personas/new" element={<PersonaBasicInfo key="new" />} />
