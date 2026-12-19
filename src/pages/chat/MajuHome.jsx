@@ -8,6 +8,8 @@ import { chatError } from "../../utils/chat/chatFormat.js";
 import { PREVIEW_PERSONAS } from "../../utils/chat/chatPreview.js";
 import styles from "./MajuHome.module.css";
 
+const NEW_PERSONA_PATH = "/personas/new";
+
 // 페르소나를 좌우로 고른 뒤 기본 채팅방으로 입장하는 마주하기 화면이다.
 export default function MajuHome({ isPreview = false }) {
   const navigate = useNavigate();
@@ -18,6 +20,14 @@ export default function MajuHome({ isPreview = false }) {
   const [isEntering, setIsEntering] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  // 만들기 화면으로 간다. 미리보기(/dev/maju)는 실제 API를 쓰지 않는 화면이라 이동하지 않는다.
+  const goToCreate = () => {
+    if (isPreview) {
+      setError("미리보기에서는 페르소나를 만들 수 없어요.");
+      return;
+    }
+    navigate(NEW_PERSONA_PATH);
+  };
   const enterRequest = useRef(null);
   const entering = useRef(false);
   const drag = useRef(null);
@@ -169,7 +179,7 @@ export default function MajuHome({ isPreview = false }) {
                     aria-label={persona?.isCreate ? "새 페르소나 만들기 선택" : "잠긴 페르소나 슬롯"} aria-pressed={isSelected}
                     onClick={() => {
                       if (isSelected) {
-                        if (persona?.isCreate) setError("페르소나 만들기 화면은 준비 중이에요.");
+                        if (persona?.isCreate) goToCreate();
                         return;
                       }
                       const count = slots.length;
@@ -194,7 +204,7 @@ export default function MajuHome({ isPreview = false }) {
             <h2>{selected?.isCreate ? "새로운 마주하기" : selected?.name ?? "잠긴 슬롯"}</h2>
             <p>{selected?.isCreate ? "마주하고 싶은 사람을 만들어 보세요" : selected ? `${selected.relationshipDescription || "나의 페르소나"} · 오늘 꺼내볼 기억이 있어요` : "아직 대화할 수 없는 슬롯이에요"}</p>
             <button className={styles.create} type="button"
-              onClick={() => setError("페르소나 만들기 화면은 준비 중이에요.")}>
+              onClick={goToCreate}>
               + 페르소나 만들기
             </button>
             {error && <p role="alert">{error}</p>}
