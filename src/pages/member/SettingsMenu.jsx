@@ -11,11 +11,8 @@ const DEFAULT_PERSONA_LIMIT = 3;
 const SETTINGS_GROUPS = [
   {
     title: "나의 정보",
-    columns: 2,
-    items: [
-      { title: "프로필", icon: "▧", description: "닉네임 · 생일", to: "/my/profile" },
-      { title: "관심사", icon: "♡", description: "관심사 · 선톡 시간대", to: "/my/interests" },
-    ],
+    columns: 1,
+    items: [{ title: "프로필", icon: "▧", description: "닉네임 · 생일", to: "/my/profile" }],
   },
   { title: "나의 날", columns: 1, items: [{ title: "나의 날", icon: "▦" }] },
   { title: "계정", compact: true, items: [{ title: "로그아웃", action: "logout" }, { title: "회원 탈퇴", action: "withdraw" }] },

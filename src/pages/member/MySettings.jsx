@@ -3,7 +3,6 @@ import { Link, useMatch } from "react-router-dom";
 import { getProfile } from "../../api/member/memberApi.js";
 import { getPersonaCount } from "../../api/persona/personaApi.js";
 import ProfileDetails from "../../components/member/ProfileDetails.jsx";
-import Interests from "./Interests.jsx";
 import ProfileEdit from "./ProfileEdit.jsx";
 import SettingsMenu from "./SettingsMenu.jsx";
 import styles from "./Member.module.css";
@@ -17,19 +16,9 @@ export default function MySettings() {
   const isSettingsHome = Boolean(useMatch("/my"));
   const isProfile = Boolean(useMatch("/my/profile"));
   const isEditing = Boolean(useMatch("/my/profile/edit"));
-  const isInterests = Boolean(useMatch("/my/interests"));
-  const title = isEditing
-    ? "회원정보 수정"
-    : isInterests
-      ? "관심사 · 선톡"
-      : isProfile
-        ? "나의 정보"
-        : "마이 설정";
-  const backTo = isEditing ? "/my/profile" : isProfile || isInterests ? "/my" : "/start";
+  const title = isEditing ? "회원정보 수정" : isProfile ? "나의 정보" : "마이 설정";
+  const backTo = isEditing ? "/my/profile" : isProfile ? "/my" : "/start";
 
-  // TODO(MAJU-15 후속): 백엔드 API 계약이 정해지면 아래 항목을 연동한다.
-  // - 관심사: 선택하거나 직접 입력한 관심사를 서버에서 조회·저장한다.
-  // - 선톡: 시간대와 ‘선톡 받지 않기’를 서버에 저장하고 발송에 반영한다.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -94,8 +83,6 @@ export default function MySettings() {
           />
         ) : profile && isProfile ? (
           <ProfileDetails profile={profile} />
-        ) : profile && isInterests ? (
-          <Interests memberId={profile.id} />
         ) : profile ? (
           <SettingsMenu profile={{ ...profile, personaCount }} />
         ) : (
