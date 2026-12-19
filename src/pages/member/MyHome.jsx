@@ -4,12 +4,12 @@ import { getPersonas } from "../../api/chat/chatApi.js";
 import { getProfile } from "../../api/member/memberApi.js";
 import { formatBirthdayCountdown } from "../../utils/member/formatBirthdayCountdown.js";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
+import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
 import styles from "./MyHome.module.css";
 
 // 무료는 3칸까지 쓰고, 나머지 2칸은 유료 칸이라 잠가 보여준다.
 const FREE_SLOT_COUNT = 3;
 const TOTAL_SLOT_COUNT = 5;
-const NOT_READY = "준비 중이에요.";
 
 // 페르소나 줄의 5칸을 만든다. 페르소나 → (자리가 남으면) 만들기 칸 → 잠긴 칸 순서다.
 const buildSlots = (personas) => {
@@ -21,7 +21,7 @@ const buildSlots = (personas) => {
 };
 
 /** 페르소나 줄의 한 칸이다. 사진 API가 없어서 이름 첫 글자를 보여준다. */
-function PersonaSlot({ slot, index, onNotReady }) {
+function PersonaSlot({ slot, index }) {
   if (slot.type === "persona") {
     const { persona } = slot;
     return (
@@ -42,16 +42,11 @@ function PersonaSlot({ slot, index, onNotReady }) {
     );
   }
   if (slot.type === "empty") return <span className={styles.slotEmpty} aria-hidden="true" />;
-  // 잠긴 칸은 구독 화면으로 가야 하지만 아직 없어서 안내만 한다.
+  // 잠긴 칸(유료 칸)은 구독 관리로 간다.
   return (
-    <button
-      type="button"
-      className={styles.slotLocked}
-      aria-label={`잠긴 칸 ${index + 1} (유료)`}
-      onClick={onNotReady}
-    >
+    <Link to={SUBSCRIPTION_PATH} className={styles.slotLocked} aria-label={`잠긴 칸 ${index + 1} (유료) 구독 안내`}>
       🔒
-    </button>
+    </Link>
   );
 }
 
@@ -65,7 +60,6 @@ export default function MyHome() {
   const [profile, setProfile] = useState(null);
   const [personas, setPersonas] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [notice, setNotice] = useState("");
   // 다시 시도할 때마다 1씩 올려서 아래 useEffect를 다시 실행한다.
   const [attempt, setAttempt] = useState(0);
 
@@ -88,7 +82,6 @@ export default function MyHome() {
     setLoadError("");
     setAttempt((value) => value + 1);
   };
-  const showNotReady = () => setNotice(NOT_READY);
 
   const birthdayCountdown = profile ? formatBirthdayCountdown(profile.birthday) : null;
   const daysLine = profile
@@ -137,7 +130,7 @@ export default function MyHome() {
           <ul className={styles.slots} aria-label="나의 페르소나">
             {buildSlots(personas).map((slot, index) => (
               <li key={slot.type === "persona" ? slot.persona.personaId : `${slot.type}-${index}`}>
-                <PersonaSlot slot={slot} index={index} onNotReady={showNotReady} />
+                <PersonaSlot slot={slot} index={index} />
               </li>
             ))}
           </ul>
@@ -148,11 +141,6 @@ export default function MyHome() {
           <Link to="/my/days/new" className={styles.addDay}>
             + 나의 날 추가
           </Link>
-          {notice && (
-            <p role="status" className={styles.notice}>
-              {notice}
-            </p>
-          )}
         </>
       )}
       <nav className={styles.footer}>
