@@ -55,3 +55,42 @@ jobs:
         run: npm run build
         env:
           VITE_API_BASE_URL: /api
+
+  # 이미지가 실제로 만들어지고 Nginx 설정대로 응답하는지 확인한다. 이미지를 올리는 건 CD에서 한다.
+  # lint-build와 동시에 돌아서 전체 시간이 줄어든다.
+  docker-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: 코드 받기
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Node 설치는 필요 없다. Dockerfile 안의 빌드 단계가 알아서 npm ci와 빌드를 한다.
+      - name: 프론트 이미지 빌드
+        run: docker build -t maju-front:ci .
+
+      # 이미지를 잠깐 띄워 화면 주소 새로고침(SPA fallback)과 /api 차단이 설정대로 되는지 본다.
+      # 설정 파일에 오타가 있으면 Nginx가 아예 뜨지 않아서 여기서 실패한다.
+      - name: 이미지 응답 확인
+        run: |
+          docker run -d --name maju-front-ci -p 8080:80 maju-front:ci
+          for i in $(seq 1 10); do
+            curl -fs -o /dev/null http://localhost:8080/ && break
+            sleep 1
+          done
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$1")
+            echo "$1 -> $code (기대 $2)"
+            [ "$code" = "$2" ]
+          }
+          check / 200
+          check /personas/3 200
+          check /assets/none.js 404
+          check /api/personas 404
+
+      # 응답 확인이 실패했을 때 원인을 볼 수 있게 Nginx 로그를 남긴다
+      - name: 실패 시 Nginx 로그
+        if: failure()
+        run: docker logs maju-front-ci
