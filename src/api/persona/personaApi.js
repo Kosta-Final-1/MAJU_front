@@ -54,3 +54,43 @@ export async function getPersonaCount(signal) {
   const { data } = await apiClient.get("/personas/count", { signal });
   return Number.isSafeInteger(data?.count) && data.count >= 0 ? data.count : null;
 }
+
+// 예시 대화는 AI가 만들어서 기본 제한 시간(10초)보다 오래 걸릴 수 있다.
+const PREVIEW_TIMEOUT_MS = 60000;
+const HTTP_SERVICE_UNAVAILABLE = 503;
+
+/** 초안으로 AI 예시 대화를 만든다. "다시 생성"도 같은 요청을 다시 보낸다. 응답의 messages만 쓴다. */
+export async function previewDraftPersona(personaId, signal) {
+  const { data } = await apiClient.post(`/personas/drafts/${personaId}/preview`, null, {
+    signal,
+    timeout: PREVIEW_TIMEOUT_MS,
+  });
+  return Array.isArray(data?.messages) ? data.messages : [];
+}
+
+/** 초안을 최종 저장해서 대화할 수 있는 페르소나로 바꾼다. */
+export async function activateDraftPersona(personaId) {
+  const { data } = await apiClient.post(`/personas/drafts/${personaId}/activate`);
+  return data;
+}
+
+/** 예시 대화를 못 만들었을 때 문구다. AI 서버 문제(503)와 시간 초과는 다시 시도하라고 안내한다. */
+export function previewErrorMessage(error) {
+  const isTimeout = isAxiosError(error) && error.code === "ECONNABORTED";
+  if (isTimeout || (isAxiosError(error) && error.response?.status === HTTP_SERVICE_UNAVAILABLE)) {
+    return "예시 대화를 만들지 못했어요. 잠시 후 다시 시도해 주세요.";
+  }
+  return personaErrorMessage(error);
+}
+
+/** 완성된(ACTIVE) 페르소나 하나를 받는다. 초안은 404다. */
+export async function getPersona(personaId, signal) {
+  const { data } = await apiClient.get(`/personas/${personaId}`, { signal });
+  return data;
+}
+
+/** 만들다 만 초안 목록을 받는다. 최근에 고친 것이 앞에 온다. */
+export async function getDraftPersonas(signal) {
+  const { data } = await apiClient.get("/personas/drafts", { signal });
+  return Array.isArray(data) ? data : [];
+}

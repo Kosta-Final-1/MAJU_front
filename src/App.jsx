@@ -9,7 +9,15 @@ import SignupTerms from "./pages/auth/SignupTerms.jsx";
 import Signup from "./pages/auth/Signup.jsx";
 import SignupDone from "./pages/auth/SignupDone.jsx";
 import SessionExpired from "./pages/auth/SessionExpired.jsx";
+import NotFound from "./pages/common/NotFound.jsx";
 import PersonaBasicInfo from "./pages/persona/PersonaBasicInfo.jsx";
+import PersonaSpeechStyle from "./pages/persona/PersonaSpeechStyle.jsx";
+import PersonaMoreInfo from "./pages/persona/PersonaMoreInfo.jsx";
+import PersonaDays from "./pages/persona/PersonaDays.jsx";
+import PersonaDayAdd from "./pages/persona/PersonaDayAdd.jsx";
+import PersonaProfilePreview from "./pages/persona/PersonaProfilePreview.jsx";
+import PersonaChatPreview from "./pages/persona/PersonaChatPreview.jsx";
+import PersonaCreated from "./pages/persona/PersonaCreated.jsx";
 
 import RequireAuth from "./components/auth/RequireAuth.jsx";
 import MySettings from "./pages/member/MySettings.jsx";
@@ -44,7 +52,17 @@ export default function App() {
         <Route path="/my/interests" element={<MySettings />} />
         <Route path="/personas/new" element={<PersonaBasicInfo />} />
         <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo />} />
+        <Route path="/personas/drafts/:personaId/step/2" element={<PersonaSpeechStyle />} />
+        <Route path="/personas/drafts/:personaId/step/3" element={<PersonaMoreInfo />} />
+        <Route path="/personas/drafts/:personaId/step/4" element={<PersonaDays />} />
+        <Route path="/personas/drafts/:personaId/step/4/days/new" element={<PersonaDayAdd />} />
+        <Route path="/personas/drafts/:personaId/step/4/days/:memoryId/edit" element={<PersonaDayAdd />} />
+        <Route path="/personas/drafts/:personaId/step/5" element={<PersonaProfilePreview />} />
+        <Route path="/personas/drafts/:personaId/chat-preview" element={<PersonaChatPreview />} />
+        <Route path="/personas/:personaId/created" element={<PersonaCreated />} />
       </Route>
+      {/* 위 어느 주소와도 맞지 않으면 여기로 온다. 로그인과 상관없이 보여준다. */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

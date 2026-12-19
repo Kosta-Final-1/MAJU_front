@@ -40,7 +40,7 @@ export default function BasicInfoCard({ form, errors, onChange }) {
       />
       <TextField
         id="persona-user-call-name"
-        label="하루가 나를 부를 때 *"
+        label="나를 부를 때 *"
         name="userCallName"
         value={form.userCallName}
         onChange={onChange}

@@ -1,8 +1,4 @@
-import { CHIP_SEPARATOR } from "./toPersonaRequest.js";
-
-// "연인,친구"를 ["연인", "친구"]로 나눈다. 비었거나 null이면 고른 칩이 없는 것이라 빈 배열이다.
-const splitChips = (text) =>
-  text ? text.split(CHIP_SEPARATOR).map((item) => item.trim()).filter(Boolean) : [];
+import { splitChips } from "./splitChips.js";
 
 /**
  * 저장된 관계 이름 중 목록에 없는 첫 번째 것을 직접 입력칸으로 옮긴다. 입력칸이 하나라 하나만 옮긴다.
