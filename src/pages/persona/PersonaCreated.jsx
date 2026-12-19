@@ -4,8 +4,8 @@ import usePersonaDetail from "../../hooks/persona/usePersonaDetail.js";
 import { andParticle, subjectParticle } from "../../utils/persona/koreanParticle.js";
 import styles from "./PersonaCreated.module.css";
 
-// 홈(마주하기) 화면이 아직 없어서 로그인 뒤 기본 화면인 마이로 보낸다. 홈을 만들면 바꾼다.
-const NEXT_PATH = "/my";
+// 다 만들면 마주하기 홈으로 가서 바로 대화할 수 있게 한다.
+const NEXT_PATH = "/maju";
 
 /** 페르소나 만들기 마지막 화면: 방금 저장한 페르소나가 생겼다고 알려준다. 선톡 켜기 안내는 기능이 없어서 뺐다. */
 export default function PersonaCreated() {
@@ -47,7 +47,7 @@ export default function PersonaCreated() {
         </p>
       </div>
       <button type="button" className={styles.nextButton} onClick={handleNext}>
-        확인
+        마주하기
       </button>
     </main>
   );

@@ -4,9 +4,23 @@ import { hasActiveSession } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
 import { enterChatRoom, getPersonas } from "../../api/chat/chatApi.js";
 import ChatIcon from "../../components/chat/ChatIcon.jsx";
+import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import { chatError } from "../../utils/chat/chatFormat.js";
 import { PREVIEW_PERSONAS } from "../../utils/chat/chatPreview.js";
 import styles from "./MajuHome.module.css";
+
+const NEW_PERSONA_PATH = "/personas/new";
+// 구독 등급 API가 없어서 모두 무료 회원(3칸)으로 본다. 원 궤도에는 유료 칸까지 5칸을 놓는다.
+const FREE_SLOT_COUNT = 3;
+const TOTAL_SLOT_COUNT = 5;
+
+/** 원 궤도에 놓을 칸. 페르소나 다음에 무료 칸이 남으면 "+" 칸 하나, 나머지는 잠긴 칸(null)으로 채운다. */
+const buildSlots = (personas) => {
+  const slots = [...personas];
+  if (personas.length < FREE_SLOT_COUNT) slots.push({ isCreate: true, personaId: "create" });
+  while (slots.length < TOTAL_SLOT_COUNT) slots.push(null);
+  return slots;
+};
 
 // 페르소나를 좌우로 고른 뒤 기본 채팅방으로 입장하는 마주하기 화면이다.
 export default function MajuHome({ isPreview = false }) {
@@ -18,6 +32,18 @@ export default function MajuHome({ isPreview = false }) {
   const [isEntering, setIsEntering] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  // 목록을 받지 못했는지. 대화방 입장 실패와 구분해야 해서 error와 따로 둔다.
+  const [hasLoadError, setHasLoadError] = useState(false);
+  // 첫 페르소나 안내 팝업(E01)을 "나중에"로 닫았는지.
+  const [isFirstGuideClosed, setIsFirstGuideClosed] = useState(false);
+  // 만들기 화면으로 간다. 미리보기(/dev/maju)는 실제 API를 쓰지 않는 화면이라 이동하지 않는다.
+  const goToCreate = () => {
+    if (isPreview) {
+      setError("미리보기에서는 페르소나를 만들 수 없어요.");
+      return;
+    }
+    navigate(NEW_PERSONA_PATH);
+  };
   const enterRequest = useRef(null);
   const entering = useRef(false);
   const drag = useRef(null);
@@ -39,14 +65,16 @@ export default function MajuHome({ isPreview = false }) {
       setPersonas(items.filter((item) => item.status === "ACTIVE"));
       setIsLoading(false);
     }).catch((cause) => {
-      if (!controller.signal.aborted) { setError(chatError(cause)); setIsLoading(false); }
+      if (!controller.signal.aborted) { setError(chatError(cause)); setHasLoadError(true); setIsLoading(false); }
     });
     return () => controller.abort();
   }, [isPreview, isSignedIn, attempt]);
   useEffect(() => () => enterRequest.current?.abort(), []);
 
-  const slots = isPreview
-    ? [...personas.slice(0, 2), { isCreate: true, personaId: "create" }, null, null] : personas;
+  const slots = buildSlots(isPreview ? personas.slice(0, 2) : personas);
+  // 목록을 잘 받았는데 완성된 페르소나가 없으면 첫 페르소나 안내를 띄운다(미리보기 제외).
+  const isFirstGuideOpen = !isPreview && isSignedIn && !isLoading && !hasLoadError
+    && personas.length === 0 && !isFirstGuideClosed;
   const selectedIndex = ((index % Math.max(slots.length, 1)) + slots.length) % Math.max(slots.length, 1);
   const selected = slots[selectedIndex];
   const rotation = index - dragOffset / 160;
@@ -80,18 +108,18 @@ export default function MajuHome({ isPreview = false }) {
       <header className={styles.header}>
         <div className={styles.brand}><img src="/img/logo_color.svg" alt="" /><span>Maju</span></div>
         <h1>오늘, 누구와 마주할까요?</h1>
-        <p>{isPreview ? "무료 2 / 3 · " : ""}가운데를 누르면 바로 대화해요</p>
+        <p>무료 {Math.min(isPreview ? 2 : personas.length, FREE_SLOT_COUNT)} / {FREE_SLOT_COUNT} · 가운데를 누르면 바로 대화해요</p>
         {isPreview && <small className={styles.preview}>미리보기 · 예시 데이터</small>}
       </header>
       {!isPreview && !isSignedIn ? (
         <section className={styles.notice}><p>마주하고 싶은 사람을 만나려면 로그인해 주세요.</p>
           <Link to="/login" state={{ fromApp: true }}>로그인</Link></section>
       ) : isLoading ? <p role="status" className={styles.notice}>마주할 사람을 불러오고 있어요.</p>
-        : !slots.length ? <section className={styles.notice}>
-          <p>{error || "아직 마주할 사람이 없어요. 페르소나를 먼저 만들어 주세요."}</p>
-          {error && <button type="button" onClick={() => {
-            setError(""); setIsLoading(true); setAttempt((v) => v + 1);
-          }}>다시 불러오기</button>}
+        : hasLoadError ? <section className={styles.notice}>
+          <p>{error}</p>
+          <button type="button" onClick={() => {
+            setError(""); setHasLoadError(false); setIsLoading(true); setAttempt((v) => v + 1);
+          }}>다시 불러오기</button>
         </section> : <>
           <div className={`${styles.carousel} ${isDragging ? styles.dragging : ""}`}
             role="region" aria-label="대화 대상 선택"
@@ -169,7 +197,7 @@ export default function MajuHome({ isPreview = false }) {
                     aria-label={persona?.isCreate ? "새 페르소나 만들기 선택" : "잠긴 페르소나 슬롯"} aria-pressed={isSelected}
                     onClick={() => {
                       if (isSelected) {
-                        if (persona?.isCreate) setError("페르소나 만들기 화면은 준비 중이에요.");
+                        if (persona?.isCreate) goToCreate();
                         return;
                       }
                       const count = slots.length;
@@ -194,13 +222,23 @@ export default function MajuHome({ isPreview = false }) {
             <h2>{selected?.isCreate ? "새로운 마주하기" : selected?.name ?? "잠긴 슬롯"}</h2>
             <p>{selected?.isCreate ? "마주하고 싶은 사람을 만들어 보세요" : selected ? `${selected.relationshipDescription || "나의 페르소나"} · 오늘 꺼내볼 기억이 있어요` : "아직 대화할 수 없는 슬롯이에요"}</p>
             <button className={styles.create} type="button"
-              onClick={() => setError("페르소나 만들기 화면은 준비 중이에요.")}>
+              onClick={goToCreate}>
               + 페르소나 만들기
             </button>
             {error && <p role="alert">{error}</p>}
           </section>
         </>}
       <footer className={styles.footer}><Link to="/my" aria-label="마이로 넘기기"><ChatIcon name="back" size={14} />My</Link></footer>
+      {isFirstGuideOpen && (
+        <ConfirmDialog
+          title="아직 마주할 사람이 없어요"
+          message="첫 페르소나를 만들면 여기서 바로 대화할 수 있어요."
+          cancelLabel="나중에"
+          confirmLabel="첫 페르소나 만들기"
+          onCancel={() => setIsFirstGuideClosed(true)}
+          onConfirm={goToCreate}
+        />
+      )}
     </main>
   );
 }

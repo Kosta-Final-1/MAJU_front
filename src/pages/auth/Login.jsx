@@ -72,7 +72,7 @@ export default function Login() {
       returnTo.pathname.startsWith("/") &&
       !returnTo.pathname.startsWith("//") &&
       !returnTo.pathname.includes("\\");
-    return <Navigate to={isInternalPath ? returnTo : "/my"} replace />;
+    return <Navigate to={isInternalPath ? returnTo : "/maju"} replace />;
   }
 
   return (
