@@ -76,8 +76,8 @@ export default function App() {
         <Route path="/my/leave" element={<MyLeave />} />
         <Route path="/my/profile" element={<MySettings />} />
         <Route path="/my/profile/edit" element={<MySettings />} />
-          <Route path="/personas/new" element={<PersonaBasicInfo />} />
-        <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo />} />
+          <Route path="/personas/new" element={<PersonaBasicInfo key="new" />} />
+        <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo key="draft" />} />
         <Route path="/personas/drafts/:personaId/step/2" element={<PersonaSpeechStyle />} />
         <Route path="/personas/drafts/:personaId/step/3" element={<PersonaMoreInfo />} />
         <Route path="/personas/drafts/:personaId/step/4" element={<PersonaDays />} />

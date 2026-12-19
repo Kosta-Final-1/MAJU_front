@@ -29,7 +29,8 @@ export default function PersonaBasicInfo() {
   // 새로 만들기로 들어왔을 때만 이어 만들 초안이 있는지 본다. "새로 만들기"를 고르면 다시 묻지 않는다.
   const latestDraft = useLatestDraft(!personaId);
   const [isResumeDismissed, setIsResumeDismissed] = useState(false);
-  const isResumeOpen = Boolean(latestDraft) && !isResumeDismissed;
+  // 이어 만들기 안내는 새로 만들기(/personas/new)에서만 띄운다. 초안을 고치는 중에는 띄우지 않는다.
+  const isResumeOpen = !personaId && Boolean(latestDraft) && !isResumeDismissed;
   // 1단계의 뒤로가기는 만들기를 그만두는 것이라 한 번 묻는다.
   const handleBack = () => setIsQuitOpen(true);
   const handleQuit = () => navigate(-1);
