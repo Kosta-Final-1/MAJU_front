@@ -133,7 +133,7 @@
   background: #2a364f66;
 }
 
-.email, .metrics dt, .tile small {
+.email, .metrics dt {
   color: #45627f;
   font-size: 0.8125rem;
 }
@@ -158,67 +158,15 @@
   margin: 0;
 }
 
-.group {
-  margin-bottom: 1rem;
-}
-
-.group h2 {
-  margin: 0 0 0.5rem;
-  font-size: 0.9375rem;
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: 0.5rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.tile {
-  display: flex;
-  box-sizing: border-box;
-  flex-direction: column;
-  gap: 0.25rem;
-  height: 100%;
-  min-height: 5.375rem;
-  padding: 0.75rem;
-  border-radius: 0.875rem;
-  background: #fff;
-  font-size: 0.875rem;
-}
-
-.tileIcon {
-  color: #45627f;
-  font-size: 1.125rem;
-  line-height: 1;
-}
-
-.accountItems {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 1rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  color: #526079;
+/* 준비 중인 칸을 눌렀을 때 보여주는 안내다. */
+.notice {
+  margin: 0.75rem 0 0;
   font-size: 0.8125rem;
+  color: #45627f;
+  text-align: center;
 }
 
-.accountItems button {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-}
-
-.accountItems button:disabled {
-  opacity: 0.5;
-  cursor: default;
+/* 바로가기 묶음 사이 간격이다. */
+.scrollContent > section + section {
+  margin-top: 0.875rem;
 }

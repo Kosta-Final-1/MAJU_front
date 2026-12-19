@@ -13,13 +13,25 @@ export async function createPersonaMemory(personaId, body) {
   return data;
 }
 
+/** 나의 날(내 기억일) 목록을 받는다. */
+export async function getMyMemories(signal) {
+  const { data } = await apiClient.get("/memories/me", { signal });
+  return Array.isArray(data) ? data : [];
+}
+
+/** 나의 날 하나를 저장한다. body.personaId가 null이면 모든 페르소나가 챙긴다. */
+export async function createMyMemory(body) {
+  const { data } = await apiClient.post("/memories/me", body);
+  return data;
+}
+
 /** 기억일 하나의 자세한 내용(이야기, 칸별 날짜)을 받는다. */
 export async function getMemory(memoryId, signal) {
   const { data } = await apiClient.get(`/memories/${memoryId}`, { signal });
   return data;
 }
 
-/** 기억일 하나를 통째로 고친다(PUT). 페르소나의 기억일은 대상 페르소나가 바뀌지 않아서 personaId는 보내지 않는다. */
+/** 기억일 하나를 통째로 고친다(PUT). 나의 날은 personaId(챙겨줄 페르소나)를 함께 보내고, 그 사람의 날은 보내지 않는다. */
 export async function updateMemory(memoryId, body) {
   const { data } = await apiClient.put(`/memories/${memoryId}`, body);
   return data;

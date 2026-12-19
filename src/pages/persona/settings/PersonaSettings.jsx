@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
+import { ShortcutGroup, ShortcutTile } from "../../../components/common/ShortcutGrid.jsx";
 import SettingsHeader from "../../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../../components/persona/StatusMessage.jsx";
 import usePersonaMemories from "../../../hooks/memory/usePersonaMemories.js";
@@ -30,29 +31,6 @@ const daysTogether = (createdAt) => {
   today.setHours(0, 0, 0, 0);
   return Math.round((today - start) / DAY_MS) + 1;
 };
-
-/** 바로가기 칸 하나다. 제목과 지금 값을 작게 보여준다. */
-function ShortcutTile({ title, detail, onClick, isDanger = false }) {
-  return (
-    <button type="button" className={styles.tile} onClick={onClick}>
-      <span className={isDanger ? styles.tileTitleDanger : styles.tileTitle}>{title}</span>
-      <span className={styles.tileDetail}>{detail}</span>
-    </button>
-  );
-}
-
-/** 바로가기 칸 묶음이다. columns로 한 줄에 몇 칸 놓을지 정한다. */
-function ShortcutGroup({ title, caption, columns, children }) {
-  return (
-    <section className={styles.group}>
-      <div className={styles.groupHead}>
-        <h2 className={styles.groupTitle}>{title}</h2>
-        {caption && <span className={styles.groupCaption}>{caption}</span>}
-      </div>
-      <div className={columns === 3 ? styles.grid3 : styles.grid2}>{children}</div>
-    </section>
-  );
-}
 
 /** 불러온 페르소나로 그리는 설정 본문이다. */
 function SettingsBody({ persona, memoryCount, onGo, onNotReady, onAskDelete }) {

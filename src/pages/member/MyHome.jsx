@@ -145,10 +145,9 @@ export default function MyHome() {
             <p className={styles.nickname}>{profile.nickname}</p>
             <p className={styles.days}>{daysLine}</p>
           </div>
-          {/* 나의 날 화면은 다음 작업에서 만든다. */}
-          <button type="button" className={styles.addDay} onClick={showNotReady}>
+          <Link to="/my/days/new" className={styles.addDay}>
             + 나의 날 추가
-          </button>
+          </Link>
           {notice && (
             <p role="status" className={styles.notice}>
               {notice}

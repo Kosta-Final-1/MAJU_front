@@ -26,7 +26,10 @@ import PersonaSettingsPreview from "./pages/persona/settings/PersonaSettingsPrev
 import PersonaSettingsTone from "./pages/persona/settings/PersonaSettingsTone.jsx";
 
 import RequireAuth from "./components/auth/RequireAuth.jsx";
+import MyDayAdd from "./pages/member/MyDayAdd.jsx";
+import MyDays from "./pages/member/MyDays.jsx";
 import MyHome from "./pages/member/MyHome.jsx";
+import MyLeave from "./pages/member/MyLeave.jsx";
 import MySettings from "./pages/member/MySettings.jsx";
 import MajuHome from "./pages/chat/MajuHome.jsx";
 import ChatRoom from "./pages/chat/ChatRoom.jsx";
@@ -67,6 +70,10 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route path="/my" element={<MyHome />} />
         <Route path="/my/settings" element={<MySettings />} />
+        <Route path="/my/days" element={<MyDays />} />
+        <Route path="/my/days/new" element={<MyDayAdd />} />
+        <Route path="/my/days/:memoryId/edit" element={<MyDayAdd />} />
+        <Route path="/my/leave" element={<MyLeave />} />
         <Route path="/my/profile" element={<MySettings />} />
         <Route path="/my/profile/edit" element={<MySettings />} />
           <Route path="/personas/new" element={<PersonaBasicInfo />} />
