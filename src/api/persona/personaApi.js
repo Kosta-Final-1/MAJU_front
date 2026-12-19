@@ -48,3 +48,9 @@ export function personaErrorMessage(error) {
       return "서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.";
   }
 }
+
+/** 마이 설정에서 내 페르소나 개수를 보여준다. 응답이 이상하면 null. */
+export async function getPersonaCount(signal) {
+  const { data } = await apiClient.get("/personas/count", { signal });
+  return Number.isSafeInteger(data?.count) && data.count >= 0 ? data.count : null;
+}
