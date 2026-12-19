@@ -50,3 +50,15 @@
   flex-direction: column;
   gap: 1rem;
 }
+
+/* 설정 › 말투에서 카톡 대화 첨부로 가는 점선 버튼이다. */
+.kakaoLink {
+  padding: 0.875rem;
+  border: 2px dashed #5f7a96;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #45627f;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  cursor: pointer;
+}

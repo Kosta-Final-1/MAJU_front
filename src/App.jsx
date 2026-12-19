@@ -20,6 +20,7 @@ import PersonaChatPreview from "./pages/persona/PersonaChatPreview.jsx";
 import PersonaCreated from "./pages/persona/PersonaCreated.jsx";
 import PersonaSettings from "./pages/persona/settings/PersonaSettings.jsx";
 import PersonaSettingsBasic from "./pages/persona/settings/PersonaSettingsBasic.jsx";
+import PersonaSettingsKakao from "./pages/persona/settings/PersonaSettingsKakao.jsx";
 import PersonaSettingsMore from "./pages/persona/settings/PersonaSettingsMore.jsx";
 import PersonaSettingsPreview from "./pages/persona/settings/PersonaSettingsPreview.jsx";
 import PersonaSettingsTone from "./pages/persona/settings/PersonaSettingsTone.jsx";
@@ -82,6 +83,7 @@ export default function App() {
         <Route path="/personas/:personaId/settings/basic" element={<PersonaSettingsBasic />} />
         <Route path="/personas/:personaId/settings/tone" element={<PersonaSettingsTone />} />
         <Route path="/personas/:personaId/settings/more" element={<PersonaSettingsMore />} />
+        <Route path="/personas/:personaId/settings/kakao" element={<PersonaSettingsKakao />} />
         <Route path="/personas/:personaId/settings/days" element={<PersonaDays isSettings />} />
         <Route path="/personas/:personaId/settings/days/new" element={<PersonaDayAdd isSettings />} />
         <Route path="/personas/:personaId/settings/days/:memoryId/edit" element={<PersonaDayAdd isSettings />} />

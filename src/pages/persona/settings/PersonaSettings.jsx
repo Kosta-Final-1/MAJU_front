@@ -16,7 +16,7 @@ const HOME_PATH = "/maju";
 const CHIP_JOINER = " · ";
 const NOT_SET = "아직 없어요";
 const DAY_MS = 24 * 60 * 60 * 1000;
-// 준비 중인 칸(사진, 카톡 첨부)을 누르면 보여줄 안내다.
+// 준비 중인 칸(사진)을 누르면 보여줄 안내다.
 const NOT_READY = "준비 중이에요.";
 
 // 칩 이름 몇 개를 " · "로 이어 바로가기 칸의 작은 글씨로 쓴다.
@@ -99,7 +99,7 @@ function SettingsBody({ persona, memoryCount, onGo, onNotReady, onAskDelete }) {
           onClick={() => onGo("basic")}
         />
         <ShortcutTile title="말투" detail={joinOrEmpty(speechStyles)} onClick={() => onGo("tone")} />
-        <ShortcutTile title="카톡 대화 첨부" detail="준비 중" onClick={onNotReady} />
+        <ShortcutTile title="카톡 대화 첨부" detail="대화 TXT" onClick={() => onGo("kakao")} />
       </ShortcutGroup>
       <ShortcutGroup title="날·더 알려 주기" caption="대화할 때 참고해요" columns={2}>
         <ShortcutTile
