@@ -26,6 +26,7 @@ import PersonaSettingsPreview from "./pages/persona/settings/PersonaSettingsPrev
 import PersonaSettingsTone from "./pages/persona/settings/PersonaSettingsTone.jsx";
 
 import RequireAuth from "./components/auth/RequireAuth.jsx";
+import MyHome from "./pages/member/MyHome.jsx";
 import MySettings from "./pages/member/MySettings.jsx";
 import MajuHome from "./pages/chat/MajuHome.jsx";
 import ChatRoom from "./pages/chat/ChatRoom.jsx";
@@ -63,10 +64,9 @@ export default function App() {
           <Route path="/dev/chat-rooms/:roomId" element={<ChatRoom isPreview />} />
         </>
       )}
-      <Route path="/my" element={<MySettings />} />
-      <Route path="/my/profile" element={<MySettings />} />
       <Route element={<RequireAuth />}>
-        <Route path="/my" element={<MySettings />} />
+        <Route path="/my" element={<MyHome />} />
+        <Route path="/my/settings" element={<MySettings />} />
         <Route path="/my/profile" element={<MySettings />} />
         <Route path="/my/profile/edit" element={<MySettings />} />
           <Route path="/personas/new" element={<PersonaBasicInfo />} />
