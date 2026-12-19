@@ -32,6 +32,8 @@ import MyHome from "./pages/member/MyHome.jsx";
 import MyLeave from "./pages/member/MyLeave.jsx";
 import MySettings from "./pages/member/MySettings.jsx";
 import MajuHome from "./pages/chat/MajuHome.jsx";
+import Welcome from "./pages/welcome/Welcome.jsx";
+import WelcomeMyInfo from "./pages/welcome/WelcomeMyInfo.jsx";
 import ChatRoom from "./pages/chat/ChatRoom.jsx";
 import PopupGallery from "./pages/popup/PopupGallery.jsx";
 
@@ -68,6 +70,8 @@ export default function App() {
         </>
       )}
       <Route element={<RequireAuth />}>
+        <Route path="/welcome" element={<Welcome />} />
+        <Route path="/welcome/my-info" element={<WelcomeMyInfo />} />
         <Route path="/my" element={<MyHome />} />
         <Route path="/my/settings" element={<MySettings />} />
         <Route path="/my/days" element={<MyDays />} />
@@ -76,7 +80,7 @@ export default function App() {
         <Route path="/my/leave" element={<MyLeave />} />
         <Route path="/my/profile" element={<MySettings />} />
         <Route path="/my/profile/edit" element={<MySettings />} />
-          <Route path="/personas/new" element={<PersonaBasicInfo key="new" />} />
+        <Route path="/personas/new" element={<PersonaBasicInfo key="new" />} />
         <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo key="draft" />} />
         <Route path="/personas/drafts/:personaId/step/2" element={<PersonaSpeechStyle />} />
         <Route path="/personas/drafts/:personaId/step/3" element={<PersonaMoreInfo />} />
