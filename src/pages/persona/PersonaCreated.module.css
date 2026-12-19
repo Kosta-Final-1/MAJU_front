@@ -1,0 +1,58 @@
+.page {
+  width: 390px;
+  min-height: 844px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.25rem 2.125rem;
+  background: #f6f4f0;
+  color: #2a364f;
+}
+
+/* 사진·제목·설명을 화면 가운데에 모은다. */
+.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  text-align: center;
+}
+
+.avatar {
+  width: 11.25rem;
+  height: 11.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ebe7df;
+  color: #45627f;
+  font-size: 3.5rem;
+  font-weight: 700;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.text {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.nextButton {
+  height: 3.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
