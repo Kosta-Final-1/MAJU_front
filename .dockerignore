@@ -1,0 +1,18 @@
+# 이미지 안에서 npm ci와 빌드를 새로 한다.
+# 맥에서 설치하거나 빌드한 결과가 섞이면 운영체제 차이로 문제가 날 수 있어서 넣지 않는다.
+node_modules
+dist
+
+# 내 PC의 환경 파일이 들어가면 그 안의 VITE_ 값이 빌드에 박히거나 비밀값이 이미지에 남을 수 있다
+.env
+.env.*
+
+# 빌드에 필요 없는 파일이다. 빌드에 넘기는 양을 줄여 빌드가 빨라진다.
+.git
+.github
+.githooks
+docs
+.vscode
+.idea
+.DS_Store
+*.log
