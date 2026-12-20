@@ -8,6 +8,7 @@
  * 프론트에서 세션을 관리하는 파일
  */
 
+export const SHARED_LOGIN_LOCK = "maju:shared-login";
 const SESSION_KEY = "maju.auth";
 const SESSION_CHANGED_EVENT = "maju:session-changed";
 const SESSION_REQUIRED_EVENT = "maju:session-required";
@@ -181,27 +182,49 @@ export function attachAccessToken(config, requestUrl) {
   return config;
 }
 
-// 보호 요청이 401을 반환하면 현재 세션을 무효화하고 재로그인을 안내합니다.
-export function rejectAccessToken(token) {
-  if (!token || token !== getAccessToken()) return;
+// 로그인과 같은 잠금 안에서 토큰을 다시 비교해 늦게 도착한 응답이 새 세션을 지우지 않게 합니다.
+async function endSession(token, rejected) {
+  if (!token) return;
 
-  rejectedToken = token;
-  try {
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ rejected: true }));
-  } catch {
-    // 저장에 실패해도 현재 문서에서는 같은 토큰으로 다시 요청하지 않습니다.
+  const removeMatchingSession = () => {
+    const shared = readSession("localStorage");
+    const tab = readSession("sessionStorage");
+    const matchesShared = shared?.accessToken === token;
+    const matchesTab = tab?.accessToken === token ||
+      (matchesShared && tab?.sharedSessionId === shared.sessionId);
+
+    if (matchesShared) {
+      try {
+        window.localStorage.removeItem(SESSION_KEY);
+      } catch {
+        // 저장소가 차단돼도 현재 탭에서는 무효화합니다.
+      }
+    }
+    if (!matchesTab || rejectedToken === token) return;
+
+    rejectedToken = token;
+    try {
+      const marker = rejected ? { rejected: true } : { signedOut: true };
+      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(marker));
+    } catch {
+      // 저장 실패 시에도 메모리에 기록한 토큰은 다시 사용하지 않습니다.
+    }
+    window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+    if (rejected) window.dispatchEvent(new Event(SESSION_REQUIRED_EVENT));
+  };
+
+  const locks = globalThis.navigator?.locks;
+  if (locks && readSession("localStorage")?.accessToken === token) {
+    await locks.request(SHARED_LOGIN_LOCK, { mode: "exclusive" }, removeMatchingSession);
+  } else {
+    removeMatchingSession();
   }
-  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
-  window.dispatchEvent(new Event(SESSION_REQUIRED_EVENT));
+}
+
+export function rejectAccessToken(token) {
+  return endSession(token, true);
 }
 
 export function clearAccessToken(token) {
-  if (!token) return;
-  const shared = readSession("localStorage");
-  const tab = readSession("sessionStorage");
-  if (shared?.accessToken === token) window.localStorage.removeItem(SESSION_KEY);
-  if (tab?.accessToken === token || (shared?.accessToken === token && tab?.sharedSessionId === shared.sessionId)) {
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ signedOut: true }));
-  }
-  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+  return endSession(token, false);
 }
