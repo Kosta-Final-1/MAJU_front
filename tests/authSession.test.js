@@ -125,11 +125,78 @@ test("로그인 요청의 401은 세션 만료 이벤트 없이 자격 증명 �
   assert.equal(alerts, 0);
 });
 
+function blocked() {
+  throw new DOMException("Storage blocked", "SecurityError");
+}
+
+test("저장소 정리가 실패해도 원래 401 오류를 유지한다", async () => {
+  saveAccessToken("old", 60, true);
+  window.localStorage.removeItem = window.localStorage.setItem = blocked;
+  let original;
+  api.defaults.adapter = async (config) => {
+    original = failure(config, 401);
+    throw original;
+  };
+  await assert.rejects(api.get("/members/me"), (error) => error === original);
+  assert.equal(getAccessToken(), null);
+});
+
 for (const action of [logout, withdraw]) {
+  test(action.name + " 공유 토큰 삭제가 차단되면 토큰 없는 표식으로 교체한다", async () => {
+    saveAccessToken("ending", 60, true);
+    window.localStorage.removeItem = blocked;
+    api.defaults.adapter = async (config) => ({ config, status: 204 });
+    assert.deepEqual(await action(), { cleanupSucceeded: true });
+    assert.deepEqual(JSON.parse(window.localStorage.getItem("maju.auth")), { signedOut: true });
+    window.sessionStorage = storage();
+    assert.equal(bindSharedSession(), false);
+  });
+
+  test(action.name + " 삭제와 덮어쓰기가 모두 실패하면 서버 성공과 구분하고 현재 탭을 차단한다", async () => {
+    saveAccessToken("ending", 60, true);
+    window.localStorage.removeItem = window.localStorage.setItem = blocked;
+    let calls = 0;
+    api.defaults.adapter = async (config) => {
+      calls++;
+      return { config, status: 204 };
+    };
+    assert.deepEqual(await action(), { cleanupSucceeded: false });
+    assert.equal(calls, 1);
+    assert.equal(getAccessToken(), null);
+    assert.ok(getSharedSessionId());
+  });
+
+  test(action.name + " 응답 시 공유 저장소를 읽지 못하면 정리 실패를 알린다", async () => {
+    saveAccessToken("ending", 60, true);
+    api.defaults.adapter = async (config) => {
+      window.localStorage.getItem = blocked;
+      return { config, status: 204 };
+    };
+    assert.deepEqual(await action(), { cleanupSucceeded: false });
+    assert.equal(getAccessToken(), null);
+  });
+
+  test(action.name + " 늦은 응답이 새 로그인을 지우지 않는다", async () => {
+    saveAccessToken("ending", 60, true);
+    api.defaults.adapter = async (config) => {
+      saveAccessToken("new", 60, true);
+      return { config, status: 204 };
+    };
+    assert.deepEqual(await action(), { cleanupSucceeded: true });
+    assert.equal(getAccessToken(), "new");
+  });
+
+  test(action.name + " 서버 오류는 그대로 전달하고 토큰을 유지한다", async () => {
+    saveAccessToken("valid", 60, true);
+    api.defaults.adapter = async (config) => { throw failure(config, 503); };
+    await assert.rejects(action(), (error) => error.response.status === 503);
+    assert.equal(getAccessToken(), "valid");
+  });
+
   test(action.name + " 완료 시 공유 토큰 정리가 끝나 있다", async () => {
     saveAccessToken("ending", 60, true);
     api.defaults.adapter = async (config) => ({ config, status: 204 });
-    await action();
+    assert.deepEqual(await action(), { cleanupSucceeded: true });
     assert.equal(getAccessToken(), null);
     assert.equal(getSharedSessionId(), null);
   });

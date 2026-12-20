@@ -17,11 +17,11 @@ let rejectedToken = null;
 
 // 시작: 세션 조회와 탭 연결에서 호출합니다.
 // 역할: 저장된 레코드를 읽습니다. 다음: 호출자가 탭 연결과 만료 여부를 확인합니다.
-const readSession = (storageName) => {
+const readSession = (storageName, fallback = null) => {
   try {
     return JSON.parse(window[storageName].getItem(SESSION_KEY));
   } catch {
-    return null;
+    return fallback;
   }
 };
 
@@ -171,60 +171,83 @@ export function attachAccessToken(config, requestUrl) {
   if (url.origin !== window.location.origin) return config;
 
   bindSharedSession();
-  const token = getAccessToken();
+  const session = getActiveSession();
+  const token = session?.accessToken;
   if (!token) {
     window.dispatchEvent(new Event(SESSION_REQUIRED_EVENT));
     throw new Error("An active session is required"); // 토큰 없는 보호요청을 막기 위함.
   }
 
   config.majuSessionToken = token;
+  config.majuSharedSessionId = session.sessionId;
   config.headers.set("Authorization", `Bearer ${token}`);
   return config;
 }
 
-// 로그인과 같은 잠금 안에서 토큰을 다시 비교해 늦게 도착한 응답이 새 세션을 지우지 않게 합니다.
-async function endSession(token, rejected) {
-  if (!token) return;
+const UNREADABLE = Symbol("storage unavailable");
 
-  const removeMatchingSession = () => {
-    const shared = readSession("localStorage");
-    const tab = readSession("sessionStorage");
-    const matchesShared = shared?.accessToken === token;
-    const matchesTab = tab?.accessToken === token ||
-      (matchesShared && tab?.sharedSessionId === shared.sessionId);
-
-    if (matchesShared) {
-      try {
-        window.localStorage.removeItem(SESSION_KEY);
-      } catch {
-        // 저장소가 차단돼도 현재 탭에서는 무효화합니다.
-      }
-    }
-    if (!matchesTab || rejectedToken === token) return;
-
-    rejectedToken = token;
+// 삭제가 차단되면 같은 세션인지 다시 확인한 뒤 토큰 없는 표식으로 교체합니다.
+function clearSharedToken(token, sharedId, marker) {
+  const matches = (session) => session?.sessionId === sharedId && session.accessToken === token;
+  const shared = readSession("localStorage", UNREADABLE);
+  if (shared === UNREADABLE) return false;
+  if (!matches(shared)) return true;
+  try {
+    window.localStorage.removeItem(SESSION_KEY);
+  } catch {
+    const current = readSession("localStorage", UNREADABLE);
+    if (current === UNREADABLE) return false;
+    if (!matches(current)) return true;
     try {
-      const marker = rejected ? { rejected: true } : { signedOut: true };
-      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(marker));
+      window.localStorage.setItem(SESSION_KEY, marker);
     } catch {
-      // 저장 실패 시에도 메모리에 기록한 토큰은 다시 사용하지 않습니다.
+      return false;
     }
-    window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
-    if (rejected) window.dispatchEvent(new Event(SESSION_REQUIRED_EVENT));
+  }
+  return true;
+}
+
+async function endSession(config, rejected) {
+  const token = config?.majuSessionToken;
+  if (!token) return { cleanupSucceeded: false };
+  const sharedId = config.majuSharedSessionId;
+  const marker = JSON.stringify(rejected ? { rejected: true } : { signedOut: true });
+
+  const cleanUp = (allowSharedWrite) => {
+    let cleanupSucceeded = !sharedId || (allowSharedWrite && clearSharedToken(token, sharedId, marker));
+    const tab = readSession("sessionStorage", UNREADABLE);
+    const matchesTab = sharedId ? tab?.sharedSessionId === sharedId : tab?.accessToken === token;
+    if (tab === UNREADABLE) cleanupSucceeded = false;
+    if ((matchesTab || tab === UNREADABLE) && rejectedToken !== token) {
+      rejectedToken = token;
+      if (matchesTab) {
+        try {
+          window.sessionStorage.setItem(SESSION_KEY, marker);
+        } catch {
+          cleanupSucceeded = false;
+        }
+      }
+      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+      if (rejected && matchesTab) window.dispatchEvent(new Event(SESSION_REQUIRED_EVENT));
+    }
+    return { cleanupSucceeded };
   };
 
-  const locks = globalThis.navigator?.locks;
-  if (locks && readSession("localStorage")?.accessToken === token) {
-    await locks.request(SHARED_LOGIN_LOCK, { mode: "exclusive" }, removeMatchingSession);
-  } else {
-    removeMatchingSession();
+  if (!sharedId) return cleanUp(false);
+  try {
+    const locks = globalThis.navigator?.locks;
+    if (locks) return await locks.request(SHARED_LOGIN_LOCK, { mode: "exclusive" }, () => cleanUp(true));
+  } catch {
+    // 잠금 실패 시 새 로그인과 충돌할 수 있는 공유 쓰기를 생략합니다.
+    return cleanUp(false);
   }
+  return cleanUp(true);
 }
 
-export function rejectAccessToken(token) {
-  return endSession(token, true);
+export function rejectAccessToken(config) {
+  return endSession(config, true);
 }
 
-export function clearAccessToken(token) {
-  return endSession(token, false);
+export function clearAccessToken(config) {
+  return endSession(config, false);
 }

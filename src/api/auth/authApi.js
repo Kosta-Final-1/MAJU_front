@@ -105,5 +105,5 @@ export function authErrorMessage(error) {
 
 export async function logout() {
   const { config } = await apiClient.post("/auth/logout");
-  await clearAccessToken(config.majuSessionToken);
+  return clearAccessToken(config);
 }

@@ -11,7 +11,7 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => attachAccessToken(config, apiClient.getUri(config)));
 
 apiClient.interceptors.response.use(undefined, async (error) => {
-  if (error.response?.status === 401) await rejectAccessToken(error.config?.majuSessionToken);
+  if (error.response?.status === 401) await rejectAccessToken(error.config);
   return Promise.reject(error);
 });
 

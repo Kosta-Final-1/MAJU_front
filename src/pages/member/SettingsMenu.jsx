@@ -42,14 +42,20 @@ export default function SettingsMenu({ profile }) {
 
     setPendingAction(action);
     setAccountError("");
+    let result;
     try {
-      await (action === "withdraw" ? withdraw() : logout());
-      navigate("/start", { replace: true });
+      result = await (action === "withdraw" ? withdraw() : logout());
     } catch {
       setAccountError(action === "withdraw" ? "회원 탈퇴에 실패했어요. 다시 시도해 주세요." : "로그아웃에 실패했어요. 다시 시도해 주세요.");
+      return;
     } finally {
       setPendingAction(null);
     }
+    if (!result.cleanupSucceeded) {
+      const completed = action === "withdraw" ? "회원 탈퇴가" : "로그아웃이";
+      window.alert(completed + " 완료됐지만 로그인 정보가 남아 있을 수 있어요. 브라우저에서 이 사이트의 데이터를 삭제해 주세요.");
+    }
+    navigate("/start", { replace: true });
   }
   return (
     <>
