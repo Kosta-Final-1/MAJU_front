@@ -18,5 +18,5 @@ export async function changePassword(currentPassword, newPassword) {
 
 export async function withdraw() {
   const { config } = await apiClient.delete("/members/me");
-  clearAccessToken(config.majuSessionToken);
+  return clearAccessToken(config);
 }

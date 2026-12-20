@@ -37,14 +37,19 @@ export default function MyLeave() {
     busyRef.current = true;
     setIsBusy(true);
     setError("");
+    let result;
     try {
-      await withdraw();
-      navigate("/start", { replace: true });
+      result = await withdraw();
     } catch {
       setError("회원 탈퇴에 실패했어요. 다시 시도해 주세요.");
       busyRef.current = false;
       setIsBusy(false);
+      return;
     }
+    if (!result.cleanupSucceeded) {
+      window.alert("회원 탈퇴가 완료됐지만 로그인 정보가 남아 있을 수 있어요. 브라우저에서 이 사이트의 데이터를 삭제해 주세요.");
+    }
+    navigate("/start", { replace: true });
   };
 
   return (

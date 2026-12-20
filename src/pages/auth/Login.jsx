@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import {
   authErrorMessage,
@@ -11,6 +11,7 @@ import styles from "./Login.module.css";
 
 // MAJU Login 화면
 export default function Login() {
+  const submitInFlight = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [hasSessionConflict, setHasSessionConflict] = useState(false);
@@ -35,10 +36,11 @@ export default function Login() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (submitInFlight.current || isLoggedIn) return;
 
     const form = event.currentTarget;
     const fields = new FormData(form);
+    submitInFlight.current = true;
     setIsSubmitting(true);
     setError("");
     setHasSessionConflict(false);
@@ -58,6 +60,7 @@ export default function Login() {
       }
       setError(authErrorMessage(error));
     } finally {
+      submitInFlight.current = false;
       setIsSubmitting(false);
     }
   }

@@ -51,14 +51,19 @@ export default function SettingsMenu({ profile }) {
     busyRef.current = true;
     setIsBusy(true);
     setAccountError("");
+    let result;
     try {
-      await action.request();
-      navigate(action.nextPath, { replace: true });
+      result = await action.request();
     } catch {
       setAccountError(action.errorMessage);
       busyRef.current = false;
       setIsBusy(false);
+      return;
     }
+    if (!result.cleanupSucceeded) {
+      window.alert("로그아웃이 완료됐지만 로그인 정보가 남아 있을 수 있어요. 브라우저에서 이 사이트의 데이터를 삭제해 주세요.");
+    }
+    navigate(action.nextPath, { replace: true });
   };
 
   const birthday = profile.birthday ? <BirthdayDisplay birthday={profile.birthday} /> : "미 등록";
