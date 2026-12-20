@@ -1,0 +1,55 @@
+/* 사진 API가 생기기 전까지 빈 원만 보여준다. */
+.photo {
+  align-self: center;
+  width: 8rem;
+  height: 8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ebe7df;
+  font-size: 2.25rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.textBox {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #e5e1da;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 아직 적지 않은 칸은 흐린 글자로 보여준다. */
+.empty {
+  color: #b0b6c3;
+}
+
+/* 등록한 날이 없을 때 점선 상자로 안내한다. */
+.emptyDays {
+  margin: 0;
+  padding: 1.125rem 0.875rem;
+  border: 1px dashed #dcd6cc;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  color: #8c94aa;
+  font-size: 0.8125rem;
+  text-align: center;
+}

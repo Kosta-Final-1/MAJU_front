@@ -1,0 +1,35 @@
+.page {
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  min-height: min(100dvh, 844px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 1.25rem;
+  background: #f6f4f0;
+  color: #2a364f;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.text {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.875rem;
+}
+
+.link {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font-weight: 700;
+  text-decoration: none;
+}

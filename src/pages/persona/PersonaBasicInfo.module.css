@@ -1,0 +1,64 @@
+/* 다른 화면과 같은 폰 화면 틀 크기를 쓴다. */
+.page {
+  width: 390px;
+  min-height: 844px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem 2.125rem;
+  background: #f6f4f0;
+  color: #2a364f;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+/* 사진 API가 생기기 전까지 자리만 보여준다. relative는 라벨을 원 기준으로 놓으려고 둔다. */
+.photo {
+  position: relative;
+  align-self: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: #e5e1da;
+  font-size: 2rem;
+}
+
+/* 원 아래쪽 가운데에 살짝 걸치게 둔다. */
+.photoLabel {
+  position: absolute;
+  bottom: -0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.125rem 0.5rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2a364f;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* 설정 › 말투에서 카톡 대화 첨부로 가는 점선 버튼이다. */
+.kakaoLink {
+  padding: 0.875rem;
+  border: 2px dashed #5f7a96;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #45627f;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  cursor: pointer;
+}

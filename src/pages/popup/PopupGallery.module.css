@@ -1,0 +1,211 @@
+.gallery {
+  width: min(100vw, 24.375rem);
+  height: min(100dvh, 52.75rem);
+  box-sizing: border-box;
+  display: block;
+  overflow-y: auto;
+  background: #e9e6e0;
+  color: #2a364f;
+}
+.catalog {
+  padding: 1.5rem;
+  background: #f6f4f0;
+  overflow-y: auto;
+  border-right: 1px solid #ddd7ce;
+}
+.catalog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.625rem;
+}
+.catalog header a {
+  color: #45627f;
+  text-decoration: none;
+}
+.catalog h1 {
+  font-size: 1.5rem;
+  line-height: 1.6;
+  margin: 1.5rem 0 0.75rem;
+}
+.description {
+  color: #68809e;
+  font-size: 0.75rem;
+  line-height: 1.9;
+}
+.search {
+  display: block;
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+}
+.search input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #c3c9d2;
+  border-radius: 0.875rem;
+  padding: 0.875rem;
+  color: #2a364f;
+  background: #fff;
+  margin-top: 0.5rem;
+}
+.filters {
+  display: flex;
+  gap: 0.375rem;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+.filters button {
+  border: 1px solid #c3c9d2;
+  background: #fff;
+  color: #2a364f;
+  border-radius: 2rem;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.6875rem;
+  cursor: pointer;
+  min-height: 2.75rem;
+}
+.filters button[aria-pressed="true"] {
+  background: #d8ceed;
+  border-color: #d8ceed;
+}
+.catalog nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.catalog nav button {
+  text-align: left;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.25rem 0.5rem;
+  padding: 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 0.875rem;
+  background: #fff;
+  color: #2a364f;
+  cursor: pointer;
+}
+.catalog nav button[aria-current] {
+  border-color: #a597cf;
+  background: #eee9f7;
+}
+.catalog nav span {
+  grid-row: span 2;
+  font-size: 0.75rem;
+  color: #786a99;
+}
+.catalog nav strong {
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+.catalog nav small {
+  font-size: 0.5625rem;
+  color: #68809e;
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+}
+.previewToolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: min(100%, 24.375rem);
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  padding: 0.375rem;
+  background: #e9e6e0;
+  color: #45627f;
+  font-size: 0.625rem;
+}
+.previewToolbar button {
+  border: 0;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #45627f;
+  padding: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.welcome {
+  text-align: center;
+  padding: 2rem;
+}
+.welcome img {
+  width: 3rem;
+}
+.welcome h2 {
+  font-size: 1.25rem;
+}
+.welcome p {
+  font-size: 0.75rem;
+  color: #68809e;
+}
+.result {
+  background: #e8e1f1;
+  border: 1px solid #c8bde0;
+  padding: 1rem;
+  border-radius: 1rem;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.result h2 {
+  font-size: 0.875rem;
+}
+.result p {
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+.gallery :focus-visible {
+  outline: 2px solid #45627f;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .gallery {
+    display: block;
+    overflow: auto;
+  }
+  .catalog {
+    min-height: 100dvh;
+    box-sizing: border-box;
+    border: 0;
+  }
+  .mobileHidden {
+    display: none;
+  }
+  .preview:has(.welcome) {
+    display: none;
+  }
+  .preview {
+    min-height: 100dvh;
+  }
+}
+/* 실제 앱과 같은 한 화면 폭으로 목록과 부모 화면을 전환한다. */
+.gallery {
+  width: min(100vw, 24.375rem);
+  height: min(100dvh, 52.75rem);
+  display: block;
+  overflow-y: auto;
+}
+.catalog {
+  min-height: 100%;
+  box-sizing: border-box;
+  border: 0;
+}
+.mobileHidden {
+  display: none;
+}
+.preview:has(.welcome) {
+  display: none;
+}
+.preview {
+  min-height: 100%;
+}
