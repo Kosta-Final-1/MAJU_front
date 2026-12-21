@@ -64,7 +64,8 @@ const HTTP_SERVICE_UNAVAILABLE = 503;
  * feedback(말풍선에 남긴 의견)이 있으면 함께 보낸다. 서버는 의견을 반영해 초안의 성격·말투·호칭·배경도 고쳐 저장한다.
  */
 export async function previewDraftPersona(personaId, signal, feedback = "") {
-  const body = feedback ? { feedback } : null;
+  // null이면 axios가 form 형식 Content-Type을 붙여 서버가 415를 돌려준다. 빈 객체로 JSON을 보낸다.
+  const body = feedback ? { feedback } : {};
   const { data } = await apiClient.post(`/personas/drafts/${personaId}/preview`, body, {
     signal,
     timeout: PREVIEW_TIMEOUT_MS,
