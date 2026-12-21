@@ -11,6 +11,7 @@ import usePersonaDetail from "../../../hooks/persona/usePersonaDetail.js";
 import { andParticle, quoteParticle, subjectParticle } from "../../../utils/persona/koreanParticle.js";
 import { splitChips } from "../../../utils/persona/splitChips.js";
 import { splitSpeechStyle } from "../../../utils/persona/speechStyleText.js";
+import PersonaPortrait from "../../../components/image/PersonaPortrait.jsx";
 import styles from "./PersonaSettings.module.css";
 import pageStyles from "../PersonaBasicInfo.module.css";
 
@@ -44,9 +45,8 @@ function SettingsBody({ persona, memoryCount, onGo, onNotReady, onAskDelete }) {
   return (
     <>
       <div className={styles.profile}>
-        {/* 사진 API가 아직 없어서 빈 자리만 보여준다. */}
-        <div className={styles.avatar} role="img" aria-label="프로필 사진 없음">
-          📷
+        <div className={styles.avatar} role="img" aria-label={`${name} 프로필 사진`}>
+          <PersonaPortrait imageId={persona.imageId} name={name} />
         </div>
         <div className={styles.profileText}>
           <p className={styles.name}>{name}</p>

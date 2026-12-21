@@ -5,6 +5,7 @@ import { getProfile } from "../../api/member/memberApi.js";
 import { formatBirthdayCountdown } from "../../utils/member/formatBirthdayCountdown.js";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
+import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
 import styles from "./MyHome.module.css";
 
 // 무료는 3칸까지 쓰고, 나머지 2칸은 유료 칸이라 잠가 보여준다.
@@ -20,7 +21,7 @@ const buildSlots = (personas) => {
   return slots;
 };
 
-/** 페르소나 줄의 한 칸이다. 사진 API가 없어서 이름 첫 글자를 보여준다. */
+/** 페르소나 줄의 한 칸이다. 사진이 없으면 이름 첫 글자를 보여준다. */
 function PersonaSlot({ slot, index }) {
   if (slot.type === "persona") {
     const { persona } = slot;
@@ -30,7 +31,7 @@ function PersonaSlot({ slot, index }) {
         className={styles.slot}
         aria-label={`${persona.name} 설정`}
       >
-        {Array.from(persona.name)[0]}
+        <PersonaPortrait imageId={persona.imageId} name={persona.name} />
       </Link>
     );
   }

@@ -1,6 +1,12 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { createPersona, personaErrorMessage, updateDraftPersona } from "../../api/persona/personaApi.js";
+import { imageErrorMessage } from "../../api/image/imageApi.js";
+import {
+  changePersonaImage,
+  createPersona,
+  personaErrorMessage,
+  updateDraftPersona,
+} from "../../api/persona/personaApi.js";
 import { toPersonaRequest } from "../../utils/persona/toPersonaRequest.js";
 import { rememberAnalysisJob } from "../../utils/persona/analysisJobStore.js";
 
@@ -43,6 +49,19 @@ export default function useSaveBasicInfo(personaId, analysisJobId) {
       const savedId = await saveBasicInfo(personaId, form);
       // 카톡 분석으로 시작했으면 5단계 예시 대화에서 분석 결과를 함께 쓰도록 초안 번호와 묶어 둔다.
       rememberAnalysisJob(savedId, analysisJobId);
+      if (form.imageId !== form.savedImageId) {
+        try {
+          await changePersonaImage(savedId, form.imageId);
+        } catch (imageError) {
+          // 새로 만들 때는 초안이 이미 생겼다. 다시 누르면 초안이 하나 더 생기므로, 만든 초안의 1단계로 옮겨 사진만 다시 고르게 한다.
+          if (personaId) throw imageError;
+          navigate(`/personas/drafts/${savedId}/step/1`, {
+            replace: true,
+            state: { photoError: imageErrorMessage(imageError) },
+          });
+          return;
+        }
+      }
       // replace로 지금 화면을 방문 기록에서 바꿔 끼운다. 뒤로 가기로 빈 새 폼에 돌아가 초안을 또 만들지 않게 하기 위해서다.
       navigate(`/personas/drafts/${savedId}/step/${NEXT_STEP}`, { replace: true });
     } catch (error) {

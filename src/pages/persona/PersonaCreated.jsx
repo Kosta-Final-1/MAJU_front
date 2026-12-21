@@ -4,6 +4,7 @@ import { getPersonas } from "../../api/chat/chatApi.js";
 import StatusMessage from "../../components/persona/StatusMessage.jsx";
 import usePersonaDetail from "../../hooks/persona/usePersonaDetail.js";
 import { andParticle, subjectParticle } from "../../utils/persona/koreanParticle.js";
+import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
 import styles from "./PersonaCreated.module.css";
 
 // 다 만들면 마주하기 홈으로 가서 바로 대화할 수 있게 한다.
@@ -56,9 +57,8 @@ export default function PersonaCreated() {
   return (
     <main className={styles.page}>
       <div className={styles.center}>
-        {/* 사진 API가 없어서 이름 첫 글자로 대신한다. */}
         <span className={styles.avatar} aria-hidden="true">
-          {[...name][0]}
+          <PersonaPortrait imageId={persona.imageId} name={name} />
         </span>
         <h1 className={styles.title}>
           {name}

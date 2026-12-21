@@ -5,6 +5,7 @@ import { subscribeToSession } from "../../api/authInterceptor.js";
 import { enterChatRoom, getPersonas } from "../../api/chat/chatApi.js";
 import ChatIcon from "../../components/chat/ChatIcon.jsx";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
+import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
 import { chatError } from "../../utils/chat/chatFormat.js";
 import { PREVIEW_PERSONAS } from "../../utils/chat/chatPreview.js";
 import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
@@ -206,7 +207,7 @@ export default function MajuHome({ isPreview = false }) {
                         move(distance);
                       }
                     }}>
-                    {persona.image ? <img src={persona.image} alt="" /> : <span>{persona.name[0]}</span>}
+                    <PersonaPortrait imageId={persona.imageId} src={persona.image} name={persona.name} />
                     {isPreview && position < 2 && <span className={styles.unread} aria-hidden="true">{position + 1}</span>}
                   </button> : <button type="button" className={`${styles.portrait} ${styles.lockedPortrait}`}
                     tabIndex={isSelected ? 0 : -1} aria-describedby="persona-drag-hint"

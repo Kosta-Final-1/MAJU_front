@@ -3,6 +3,7 @@ import { topicParticle } from "../../utils/persona/koreanParticle.js";
 import { splitSpeechStyle } from "../../utils/persona/speechStyleText.js";
 import PersonaSummaryCard from "./PersonaSummaryCard.jsx";
 import StatusMessage from "./StatusMessage.jsx";
+import PersonaPortrait from "../image/PersonaPortrait.jsx";
 import cardStyles from "./PersonaSummaryCard.module.css";
 import memoryStyles from "../memory/Memory.module.css";
 import previewStyles from "../../pages/persona/PersonaProfilePreview.module.css";
@@ -48,9 +49,8 @@ export default function PersonaProfileBody({ draft, memoryState }) {
 
   return (
     <>
-      {/* 사진 API가 아직 없어서 빈 자리만 보여준다. */}
-      <div className={previewStyles.photo} role="img" aria-label="프로필 사진 없음">
-        📷
+      <div className={previewStyles.photo} role="img" aria-label={`${draft.name} 프로필 사진`}>
+        <PersonaPortrait imageId={draft.imageId} name={draft.name} />
       </div>
       <PersonaSummaryCard draft={draft} speechStyles={speechStyles}>
         <p className={`${cardStyles.memoText} ${memo ? "" : cardStyles.emptyText}`}>

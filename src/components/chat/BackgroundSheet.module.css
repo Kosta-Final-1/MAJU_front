@@ -1,0 +1,39 @@
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+/* 사진 고르기 label과 "기본 배경으로" 버튼을 같은 모양으로 맞춘다. */
+.choice,
+.choiceBusy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  border: 1px solid #c6cbd4;
+  border-radius: 0.875rem;
+  background: #fff;
+  color: #2a364f;
+  font-size: 0.875rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.choiceBusy {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* 키보드로 숨은 input에 초점이 가면 label에 표시한다. */
+.choice:has(+ .input:focus-visible) {
+  outline: 2px solid #45627f;
+  outline-offset: 3px;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
