@@ -12,6 +12,7 @@ import useImageUrl from "../../hooks/image/useImageUrl.js";
 import useChatRoom from "../../hooks/chat/useChatRoom.js";
 import useChatSearch from "../../hooks/chat/useChatSearch.js";
 import { chatDate, isChatId } from "../../utils/chat/chatFormat.js";
+import { subjectParticle } from "../../utils/persona/koreanParticle.js";
 import styles from "./ChatRoom.module.css";
 
 // 같은 방 안에서 채팅·피드백·검색 상태를 전환한다.
@@ -60,8 +61,11 @@ function ChatRoomContent({ roomId, isPreview }) {
   const handleSend = async (event) => {
     event.preventDefault();
     if (!draft.trim() || draft.length > 4000 || isBusy) return;
-    const sent = await chat.send(draft);
-    if (sent) setDraft("");
+    // 보낸 말은 바로 대화에 올라가므로 입력창을 먼저 비운다. 실패하면 새로 쓴 글이 없을 때만 되돌린다.
+    const text = draft;
+    setDraft("");
+    const sent = await chat.send(text);
+    if (!sent) setDraft((current) => current || text);
   };
   // 앨범에서 고른 사진을 보낸다. 시트는 먼저 닫아서 답장을 기다리는 동안 대화가 보이게 한다.
   const handleSendPhoto = async (imageId) => {
@@ -139,6 +143,10 @@ function ChatRoomContent({ roomId, isPreview }) {
                   </div>}
                 </div>
               ))}
+              {/* 답장을 기다리는 동안 상대 쪽에 "쓰는 중" 표시를 둔다. */}
+              {chat.pendingAction === "send" && <p className={styles.typing} role="status">
+                {persona.name}{subjectParticle(persona.name)} 답장을 쓰고 있어요<span aria-hidden="true">…</span>
+              </p>}
               <div ref={bottom} />
             </div>
             {(chat.notice || search.error) && !feedbackMessage &&
@@ -164,7 +172,7 @@ function ChatRoomContent({ roomId, isPreview }) {
                 <label className={styles.messageInput}>
                   <span className={styles.srOnly}>메시지</span>
                   <input value={draft} onChange={(event) => setDraft(event.target.value)}
-                    maxLength={4000} disabled={isBusy || chat.data?.room.status !== "ACTIVE"}
+                    maxLength={4000} disabled={chat.data?.room.status !== "ACTIVE"}
                     placeholder="메시지를 입력하세요." />
                 </label>
                 <button type="submit" className={styles.send} aria-label="메시지 보내기"
