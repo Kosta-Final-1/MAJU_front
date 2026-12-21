@@ -23,7 +23,7 @@ export default function Splash() {
         />
         <div className={`${styles.wordmark} ${styles.rise}`}>Maju</div>
         <div className={`${styles.subtitle} ${styles.rise}`}>마주하다</div>
-        <div className={styles.hint}>화면을 누르면 넘어가요 · 실제 앱은 1~2초 뒤 자동</div>
+        {/*<div className={styles.hint}>화면을 누르면 넘어가요 · 실제 앱은 1~2초 뒤 자동</div>*/}
       </Link>
     </div>
   );
