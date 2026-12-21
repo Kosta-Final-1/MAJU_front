@@ -52,9 +52,9 @@ export default function BackgroundSheet({ roomId, hasBackground, onClose, onChan
       return;
     }
     save(async () => {
-      const imageId = await uploadImage(file);
-      rememberImageFile(imageId, file);
-      return imageId;
+      const uploaded = await uploadImage(file);
+      rememberImageFile(uploaded.id, uploaded.file);
+      return uploaded.id;
     });
   };
 
@@ -65,7 +65,7 @@ export default function BackgroundSheet({ roomId, hasBackground, onClose, onChan
       <h2 id="background-title">대화방 배경 바꾸기</h2>
       <div className={sheetStyles.choices}>
         <label htmlFor={inputId} className={isSaving ? sheetStyles.choiceBusy : sheetStyles.choice}>
-          {isSaving ? "바꾸는 중…" : "사진으로 바꾸기 (JPG·PNG, 5MB까지)"}
+          {isSaving ? "바꾸는 중…" : "사진으로 바꾸기 (JPG·PNG)"}
         </label>
         <input id={inputId} type="file" accept={IMAGE_ACCEPT} className={sheetStyles.input}
           onChange={handleFile} disabled={isSaving} />
