@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate } from "react-router-dom";
+import useGoBack from "../../hooks/common/useGoBack.js";
 import { changePassword, getProfile, updateProfile } from "../../api/member/memberApi.js";
 import BirthdayPicker from "../../components/birthday/BirthdayPicker.jsx";
 import styles from "./Member.module.css";
@@ -50,6 +51,7 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
   const [passwordError, setPasswordError] = useState("");
   const [passwordChanged, setPasswordChanged] = useState(false);
   const navigate = useNavigate();
+  const { goBack, handleBackLinkClick } = useGoBack("/my/profile");
   useEffect(() => {
     isActive.current = true;
     return () => {
@@ -120,7 +122,7 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
           savedDialogRef.current.showModal();
         } else {
           savePending.current = false;
-          navigate("/my/profile", { replace: true });
+          goBack();
         }
         return;
       }
@@ -217,7 +219,7 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
           </p>
         )}
         <div className={styles.actions}>
-          {!isSubmitting && <Link to="/my/profile">취소</Link>}
+          {!isSubmitting && <Link to="/my/profile" replace onClick={handleBackLinkClick}>취소</Link>}
           <button className={styles.action} type="submit" disabled={isSubmitting}>
             프로필 저장
           </button>
@@ -292,7 +294,7 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
           type="button"
           onClick={() => {
             savedDialogRef.current.close();
-            navigate("/my/profile", { replace: true });
+            goBack();
           }}
         >
           확인

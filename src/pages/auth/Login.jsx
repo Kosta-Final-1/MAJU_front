@@ -1,5 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import useGoBack from "../../hooks/common/useGoBack.js";
 import {
   authErrorMessage,
   hasActiveSession,
@@ -16,6 +17,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [hasSessionConflict, setHasSessionConflict] = useState(false);
   const [emailError, setEmailError] = useState("");
+  const { handleBackLinkClick } = useGoBack("/start");
   const [passwordError, setPasswordError] = useState("");
   const { state } = useLocation();
   const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
@@ -93,7 +95,7 @@ export default function Login() {
     <div className="phone">
       <form className={styles.screen} onSubmit={handleSubmit} onInvalid={handleInvalid}>
         <div className={styles.header}>
-          <Link to="/start" aria-label="뒤로" className={styles.backLink}>
+          <Link to="/start" replace onClick={handleBackLinkClick} aria-label="뒤로" className={styles.backLink}>
             <svg
               width="22"
               height="22"
