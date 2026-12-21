@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import useGoBack from "../../hooks/common/useGoBack.js";
 import { createMyMemory } from "../../api/memory/memoryApi.js";
 import MemoryForm from "../../components/memory/MemoryForm.jsx";
 import PersonaTargetPicker from "../../components/memory/PersonaTargetPicker.jsx";
@@ -31,6 +32,10 @@ export default function MyDayAdd() {
   });
   const isMemoryLoading = Boolean(memoryId) && !memoryDetail.memory;
   const goToList = () => navigate(LIST_PATH, { replace: true });
+  // 수정은 목록에서만 들어온다. 추가는 목록(fromList)이나 마이 홈에서 들어온다.
+  const { state } = useLocation();
+  const { goBack } = useGoBack(LIST_PATH);
+  const leave = memoryId || state?.fromList ? goToList : goBack;
   const saveState = useSaveMemory(memoryId, createMyMemory, goToList);
 
   const handleSubmit = (event) => {
@@ -45,7 +50,7 @@ export default function MyDayAdd() {
 
   return (
     <main className={styles.page}>
-      <SettingsHeader title="날짜에 마음을 담아요" onBack={goToList} />
+      <SettingsHeader title="날짜에 마음을 담아요" onBack={leave} />
       {memoryDetail.loadError ? (
         <StatusMessage
           message={memoryDetail.loadError}
@@ -60,7 +65,7 @@ export default function MyDayAdd() {
           formState={formState}
           saveState={saveState}
           onSubmit={handleSubmit}
-          onCancel={goToList}
+          onCancel={leave}
           extraFields={<PersonaTargetPicker selected={targetIds} onChange={setTargetIds} />}
         >
           <p className={memoryStyles.hint}>나의 날 › {memoryId ? "수정" : "등록"}</p>

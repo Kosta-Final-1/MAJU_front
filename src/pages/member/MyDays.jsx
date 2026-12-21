@@ -5,6 +5,7 @@ import MemoryCard from "../../components/memory/MemoryCard.jsx";
 import MemoryDetailDialog from "../../components/memory/MemoryDetailDialog.jsx";
 import SettingsHeader from "../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../components/persona/StatusMessage.jsx";
+import useGoBack from "../../hooks/common/useGoBack.js";
 import useDeleteMemory from "../../hooks/memory/useDeleteMemory.js";
 import useMyMemories from "../../hooks/memory/useMyMemories.js";
 import { subjectParticle } from "../../utils/persona/koreanParticle.js";
@@ -75,7 +76,7 @@ export default function MyDays() {
     memoryState.retry();
   });
   // 나의 날 화면끼리는 바꿔 끼워서 방문 기록이 쌓이지 않게 한다.
-  const goBack = () => navigate("/my/settings", { replace: true });
+  const { goBack } = useGoBack("/my/settings");
   const handleAskDelete = (memory) => {
     setOpenedMemory(null);
     deleteState.clearError();
@@ -94,7 +95,7 @@ export default function MyDays() {
       <button
         type="button"
         className={`${memoryStyles.addButton} ${settingsStyles.pushDown}`}
-        onClick={() => navigate(`${DAYS_PATH}/new`, { replace: true })}
+        onClick={() => navigate(`${DAYS_PATH}/new`, { replace: true, state: { fromList: true } })}
       >
         + 나의 날 추가
       </button>

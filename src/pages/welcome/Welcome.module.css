@@ -62,6 +62,7 @@
   display: flex;
   align-items: center;
   gap: 0.875rem;
+  box-sizing: border-box; /* 잠긴 카드는 div라서 지정하지 않으면 안쪽 여백만큼 오른쪽으로 넘친다 */
   width: 100%;
   padding: 1.125rem 1rem;
   border: 1.5px solid transparent;

@@ -3,6 +3,7 @@ import { Link, useMatch } from "react-router-dom";
 import { getProfile } from "../../api/member/memberApi.js";
 import { getPersonaCount } from "../../api/persona/personaApi.js";
 import ProfileDetails from "../../components/member/ProfileDetails.jsx";
+import useGoBack from "../../hooks/common/useGoBack.js";
 import ProfileEdit from "./ProfileEdit.jsx";
 import SettingsMenu from "./SettingsMenu.jsx";
 import styles from "./Member.module.css";
@@ -18,7 +19,9 @@ export default function MySettings() {
   const isEditing = Boolean(useMatch("/my/profile/edit"));
   const title = isEditing ? "회원정보 수정" : isProfile ? "나의 정보" : "마이 설정";
   // 마이 설정은 마이 홈(/my)으로, 나의 정보는 마이 설정으로 돌아간다.
+  // 주소로 바로 열어 직전 화면이 없을 때만 쓰고, 보통은 들어온 화면으로 돌아간다.
   const backTo = isEditing ? "/my/profile" : isProfile ? "/my/settings" : "/my";
+  const { handleBackLinkClick } = useGoBack(backTo);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,7 +59,7 @@ export default function MySettings() {
         {isEditing && isSubmitting ? (
           <span aria-label="뒤로 가기" aria-disabled="true">‹</span>
         ) : (
-          <Link to={backTo} aria-label="뒤로 가기">‹</Link>
+          <Link to={backTo} replace onClick={handleBackLinkClick} aria-label="뒤로 가기">‹</Link>
         )}
         <h1>{title}</h1>
       </header>

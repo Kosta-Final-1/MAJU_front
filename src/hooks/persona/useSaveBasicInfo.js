@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPersona, personaErrorMessage, updateDraftPersona } from "../../api/persona/personaApi.js";
 import { toPersonaRequest } from "../../utils/persona/toPersonaRequest.js";
+import { rememberAnalysisJob } from "../../utils/persona/analysisJobStore.js";
 
 // 기본정보는 1단계라서 저장이 끝나면 2단계 화면으로 간다.
 const NEXT_STEP = 2;
@@ -23,7 +24,7 @@ const saveBasicInfo = async (personaId, form) => {
  * - submitError: 실패 문구. 버튼 위에 보여줄 때 쓴다.
  * - submit(form): 검사를 통과한 폼 값을 받아 저장한다.
  */
-export default function useSaveBasicInfo(personaId) {
+export default function useSaveBasicInfo(personaId, analysisJobId) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -40,6 +41,8 @@ export default function useSaveBasicInfo(personaId) {
 
     try {
       const savedId = await saveBasicInfo(personaId, form);
+      // 카톡 분석으로 시작했으면 5단계 예시 대화에서 분석 결과를 함께 쓰도록 초안 번호와 묶어 둔다.
+      rememberAnalysisJob(savedId, analysisJobId);
       // replace로 지금 화면을 방문 기록에서 바꿔 끼운다. 뒤로 가기로 빈 새 폼에 돌아가 초안을 또 만들지 않게 하기 위해서다.
       navigate(`/personas/drafts/${savedId}/step/${NEXT_STEP}`, { replace: true });
     } catch (error) {

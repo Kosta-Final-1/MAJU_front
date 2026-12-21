@@ -4,6 +4,7 @@ import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
 import { ShortcutGroup, ShortcutTile } from "../../../components/common/ShortcutGrid.jsx";
 import SettingsHeader from "../../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../../components/persona/StatusMessage.jsx";
+import useGoBack from "../../../hooks/common/useGoBack.js";
 import usePersonaMemories from "../../../hooks/memory/usePersonaMemories.js";
 import useDeletePersona from "../../../hooks/persona/useDeletePersona.js";
 import usePersonaDetail from "../../../hooks/persona/usePersonaDetail.js";
@@ -109,7 +110,7 @@ export default function PersonaSettings() {
   // 지우면 이 페르소나가 없어지므로 마주 홈으로 돌아간다. 뒤로 가기로 지운 설정에 오지 않게 바꿔 끼운다.
   const deleteState = useDeletePersona(() => navigate(HOME_PATH, { replace: true }));
 
-  const goHome = () => navigate(HOME_PATH);
+  const { goBack: goHome } = useGoBack(HOME_PATH);
   // 설정 화면끼리는 바꿔 끼워서 설정 전체가 방문 기록 한 칸만 쓴다.
   const goTo = (section) => navigate(`/personas/${personaId}/settings/${section}`, { replace: true });
   const askDelete = () => {

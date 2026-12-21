@@ -23,10 +23,13 @@ export default function PersonaSummaryCard({ draft, speechStyles, children }) {
           <span className={styles.badge}>{relationships.join(CHIP_JOINER)}</span>
         )}
         <span className={styles.name}>{draft.name}</span>
-        <span className={styles.call}>
-          나를 <b>{userCallName}</b>
-          {quoteParticle(userCallName)} 불러요
-        </span>
+        {/* 카톡 분석 결과처럼 호칭을 아직 모를 때는 이 줄을 숨긴다. */}
+        {userCallName && (
+          <span className={styles.call}>
+            나를 <b>{userCallName}</b>
+            {quoteParticle(userCallName)} 불러요
+          </span>
+        )}
       </div>
       <dl className={styles.rows}>
         <div className={styles.row}>
