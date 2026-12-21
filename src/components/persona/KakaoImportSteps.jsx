@@ -29,17 +29,19 @@ export function FileCard({ isBusy, onChoose }) {
     <>
       <label htmlFor={inputId} className={isBusy ? styles.fileCardBusy : styles.fileCard}>
         <span className={styles.fileIcon} aria-hidden="true">
-          TXT
+          <span>TXT</span>
+          <span>CSV</span>
         </span>
         <span className={styles.fileText}>
           <b>{isBusy ? "파일을 읽는 중이에요…" : "네, 있어요"}</b>
-          <span>카톡 대화 내보내기 파일(.txt)을 올리면 말투와 성격을 찾아 채워 드려요</span>
+          <span>카톡 대화 내보내기 파일(.txt·.csv)을 올리면 말투와 성격을 찾아 채워 드려요</span>
         </span>
       </label>
+      {/* PC·폰은 .txt, 맥북은 .csv로 내보낸다. 서버가 파일 첫 줄을 보고 형식을 구분한다. */}
       <input
         id={inputId}
         type="file"
-        accept=".txt,text/plain"
+        accept=".txt,.csv,text/plain,text/csv"
         className={styles.fileInput}
         onChange={handleChange}
         disabled={isBusy}

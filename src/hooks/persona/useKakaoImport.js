@@ -55,7 +55,7 @@ export default function useKakaoImport() {
       () => getSpeakers(chosen),
       (names) => {
         if (names.length === 0) {
-          setError("대화에서 말한 사람을 찾지 못했어요. 카카오톡에서 내보낸 .txt 파일인지 확인해 주세요.");
+          setError("대화에서 말한 사람을 찾지 못했어요. 카카오톡에서 내보낸 .txt나 .csv 파일인지 확인해 주세요.");
           return;
         }
         setFile(chosen);
