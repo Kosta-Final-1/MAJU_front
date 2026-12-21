@@ -160,6 +160,23 @@
   color: #2a364f;
   cursor: pointer;
 }
+/* 입력창 왼쪽 "+" 추억 앨범 사진 보내기 */
+.attach {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 72%);
+  color: #2a364f;
+  cursor: pointer;
+}
+.attach:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 .send:disabled {
   opacity: 0.6;
   cursor: default;
@@ -283,3 +300,24 @@
 }
 @media (max-width: 430px) { .page { width: 100%; height: 100dvh; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .messages { scroll-behavior: auto; } }
+/* 답장을 기다리는 동안 상대 쪽에 보이는 "쓰는 중" 말풍선 */
+.typing {
+  width: fit-content;
+  max-width: 78%;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem 0.875rem 0.875rem;
+  background: rgb(222 218 232 / 68%);
+  color: #2a364f;
+  font-size: 0.75rem;
+}
+.typing span {
+  display: inline-block;
+  animation: typing 1.2s ease-in-out infinite;
+}
+@keyframes typing {
+  50% { opacity: 0.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing span { animation: none; }
+}

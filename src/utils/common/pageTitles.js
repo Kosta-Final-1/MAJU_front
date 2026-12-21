@@ -49,6 +49,7 @@ export const PAGE_TITLES = [
   ["/personas/:personaId/settings/days", "페르소나 설정 · 소중한 날"],
   ["/personas/:personaId/settings/days/new", "소중한 날 추가"],
   ["/personas/:personaId/settings/days/:memoryId/edit", "소중한 날 수정"],
+  ["/personas/:personaId/settings/album", "페르소나 설정 · 추억 앨범"],
   ["/personas/:personaId/settings/preview", "페르소나 설정 · 예시 대화"],
 ];
 

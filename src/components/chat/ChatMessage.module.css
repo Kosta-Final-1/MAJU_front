@@ -137,3 +137,9 @@
   outline: 2px solid #edcf78;
   outline-offset: 2px;
 }
+/* 추억 앨범 사진 메시지 */
+.photo {
+  width: 11rem;
+  max-width: 100%;
+  aspect-ratio: 1;
+}

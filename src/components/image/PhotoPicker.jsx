@@ -29,9 +29,9 @@ export default function PhotoPicker({ imageId, name, label = "사진 등록", on
     setIsUploading(true);
     setError("");
     try {
-      const uploadedId = await uploadImage(file);
-      rememberImageFile(uploadedId, file);
-      onChange(uploadedId);
+      const uploaded = await uploadImage(file);
+      rememberImageFile(uploaded.id, uploaded.file);
+      onChange(uploaded.id);
     } catch (uploadError) {
       setError(imageErrorMessage(uploadError));
     } finally {

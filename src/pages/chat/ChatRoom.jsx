@@ -4,6 +4,7 @@ import { hasActiveSession } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
 import ChatIcon from "../../components/chat/ChatIcon.jsx";
 import ChatMessage from "../../components/chat/ChatMessage.jsx";
+import AlbumPickSheet from "../../components/album/AlbumPickSheet.jsx";
 import BackgroundSheet from "../../components/chat/BackgroundSheet.jsx";
 import FeedbackSheet from "../../components/chat/FeedbackSheet.jsx";
 import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
@@ -11,6 +12,7 @@ import useImageUrl from "../../hooks/image/useImageUrl.js";
 import useChatRoom from "../../hooks/chat/useChatRoom.js";
 import useChatSearch from "../../hooks/chat/useChatSearch.js";
 import { chatDate, isChatId } from "../../utils/chat/chatFormat.js";
+import { subjectParticle } from "../../utils/persona/koreanParticle.js";
 import styles from "./ChatRoom.module.css";
 
 // 같은 방 안에서 채팅·피드백·검색 상태를 전환한다.
@@ -31,6 +33,7 @@ function ChatRoomContent({ roomId, isPreview }) {
   // 배경을 바꾸면 방을 다시 불러오지 않고 바뀐 번호를 여기 둔다. undefined면 불러온 값을 쓴다.
   const [changedBackgroundId, setChangedBackgroundId] = useState(undefined);
   const [isBackgroundOpen, setIsBackgroundOpen] = useState(false);
+  const [isAlbumOpen, setIsAlbumOpen] = useState(false);
   const backgroundId = changedBackgroundId === undefined ? chat.data?.room.backgroundImageId ?? null : changedBackgroundId;
   // 예시 화면은 사진 번호 대신 public 폴더 그림 주소(persona.background)를 쓴다.
   const backgroundUrl = useImageUrl(isPreview ? null : backgroundId, persona.background);
@@ -58,8 +61,17 @@ function ChatRoomContent({ roomId, isPreview }) {
   const handleSend = async (event) => {
     event.preventDefault();
     if (!draft.trim() || draft.length > 4000 || isBusy) return;
-    const sent = await chat.send(draft);
-    if (sent) setDraft("");
+    // 보낸 말은 바로 대화에 올라가므로 입력창을 먼저 비운다. 실패하면 새로 쓴 글이 없을 때만 되돌린다.
+    const text = draft;
+    setDraft("");
+    const sent = await chat.send(text);
+    if (!sent) setDraft((current) => current || text);
+  };
+  // 앨범에서 고른 사진을 보낸다. 시트는 먼저 닫아서 답장을 기다리는 동안 대화가 보이게 한다.
+  const handleSendPhoto = async (imageId) => {
+    setIsAlbumOpen(false);
+    if (isBusy) return;
+    await chat.send(null, imageId);
   };
   const handleCloseSearch = () => { setIsSearching(false); setQuery(""); search.reset(); };
   const handleFeedback = async (feedback) => {
@@ -131,6 +143,10 @@ function ChatRoomContent({ roomId, isPreview }) {
                   </div>}
                 </div>
               ))}
+              {/* 답장을 기다리는 동안 상대 쪽에 "쓰는 중" 표시를 둔다. */}
+              {chat.pendingAction === "send" && <p className={styles.typing} role="status">
+                {persona.name}{subjectParticle(persona.name)} 답장을 쓰고 있어요<span aria-hidden="true">…</span>
+              </p>}
               <div ref={bottom} />
             </div>
             {(chat.notice || search.error) && !feedbackMessage &&
@@ -148,10 +164,15 @@ function ChatRoomContent({ roomId, isPreview }) {
               </div>
             ) : (
               <form className={styles.composer} onSubmit={handleSend}>
+                {/* 예시 화면에는 진짜 앨범이 없어서 사진 보내기를 숨긴다. */}
+                {!isPreview && <button type="button" className={styles.attach} aria-label="추억 앨범 사진 보내기"
+                  disabled={isBusy || chat.data?.room.status !== "ACTIVE"} onClick={() => setIsAlbumOpen(true)}>
+                  <ChatIcon name="plus" />
+                </button>}
                 <label className={styles.messageInput}>
                   <span className={styles.srOnly}>메시지</span>
                   <input value={draft} onChange={(event) => setDraft(event.target.value)}
-                    maxLength={4000} disabled={isBusy || chat.data?.room.status !== "ACTIVE"}
+                    maxLength={4000} disabled={chat.data?.room.status !== "ACTIVE"}
                     placeholder="메시지를 입력하세요." />
                 </label>
                 <button type="submit" className={styles.send} aria-label="메시지 보내기"
@@ -164,6 +185,8 @@ function ChatRoomContent({ roomId, isPreview }) {
       {isBackgroundOpen && <BackgroundSheet roomId={roomId} hasBackground={backgroundId != null}
         onClose={() => setIsBackgroundOpen(false)}
         onChanged={(imageId) => { setChangedBackgroundId(imageId); setIsBackgroundOpen(false); }} />}
+      {isAlbumOpen && <AlbumPickSheet personaId={persona.personaId} personaName={persona.name}
+        onClose={() => setIsAlbumOpen(false)} onPick={handleSendPhoto} />}
       {feedbackMessage && <FeedbackSheet message={feedbackMessage}
         isSubmitting={chat.pendingAction === "candidates"} error={chat.notice}
         onClose={() => setFeedbackMessage(null)} onSubmit={handleFeedback} />}
