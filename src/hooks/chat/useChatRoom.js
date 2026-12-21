@@ -63,10 +63,13 @@ export default function useChatRoom(roomId, isPreview) {
       message.messageId === messageId ? { ...message, ...patch } : message) }));
   }, []);
 
-  const send = async (content) => {
+  // imageId가 있으면 추억 앨범 사진(IMAGE) 메시지다. 사진 번호는 채팅 API 규칙대로 문자열이다.
+  const send = async (content, imageId = null) => {
     // 응답을 못 받은 같은 입력에는 같은 UUID를 사용해 중복 저장을 방지한다.
-    if (!outgoing.current || outgoing.current.content !== content) {
-      outgoing.current = { content, clientRequestId: crypto.randomUUID(), messageType: "TEXT" };
+    if (!outgoing.current || outgoing.current.content !== content || outgoing.current.imageId !== imageId) {
+      outgoing.current = imageId
+        ? { content, imageId, clientRequestId: crypto.randomUUID(), messageType: "IMAGE" }
+        : { content, clientRequestId: crypto.randomUUID(), messageType: "TEXT" };
     }
     const result = await runAction("send", (signal) => gateway.sendChatMessage(roomId, outgoing.current, signal));
     if (!result) return false;
