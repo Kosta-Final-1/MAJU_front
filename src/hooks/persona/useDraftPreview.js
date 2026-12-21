@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { previewDraftPersona, previewErrorMessage } from "../../api/persona/personaApi.js";
+import { findAnalysisJob } from "../../utils/persona/analysisJobStore.js";
 
 /**
  * 화면에 들어오면 AI 예시 대화를 한 번 만들고, regenerate(feedback)로 다시 만든다.
@@ -17,7 +18,8 @@ export default function useDraftPreview(personaId, onFeedbackApplied) {
   useEffect(() => {
     const controller = new AbortController();
     const { feedback } = request;
-    previewDraftPersona(personaId, controller.signal, feedback)
+    // 카톡 분석으로 시작한 초안이면 분석 결과도 함께 써서 예시 대화를 만든다.
+    previewDraftPersona(personaId, controller.signal, feedback, findAnalysisJob(personaId))
       .then((data) => {
         if (controller.signal.aborted) return;
         setMessages(data);

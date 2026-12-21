@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
+import useDocumentTitle from "./hooks/common/useDocumentTitle.js";
 import { bindSharedSession, subscribeToSessionRequired } from "./api/authInterceptor.js";
 import Splash from "./pages/start/Splash.jsx";
 import Onboarding from "./pages/start/Onboarding.jsx";
@@ -11,6 +12,7 @@ import SignupDone from "./pages/auth/SignupDone.jsx";
 import SessionExpired from "./pages/auth/SessionExpired.jsx";
 import NotFound from "./pages/common/NotFound.jsx";
 import PersonaBasicInfo from "./pages/persona/PersonaBasicInfo.jsx";
+import PersonaCreateStart from "./pages/persona/PersonaCreateStart.jsx";
 import PersonaSpeechStyle from "./pages/persona/PersonaSpeechStyle.jsx";
 import PersonaMoreInfo from "./pages/persona/PersonaMoreInfo.jsx";
 import PersonaDays from "./pages/persona/PersonaDays.jsx";
@@ -45,6 +47,8 @@ import PopupGallery from "./pages/popup/PopupGallery.jsx";
 // 화면 주소(경로)와 화면 컴포넌트를 연결해요
 export default function App() {
   const navigate = useNavigate();
+  // 화면마다 탭 제목을 "MAJU | 화면 이름"으로 바꾼다. 이름 목록은 utils/common/pageTitles.js에 있다.
+  useDocumentTitle();
 
   useEffect(() => {
     const unsubscribe = subscribeToSessionRequired(() => {
@@ -86,6 +90,7 @@ export default function App() {
         <Route path="/my/subscription/personas" element={<PersonaPick />} />
         <Route path="/my/profile" element={<MySettings />} />
         <Route path="/my/profile/edit" element={<MySettings />} />
+        <Route path="/personas/new/start" element={<PersonaCreateStart />} />
         <Route path="/personas/new" element={<PersonaBasicInfo key="new" />} />
         <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo key="draft" />} />
         <Route path="/personas/drafts/:personaId/step/2" element={<PersonaSpeechStyle />} />

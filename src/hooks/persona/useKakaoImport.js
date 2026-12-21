@@ -139,6 +139,7 @@ export default function useKakaoImport() {
     speakers,
     speakerName,
     setSpeakerName,
+    jobId,
     result,
     error,
     isBusy,

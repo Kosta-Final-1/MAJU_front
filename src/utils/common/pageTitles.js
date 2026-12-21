@@ -1,0 +1,56 @@
+// 브라우저 탭 제목은 "MAJU | 화면 이름"으로 보여준다.
+const SITE_NAME = "MAJU";
+const NOT_FOUND_TITLE = "페이지를 찾을 수 없어요";
+
+// App.jsx의 Route path와 같은 주소로 화면 이름을 적는다. 새 화면을 추가하면 여기에도 한 줄 넣는다.
+export const PAGE_TITLES = [
+  ["/", "시작"],
+  ["/onboarding", "소개"],
+  ["/start", "시작하기"],
+  ["/login", "로그인"],
+  ["/session-expired", "다시 로그인"],
+  ["/signup/terms", "약관 동의"],
+  ["/signup", "회원가입"],
+  ["/signup-done", "가입 완료"],
+  ["/maju", "마주하기"],
+  ["/chat-rooms/:roomId", "대화"],
+  ["/dev/popups", "팝업 미리보기"],
+  ["/dev/maju", "마주하기 미리보기"],
+  ["/dev/chat-rooms/:roomId", "대화 미리보기"],
+  ["/welcome", "환영해요"],
+  ["/welcome/my-info", "나의 정보"],
+  ["/my", "마이"],
+  ["/my/settings", "설정"],
+  ["/my/days", "나의 소중한 날"],
+  ["/my/days/new", "소중한 날 추가"],
+  ["/my/days/:memoryId/edit", "소중한 날 수정"],
+  ["/my/leave", "회원 탈퇴"],
+  ["/my/subscription", "구독 관리"],
+  ["/my/subscription/history", "결제 내역"],
+  ["/my/subscription/personas", "페르소나 고르기"],
+  ["/my/profile", "내 정보"],
+  ["/my/profile/edit", "내 정보 수정"],
+  ["/personas/new/start", "페르소나 만들기 시작"],
+  ["/personas/new", "페르소나 만들기 · 기본 정보"],
+  ["/personas/drafts/:personaId/step/1", "페르소나 만들기 · 기본 정보"],
+  ["/personas/drafts/:personaId/step/2", "페르소나 만들기 · 말투"],
+  ["/personas/drafts/:personaId/step/3", "페르소나 만들기 · 더 알려 주기"],
+  ["/personas/drafts/:personaId/step/4", "페르소나 만들기 · 소중한 날"],
+  ["/personas/drafts/:personaId/step/4/days/new", "소중한 날 추가"],
+  ["/personas/drafts/:personaId/step/4/days/:memoryId/edit", "소중한 날 수정"],
+  ["/personas/drafts/:personaId/step/5", "페르소나 만들기 · 프로필 미리보기"],
+  ["/personas/drafts/:personaId/chat-preview", "페르소나 만들기 · 예시 대화"],
+  ["/personas/:personaId/created", "페르소나 만들기 완료"],
+  ["/personas/:personaId/settings", "페르소나 설정"],
+  ["/personas/:personaId/settings/basic", "페르소나 설정 · 기본 정보"],
+  ["/personas/:personaId/settings/tone", "페르소나 설정 · 말투"],
+  ["/personas/:personaId/settings/more", "페르소나 설정 · 더 알려 주기"],
+  ["/personas/:personaId/settings/kakao", "페르소나 설정 · 카톡 대화 첨부"],
+  ["/personas/:personaId/settings/days", "페르소나 설정 · 소중한 날"],
+  ["/personas/:personaId/settings/days/new", "소중한 날 추가"],
+  ["/personas/:personaId/settings/days/:memoryId/edit", "소중한 날 수정"],
+  ["/personas/:personaId/settings/preview", "페르소나 설정 · 예시 대화"],
+];
+
+/** "MAJU | 화면 이름" 모양으로 잇는다. */
+export const toDocumentTitle = (pageName) => `${SITE_NAME} | ${pageName ?? NOT_FOUND_TITLE}`;

@@ -10,7 +10,8 @@ import { PREVIEW_PERSONAS } from "../../utils/chat/chatPreview.js";
 import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
 import styles from "./MajuHome.module.css";
 
-const NEW_PERSONA_PATH = "/personas/new";
+// 새로 만들기는 카톡 대화가 있는지 묻는 만들기 시작 화면부터 간다.
+const NEW_PERSONA_PATH = "/personas/new/start";
 // 구독 등급 API가 없어서 모두 무료 회원(3칸)으로 본다. 원 궤도에는 유료 칸까지 5칸을 놓는다.
 const FREE_SLOT_COUNT = 3;
 const TOTAL_SLOT_COUNT = 5;

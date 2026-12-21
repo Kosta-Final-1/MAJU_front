@@ -159,3 +159,11 @@
   font-weight: 700;
   text-decoration: underline;
 }
+
+/* 라벨과 안내 문구를 한 줄에 둔다. 길면 다음 줄로 넘긴다. */
+.fieldHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}

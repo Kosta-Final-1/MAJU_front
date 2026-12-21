@@ -37,14 +37,6 @@ export default function PopupGallery() {
       `${popup.id} ${popup.title}`.includes(keyword.trim()),
   );
 
-  useEffect(() => {
-    const previous = document.title;
-    document.title = "팝업 미리보기 | MAJU";
-    return () => {
-      document.title = previous;
-    };
-  }, []);
-
   const openPopup = (id, data = {}) => {
     setResult(null);
     setPreviewData(data);

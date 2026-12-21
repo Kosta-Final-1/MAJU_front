@@ -18,9 +18,10 @@ const INITIAL_FORM = {
 /**
  * 페르소나 기본정보(이름·호칭·관계·성격) 입력값과 에러를 관리한다. 에러는 "다음"을 한 번 누른 뒤부터 보여준다.
  * relationshipOptionNames는 관계 목록 칩 이름이다. 직접 입력한 관계가 목록과 겹치는지 검사할 때 쓴다.
+ * initialValues는 처음 한 번만 채울 값이다. 카톡 분석에서 찾은 이름·성격·말투를 넘길 때 쓴다.
  */
-export default function useBasicInfoForm(relationshipOptionNames) {
-  const [form, setForm] = useState(INITIAL_FORM);
+export default function useBasicInfoForm(relationshipOptionNames, initialValues) {
+  const [form, setForm] = useState(() => ({ ...INITIAL_FORM, ...initialValues }));
   const [showErrors, setShowErrors] = useState(false);
   // 에러는 state로 두지 않고 현재 값에서 바로 계산한다.
   const errors = validateBasicInfo(form, relationshipOptionNames);

@@ -36,7 +36,7 @@ function PersonaSlot({ slot, index }) {
   }
   if (slot.type === "create") {
     return (
-      <Link to="/personas/new" className={styles.slotCreate} aria-label="새 페르소나 만들기">
+      <Link to="/personas/new/start" className={styles.slotCreate} aria-label="새 페르소나 만들기">
         +
       </Link>
     );

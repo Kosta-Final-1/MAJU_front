@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import BasicInfoCard from "../../components/persona/BasicInfoCard.jsx";
 import CategorySection from "../../components/persona/CategorySection.jsx";
@@ -23,8 +23,11 @@ export default function PersonaBasicInfo() {
   const navigate = useNavigate();
   // /personas/new에는 없고, /personas/drafts/:personaId/step/1로 돌아왔을 때만 있다.
   const { personaId } = useParams();
+  // 만들기 시작 화면에서 카톡 분석 결과를 골랐으면 찾은 내용이 함께 온다. 새로 만들 때만 쓴다.
+  const { state } = useLocation();
+  const kakaoImport = personaId ? undefined : state?.kakaoImport;
   const { categoryState, formState, draft, isDraftLoading, saveState, handleSubmit } =
-    usePersonaBasicInfo(personaId);
+    usePersonaBasicInfo(personaId, kakaoImport);
   const [isQuitOpen, setIsQuitOpen] = useState(false);
   // 새로 만들기로 들어왔을 때만 이어 만들 초안이 있는지 본다. "새로 만들기"를 고르면 다시 묻지 않는다.
   const latestDraft = useLatestDraft(!personaId);
