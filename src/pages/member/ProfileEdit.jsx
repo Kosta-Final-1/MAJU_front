@@ -6,6 +6,24 @@ import BirthdayPicker from "../../components/birthday/BirthdayPicker.jsx";
 import styles from "./Member.module.css";
 
 const PASSWORD_PATTERN = "[A-Za-z0-9]{4,30}";
+const PASSWORD_REGEX = new RegExp(`^${PASSWORD_PATTERN}$`);
+// [칸 이름, 비었을 때 문구]. 형식이 틀리면 공통 문구를 쓴다.
+const PASSWORD_FIELDS = [
+  ["currentPassword", "현재 비밀번호를 입력해 주세요."],
+  ["newPassword", "새 비밀번호를 입력해 주세요."],
+  ["passwordConfirmation", "새 비밀번호를 한 번 더 입력해 주세요."],
+];
+const PASSWORD_FORMAT_MESSAGE = "비밀번호는 영문 또는 숫자 4~30자로 입력해 주세요.";
+
+// 비밀번호 칸 세 개를 순서대로 검사해 첫 번째 문제의 안내 문구를 돌려준다. 문제가 없으면 "".
+function passwordFieldsMessage(fields) {
+  for (const [name, emptyMessage] of PASSWORD_FIELDS) {
+    const value = fields.get(name);
+    if (!value) return emptyMessage;
+    if (!PASSWORD_REGEX.test(value)) return PASSWORD_FORMAT_MESSAGE;
+  }
+  return "";
+}
 
 function isSaveOutcomeUncertain(cause) {
   if (!isAxiosError(cause)) return false;
@@ -140,6 +158,11 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
     const fields = new FormData(form);
     const newPassword = fields.get("newPassword");
     setPasswordChanged(false);
+    const passwordMessage = passwordFieldsMessage(fields);
+    if (passwordMessage) {
+      setPasswordError(passwordMessage);
+      return;
+    }
     if (newPassword !== fields.get("passwordConfirmation")) {
       setPasswordError("새 비밀번호와 비밀번호 확인이 일치하지 않아요.");
       return;
@@ -168,7 +191,8 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
   return (
     <>
       {isSubmitting && <p role="status">변경사항을 저장하는 중이에요.</p>}
-      <form onSubmit={handleSubmit}>
+      {/* 브라우저 기본 말풍선 대신 아래 오류 문구로 안내한다. 닉네임 길이는 handleSubmit에서 검사한다. */}
+      <form onSubmit={handleSubmit} noValidate>
         <fieldset className={styles.fields} disabled={isSubmitting}>
           <div>
             <strong>이메일</strong>
@@ -213,7 +237,7 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
         비밀번호 변경
       </label>
       {isChangingPassword && (
-        <form onSubmit={handlePasswordSubmit}>
+        <form onSubmit={handlePasswordSubmit} noValidate>
           <fieldset className={styles.fields} disabled={isSubmitting}>
             <p>비밀번호는 영문 또는 숫자 4~30자로 입력해 주세요.</p>
             <label>

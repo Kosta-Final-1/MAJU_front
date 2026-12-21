@@ -9,6 +9,18 @@ const REQUIRED_FIELD_MESSAGES = {
   nickname: "닉네임을 입력해 주세요.",
 };
 
+// 형식(pattern)이 맞지 않을 때 브라우저 기본 말풍선 대신 보여줄 문구
+const PATTERN_FIELD_MESSAGES = {
+  password: "영문 또는 숫자 4~30자로 입력해 주세요.",
+};
+
+// 입력칸이 유효하지 않은 이유에 맞는 우리 문구를 고른다. 없으면 undefined(브라우저 기본 안내).
+function invalidFieldMessage(input) {
+  if (input.validity.valueMissing) return REQUIRED_FIELD_MESSAGES[input.name];
+  if (input.validity.patternMismatch) return PATTERN_FIELD_MESSAGES[input.name];
+  return undefined;
+}
+
 // MAJU Signup 화면
 export default function Signup() {
   const navigate = useNavigate();
@@ -20,7 +32,7 @@ export default function Signup() {
   const [emailAvailable, setEmailAvailable] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   const [passwordMismatch, setPasswordMismatch] = useState(false);
-  const [missingField, setMissingField] = useState("");
+  const [invalidField, setInvalidField] = useState({ name: "", message: "" });
 
   function handleInvalid(event) {
     const form = event.currentTarget;
@@ -39,10 +51,11 @@ export default function Signup() {
 
     const field = event.target;
     const firstInvalidField = form.querySelector("input:invalid");
-    if (firstInvalidField.validity.valueMissing && REQUIRED_FIELD_MESSAGES[firstInvalidField.name]) {
+    const message = invalidFieldMessage(firstInvalidField);
+    if (message) {
       event.preventDefault();
       if (field === firstInvalidField) {
-        setMissingField(field.name);
+        setInvalidField({ name: field.name, message });
         setPasswordMismatch(false);
         field.focus();
       }
@@ -50,7 +63,7 @@ export default function Signup() {
   }
 
   function handleFieldChange(event) {
-    if (event.target.name === missingField) setMissingField("");
+    if (event.target.name === invalidField.name) setInvalidField({ name: "", message: "" });
     if (event.target.name === "passwordConfirmation") setPasswordMismatch(false);
   }
 
@@ -95,7 +108,9 @@ export default function Signup() {
     const nickname = fields.get("nickname").trim();
     const nicknameLength = [...nickname].length;
     if (nicknameLength < 2 || nicknameLength > 15) {
-      setError("닉네임은 2~15자로 입력해 주세요.");
+      setError("");
+      setInvalidField({ name: "nickname", message: "2~15자로 입력해 주세요." });
+      form.elements.namedItem("nickname").focus();
       return;
     }
 
@@ -147,7 +162,19 @@ export default function Signup() {
             <div className={styles.description}>계정을 만들고 첫 이야기를 시작해 보세요.</div>
           </div>
           <div className={styles.field}>
-            <label htmlFor="signup-email">이메일 *</label>
+            <span className={styles.fieldHeading}>
+              <label htmlFor="signup-email">이메일 *</label>
+              {emailError && (
+                <span id="signup-email-status" role="alert" className={styles.formError}>
+                  {emailError}
+                </span>
+              )}
+              {emailAvailable && (
+                <span id="signup-email-status" role="status" className={styles.emailAvailable}>
+                  사용할 수 있는 이메일입니다.
+                </span>
+              )}
+            </span>
             <div className={styles.emailRow}>
               <input
                 id="signup-email"
@@ -170,30 +197,22 @@ export default function Signup() {
                 {isCheckingEmail ? "확인 중…" : "중복 확인"}
               </button>
             </div>
-            {emailError && (
-              <span id="signup-email-status" role="alert" className={styles.formError}>
-                {emailError}
-              </span>
-            )}
-            {emailAvailable && (
-              <span id="signup-email-status" role="status" className={styles.emailAvailable}>
-                사용할 수 있는 이메일입니다.
-              </span>
-            )}
           </div>
           <label className={styles.field}>
-            비밀번호 *
+            <span className={styles.fieldHeading}>
+              <span>비밀번호 *</span>
+              {invalidField.name === "password" && (
+                <span id="signup-password-required" role="alert" className={styles.formError}>
+                  {invalidField.message}
+                </span>
+              )}
+            </span>
             <input type="password" name="password" autoComplete="new-password"
-              pattern="[A-Za-z0-9]{4,30}" title="영문 또는 숫자 4~30자"
+              pattern="[A-Za-z0-9]{4,30}"
               required placeholder="영문 또는 숫자 4~30자" className={styles.input}
-              aria-invalid={missingField === "password"}
-              aria-describedby={missingField === "password" ? "signup-password-required" : undefined}
+              aria-invalid={invalidField.name === "password"}
+              aria-describedby={invalidField.name === "password" ? "signup-password-required" : undefined}
               onChange={handleFieldChange} />
-            {missingField === "password" && (
-              <span id="signup-password-required" role="alert" className={styles.formError}>
-                {REQUIRED_FIELD_MESSAGES.password}
-              </span>
-            )}
           </label>
           <label className={styles.field}>
             <span className={styles.fieldHeading}>
@@ -201,6 +220,11 @@ export default function Signup() {
               {passwordMismatch && (
                 <span id="signup-password-error" role="alert" className={styles.formError}>
                   비밀번호가 일치하지 않아요.
+                </span>
+              )}
+              {invalidField.name === "passwordConfirmation" && (
+                <span id="signup-password-error" role="alert" className={styles.formError}>
+                  {invalidField.message}
                 </span>
               )}
             </span>
@@ -211,29 +235,26 @@ export default function Signup() {
               required
               placeholder="비밀번호 다시 입력"
               className={styles.input}
-              aria-invalid={passwordMismatch || missingField === "passwordConfirmation"}
-              aria-describedby={passwordMismatch || missingField === "passwordConfirmation"
+              aria-invalid={passwordMismatch || invalidField.name === "passwordConfirmation"}
+              aria-describedby={passwordMismatch || invalidField.name === "passwordConfirmation"
                 ? "signup-password-error" : undefined}
               onChange={handleFieldChange}
             />
-            {missingField === "passwordConfirmation" && (
-              <span id="signup-password-error" role="alert" className={styles.formError}>
-                {REQUIRED_FIELD_MESSAGES.passwordConfirmation}
-              </span>
-            )}
           </label>
           <label className={styles.field}>
-            닉네임 *
+            <span className={styles.fieldHeading}>
+              <span>닉네임 *</span>
+              {invalidField.name === "nickname" && (
+                <span id="signup-nickname-required" role="alert" className={styles.formError}>
+                  {invalidField.message}
+                </span>
+              )}
+            </span>
             <input name="nickname" autoComplete="nickname" required
               placeholder="2~15자" className={styles.input}
-              aria-invalid={missingField === "nickname"}
-              aria-describedby={missingField === "nickname" ? "signup-nickname-required" : undefined}
+              aria-invalid={invalidField.name === "nickname"}
+              aria-describedby={invalidField.name === "nickname" ? "signup-nickname-required" : undefined}
               onChange={handleFieldChange} />
-            {missingField === "nickname" && (
-              <span id="signup-nickname-required" role="alert" className={styles.formError}>
-                {REQUIRED_FIELD_MESSAGES.nickname}
-              </span>
-            )}
           </label>
           {error && <div role="alert" className={styles.formError}>{error}</div>}
         </div>

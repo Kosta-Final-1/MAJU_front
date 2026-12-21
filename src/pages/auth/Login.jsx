@@ -16,21 +16,31 @@ export default function Login() {
   const [error, setError] = useState("");
   const [hasSessionConflict, setHasSessionConflict] = useState(false);
   const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const { state } = useLocation();
   const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
+  // 브라우저 기본 말풍선 대신 우리 문구를 라벨 옆에 보여준다. 이메일을 먼저 검사한다.
   function handleInvalid(event) {
-    const email = event.currentTarget.elements.namedItem("email");
-    if (email.validity.valid) return;
-
     event.preventDefault();
-    if (event.target === email) {
-      setEmailError(
-        email.validity.valueMissing
-          ? "이메일을 입력해 주세요."
-          : "올바른 이메일 주소를 입력해 주세요.",
-      );
-      email.focus();
+    const form = event.currentTarget;
+    const email = form.elements.namedItem("email");
+    if (!email.validity.valid) {
+      if (event.target === email) {
+        setEmailError(
+          email.validity.valueMissing
+            ? "이메일을 입력해 주세요."
+            : "올바른 이메일 주소를 입력해 주세요.",
+        );
+        email.focus();
+      }
+      return;
+    }
+
+    const password = form.elements.namedItem("password");
+    if (event.target === password) {
+      setPasswordError("비밀번호를 입력해 주세요.");
+      password.focus();
     }
   }
 
@@ -107,7 +117,14 @@ export default function Login() {
             <div className={styles.description}>기억과 이야기가 이어지는 곳, MAJU</div>
           </div>
           <label className={styles.field}>
-            이메일
+            <span className={styles.fieldHeading}>
+              <span>이메일</span>
+              {emailError && (
+                <span id="login-email-error" role="alert" className={styles.formError}>
+                  {emailError}
+                </span>
+              )}
+            </span>
             <input
               type="email"
               name="email"
@@ -120,14 +137,16 @@ export default function Login() {
               aria-describedby={emailError ? "login-email-error" : undefined}
               onChange={() => setEmailError("")}
             />
-            {emailError && (
-              <span id="login-email-error" role="alert" className={styles.formError}>
-                {emailError}
-              </span>
-            )}
           </label>
           <label className={styles.field}>
-            비밀번호
+            <span className={styles.fieldHeading}>
+              <span>비밀번호</span>
+              {passwordError && (
+                <span id="login-password-error" role="alert" className={styles.formError}>
+                  {passwordError}
+                </span>
+              )}
+            </span>
             <input
               type="password"
               name="password"
@@ -135,6 +154,9 @@ export default function Login() {
               required
               placeholder="비밀번호 입력"
               className={styles.input}
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby={passwordError ? "login-password-error" : undefined}
+              onChange={() => setPasswordError("")}
             />
           </label>
           <div className={styles.options}>
