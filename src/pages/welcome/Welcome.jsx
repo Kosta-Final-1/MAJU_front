@@ -9,7 +9,8 @@ import { clearMyInfoDraft, readMyInfoDraft } from "../../utils/member/myInfoDraf
 import styles from "./Welcome.module.css";
 
 const MY_INFO_PATH = "/welcome/my-info";
-const NEW_PERSONA_PATH = "/personas/new";
+// 새로 만들기는 카톡 대화가 있는지 묻는 만들기 시작 화면부터 간다.
+const NEW_PERSONA_PATH = "/personas/new/start";
 const HOME_PATH = "/maju";
 
 // 시작 안내 팝업(F2_Welcome ⓒ)에 보여줄 세 가지.

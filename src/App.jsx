@@ -11,6 +11,7 @@ import SignupDone from "./pages/auth/SignupDone.jsx";
 import SessionExpired from "./pages/auth/SessionExpired.jsx";
 import NotFound from "./pages/common/NotFound.jsx";
 import PersonaBasicInfo from "./pages/persona/PersonaBasicInfo.jsx";
+import PersonaCreateStart from "./pages/persona/PersonaCreateStart.jsx";
 import PersonaSpeechStyle from "./pages/persona/PersonaSpeechStyle.jsx";
 import PersonaMoreInfo from "./pages/persona/PersonaMoreInfo.jsx";
 import PersonaDays from "./pages/persona/PersonaDays.jsx";
@@ -86,6 +87,7 @@ export default function App() {
         <Route path="/my/subscription/personas" element={<PersonaPick />} />
         <Route path="/my/profile" element={<MySettings />} />
         <Route path="/my/profile/edit" element={<MySettings />} />
+        <Route path="/personas/new/start" element={<PersonaCreateStart />} />
         <Route path="/personas/new" element={<PersonaBasicInfo key="new" />} />
         <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo key="draft" />} />
         <Route path="/personas/drafts/:personaId/step/2" element={<PersonaSpeechStyle />} />
