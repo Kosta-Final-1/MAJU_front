@@ -63,18 +63,36 @@ export default function useChatRoom(roomId, isPreview) {
       message.messageId === messageId ? { ...message, ...patch } : message) }));
   }, []);
 
+  /**
+   * 보낸 말을 화면에 바로 올리고, 답장이 오면 서버가 준 내 메시지로 바꿔 끼운 뒤 답장을 붙인다.
+   * 실패하면 먼저 올린 말풍선을 지우고 false를 돌려준다(입력창 되돌리기는 화면이 한다).
+   */
   const send = async (content) => {
+    if (busy.current) return false;
     // 응답을 못 받은 같은 입력에는 같은 UUID를 사용해 중복 저장을 방지한다.
     if (!outgoing.current || outgoing.current.content !== content) {
       outgoing.current = { content, clientRequestId: crypto.randomUUID(), messageType: "TEXT" };
     }
-    const result = await runAction("send", (signal) => gateway.sendChatMessage(roomId, outgoing.current, signal));
-    if (!result) return false;
+    const request = outgoing.current;
+    // 서버 번호가 오기 전까지 쓰는 임시 번호다. 서버 번호(숫자 문자열)와 겹치지 않는다.
+    const localId = `local-${request.clientRequestId}`;
+    const withoutLocal = (items) => items.filter((m) => m.messageId !== localId);
+    setData((previous) => ({ ...previous, items: [...withoutLocal(previous.items), {
+      messageId: localId, senderType: "USER", messageType: request.messageType, content: request.content,
+      sent: true, isLocal: true, createdAt: new Date().toISOString(), candidates: [],
+    }] }));
+
+    const result = await runAction("send", (signal) => gateway.sendChatMessage(roomId, request, signal));
+    if (!result) {
+      if (active.current) setData((previous) => previous && { ...previous, items: withoutLocal(previous.items) });
+      return false;
+    }
     outgoing.current = null;
     setData((previous) => {
+      const items = withoutLocal(previous.items);
       const fresh = [result.userMessage, result.assistantMessage].filter(Boolean).map(normalizeMessage);
-      const ids = new Set(previous.items.map((m) => m.messageId));
-      return { ...previous, items: [...previous.items, ...fresh.filter((m) => !ids.has(m.messageId))] };
+      const ids = new Set(items.map((m) => m.messageId));
+      return { ...previous, items: [...items, ...fresh.filter((m) => !ids.has(m.messageId))] };
     });
     return true;
   };
