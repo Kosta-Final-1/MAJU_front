@@ -71,3 +71,10 @@ export const selectCandidate = async (roomId, messageId, candidateId, signal) =>
   }, { signal });
   return data;
 };
+
+// 대화방 배경을 바꾼다. 채팅 API라 사진 번호를 문자열로 보내고, null이면 기본 배경으로 돌아간다.
+export const changeRoomBackground = async (roomId, imageId) => {
+  await apiClient.put(`${roomPath(roomId)}/background`, {
+    imageId: imageId == null ? null : String(imageId),
+  });
+};

@@ -9,6 +9,7 @@ import StatusMessage from "../../components/persona/StatusMessage.jsx";
 import StepFooter from "../../components/persona/StepFooter.jsx";
 import useLatestDraft from "../../hooks/persona/useLatestDraft.js";
 import usePersonaBasicInfo from "../../hooks/persona/usePersonaBasicInfo.js";
+import PhotoPicker from "../../components/image/PhotoPicker.jsx";
 import styles from "./PersonaBasicInfo.module.css";
 
 const TOTAL_STEPS = 5;
@@ -26,6 +27,8 @@ export default function PersonaBasicInfo() {
   // 만들기 시작 화면에서 카톡 분석 결과를 골랐으면 찾은 내용이 함께 온다. 새로 만들 때만 쓴다.
   const { state } = useLocation();
   const kakaoImport = personaId ? undefined : state?.kakaoImport;
+  // 새로 만들 때 초안은 저장됐지만 사진 연결이 실패하면 이 안내와 함께 초안 1단계로 온다.
+  const photoError = state?.photoError;
   const { categoryState, formState, draft, isDraftLoading, saveState, handleSubmit } =
     usePersonaBasicInfo(personaId, kakaoImport);
   const [isQuitOpen, setIsQuitOpen] = useState(false);
@@ -49,11 +52,18 @@ export default function PersonaBasicInfo() {
         onBack={handleBack}
       />
       <h2 className={styles.heading}>누구와 마주하고 싶나요?</h2>
-      {/* 사진 업로드 API가 아직 없어서 자리만 둔다. */}
-      <button type="button" className={styles.photo} disabled aria-label="사진 등록(준비중)">
-        <span aria-hidden="true">📷</span>
-        <span className={styles.photoLabel}>사진 등록</span>
-      </button>
+      {/* 사진은 고르면 바로 올리고, "다음"을 눌러 초안을 저장할 때 페르소나에 연결한다. */}
+      <PhotoPicker
+        imageId={formState.form.imageId}
+        name={formState.form.name}
+        onChange={formState.setImageId}
+        disabled={isDraftLoading || saveState.isSubmitting}
+      />
+      {photoError && (
+        <p role="alert" className={styles.photoError}>
+          {photoError} 초안은 저장됐어요.
+        </p>
+      )}
       {/* 초안을 불러오는 동안이나 실패했을 때는 빈 폼을 보여주지 않는다. 빈 폼으로 저장하면 초안을 빈 값으로 덮어쓰기 때문이다. */}
       {draft.loadError ? (
         <DraftLoadError draft={draft} />

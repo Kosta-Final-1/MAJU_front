@@ -4,7 +4,10 @@ import { hasActiveSession } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
 import ChatIcon from "../../components/chat/ChatIcon.jsx";
 import ChatMessage from "../../components/chat/ChatMessage.jsx";
+import BackgroundSheet from "../../components/chat/BackgroundSheet.jsx";
 import FeedbackSheet from "../../components/chat/FeedbackSheet.jsx";
+import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
+import useImageUrl from "../../hooks/image/useImageUrl.js";
 import useChatRoom from "../../hooks/chat/useChatRoom.js";
 import useChatSearch from "../../hooks/chat/useChatSearch.js";
 import { chatDate, isChatId } from "../../utils/chat/chatFormat.js";
@@ -25,13 +28,20 @@ function ChatRoomContent({ roomId, isPreview }) {
   const previousScroll = useRef(null);
   const items = isSearching && search.context ? search.context.items : chat.data?.items ?? [];
   const persona = chat.data?.room.persona ?? { name: "페르소나" };
+  // 배경을 바꾸면 방을 다시 불러오지 않고 바뀐 번호를 여기 둔다. undefined면 불러온 값을 쓴다.
+  const [changedBackgroundId, setChangedBackgroundId] = useState(undefined);
+  const [isBackgroundOpen, setIsBackgroundOpen] = useState(false);
+  const backgroundId = changedBackgroundId === undefined ? chat.data?.room.backgroundImageId ?? null : changedBackgroundId;
+  // 예시 화면은 사진 번호 대신 public 폴더 그림 주소(persona.background)를 쓴다.
+  const backgroundUrl = useImageUrl(isPreview ? null : backgroundId, persona.background);
   const lastPersonaId = chat.data?.items.findLast((m) => m.senderType === "PERSONA")?.messageId;
   const count = chat.data?.items.length ?? 0;
   const isBusy = !!chat.pendingAction;
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = `${persona.name}와 대화 | MAJU`;
+    // 탭 제목은 다른 화면과 같이 "MAJU | 화면 이름" 모양이다.
+    document.title = `MAJU | ${persona.name}와 대화`;
     return () => { document.title = previousTitle; };
   }, [persona.name]);
 
@@ -58,7 +68,7 @@ function ChatRoomContent({ roomId, isPreview }) {
 
   return (
     <main className={styles.page}>
-      {persona.background && <img className={styles.background} src={persona.background} alt="" />}
+      {backgroundUrl && <img className={styles.background} src={backgroundUrl} alt="" />}
       <div className={styles.shade} aria-hidden="true" />
       {isSearching ? (
         <form className={styles.searchHeader} onSubmit={(event) => {
@@ -80,12 +90,15 @@ function ChatRoomContent({ roomId, isPreview }) {
             <ChatIcon name="back" />
           </Link>
           <span className={styles.avatar} aria-hidden="true">
-            {persona.image ? <img src={persona.image} alt="" /> : persona.name[0]}
+            <PersonaPortrait imageId={persona.imageId} src={persona.image} name={persona.name} />
           </span>
           <div className={styles.title}><h1>{persona.name}</h1>
             <p>{persona.relationshipDescription || "함께하는 대화"}{persona.days ? ` · ${persona.days}` : ""}</p></div>
           <button type="button" className={styles.iconButton} disabled={!chat.data}
             onClick={() => setIsSearching(true)} aria-label="대화 검색"><ChatIcon name="search" /></button>
+          {/* 예시 화면에는 진짜 방이 없어서 배경을 바꿀 수 없다. */}
+          {!isPreview && <button type="button" className={styles.iconButton} disabled={!chat.data}
+            onClick={() => setIsBackgroundOpen(true)} aria-label="대화방 배경 바꾸기"><ChatIcon name="image" /></button>}
           {isPreview && <span className={styles.previewBadge}>예시</span>}
         </header>
       )}
@@ -148,6 +161,9 @@ function ChatRoomContent({ roomId, isPreview }) {
               </form>
             )}
           </>}
+      {isBackgroundOpen && <BackgroundSheet roomId={roomId} hasBackground={backgroundId != null}
+        onClose={() => setIsBackgroundOpen(false)}
+        onChanged={(imageId) => { setChangedBackgroundId(imageId); setIsBackgroundOpen(false); }} />}
       {feedbackMessage && <FeedbackSheet message={feedbackMessage}
         isSubmitting={chat.pendingAction === "candidates"} error={chat.notice}
         onClose={() => setFeedbackMessage(null)} onSubmit={handleFeedback} />}

@@ -13,6 +13,9 @@ const INITIAL_FORM = {
   personalities: [],
   speechStyle: "",
   backgroundRules: "",
+  // 프로필 사진 번호다. savedImageId는 불러온 값이라, 둘이 다를 때만 저장할 때 사진 연결 요청을 보낸다.
+  imageId: null,
+  savedImageId: null,
 };
 
 /**
@@ -49,6 +52,11 @@ export default function useBasicInfoForm(relationshipOptionNames, initialValues)
     setForm((prev) => ({ ...prev, personalities: [...prev.personalities, item] }));
   };
 
+  // 사진을 올리면 받은 번호로, "사진 지우기"면 null로 바꾼다.
+  const setImageId = (imageId) => {
+    setForm((prev) => ({ ...prev, imageId }));
+  };
+
   // 1단계로 돌아왔을 때 저장된 초안 값으로 폼 전체를 한 번에 바꾼다.
   const fillForm = (values) => {
     setForm(values);
@@ -68,6 +76,7 @@ export default function useBasicInfoForm(relationshipOptionNames, initialValues)
     toggleCustomRelationship,
     togglePersonality,
     addPersonality,
+    setImageId,
     fillForm,
     validate,
   };
