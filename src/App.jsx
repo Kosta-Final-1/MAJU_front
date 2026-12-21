@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
+import useDocumentTitle from "./hooks/common/useDocumentTitle.js";
 import { bindSharedSession, subscribeToSessionRequired } from "./api/authInterceptor.js";
 import Splash from "./pages/start/Splash.jsx";
 import Onboarding from "./pages/start/Onboarding.jsx";
@@ -46,6 +47,8 @@ import PopupGallery from "./pages/popup/PopupGallery.jsx";
 // 화면 주소(경로)와 화면 컴포넌트를 연결해요
 export default function App() {
   const navigate = useNavigate();
+  // 화면마다 탭 제목을 "MAJU | 화면 이름"으로 바꾼다. 이름 목록은 utils/common/pageTitles.js에 있다.
+  useDocumentTitle();
 
   useEffect(() => {
     const unsubscribe = subscribeToSessionRequired(() => {
