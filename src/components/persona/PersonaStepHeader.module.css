@@ -1,0 +1,50 @@
+/* 뒤로가기·제목은 한 줄, 진행 막대·단계 글자는 그 아래 줄 전체를 쓴다. */
+.header {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  align-items: center;
+  row-gap: 0.5rem;
+}
+
+.backButton {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a364f;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.progress {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* 빈 칸과 채운 칸은 색만 다르다. */
+.bar,
+.barActive {
+  flex: 1;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: #e5e1da;
+}
+
+.barActive {
+  background: #2a364f;
+}
+
+.stepText {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.75rem;
+  color: #45627f;
+}

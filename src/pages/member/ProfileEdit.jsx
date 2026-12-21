@@ -1,0 +1,279 @@
+import { useEffect, useRef, useState } from "react";
+import { isAxiosError } from "axios";
+import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate } from "react-router-dom";
+import { changePassword, getProfile, updateProfile } from "../../api/member/memberApi.js";
+import BirthdayPicker from "../../components/birthday/BirthdayPicker.jsx";
+import styles from "./Member.module.css";
+
+const PASSWORD_PATTERN = "[A-Za-z0-9]{4,30}";
+
+function isSaveOutcomeUncertain(cause) {
+  if (!isAxiosError(cause)) return false;
+  const status = cause.response?.status;
+  return status === undefined ? Boolean(cause.request) : status === 408 || status >= 500;
+}
+
+function matchesProfileChanges(profile, changes) {
+  return Object.entries(changes).every(([field, value]) => profile[field] === value);
+}
+
+export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmittingChange }) {
+  const { state } = useLocation();
+  const [birthdaySelection, setBirthdaySelection] = useState({
+    value: profile.birthday,
+    isPartial: false,
+  });
+  const [isChangingPassword, setIsChangingPassword] = useState(state?.changePassword === true);
+  const savePending = useRef(false);
+  const unconfirmedChanges = useRef(null);
+  const savedDialogRef = useRef(null);
+  const isActive = useRef(false);
+  const [error, setError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordChanged, setPasswordChanged] = useState(false);
+  const navigate = useNavigate();
+  useEffect(() => {
+    isActive.current = true;
+    return () => {
+      isActive.current = false;
+    };
+  }, []);
+  const blocker = useBlocker(({ nextLocation }) =>
+    (savePending.current || savedDialogRef.current?.open) &&
+      nextLocation.pathname !== "/session-expired",
+  );
+  useEffect(() => {
+    if (blocker.state === "blocked") blocker.reset();
+  }, [blocker]);
+  useBeforeUnload((event) => {
+    if (!savePending.current) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
+
+  const setSubmitting = (pending) => {
+    savePending.current = pending;
+    onSubmittingChange(pending);
+  };
+
+  const refreshProfile = async () => {
+    try {
+      const latestProfile = await getProfile();
+      onUpdate(latestProfile);
+      return latestProfile;
+    } catch (cause) {
+      if (isAxiosError(cause) && cause.response?.status === 401) return null;
+      setError("저장 결과를 확인하지 못했어요. 입력한 내용은 유지했어요. 다시 시도해 주세요.");
+      return null;
+    }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (savePending.current) return;
+
+    const fields = new FormData(event.currentTarget);
+    const nickname = fields.get("nickname").trim();
+    const nicknameLength = Array.from(nickname).length;
+    if (nicknameLength < 2 || nicknameLength > 15) {
+      setError("닉네임은 2~15자로 입력해 주세요.");
+      return;
+    }
+
+    if (birthdaySelection.isPartial) {
+      setError("생일의 연도, 월, 일을 확인해 주세요.");
+      return;
+    }
+    const birthday = birthdaySelection.value;
+    setError("");
+    setSubmitting(true);
+    try {
+      const previousChanges = unconfirmedChanges.current;
+      const currentProfile = previousChanges ? await refreshProfile() : profile;
+      if (!currentProfile || !isActive.current) return;
+
+      const changes = {};
+      if (nickname !== currentProfile.nickname) changes.nickname = nickname;
+      if (birthday && birthday !== currentProfile.birthday) changes.birthday = birthday;
+
+      if (!Object.keys(changes).length) {
+        unconfirmedChanges.current = null;
+        if (previousChanges && matchesProfileChanges(currentProfile, previousChanges)) {
+          savedDialogRef.current.showModal();
+        } else {
+          savePending.current = false;
+          navigate("/my/profile", { replace: true });
+        }
+        return;
+      }
+
+      try {
+        onUpdate(await updateProfile(changes));
+      } catch (cause) {
+        if (isAxiosError(cause) && cause.response?.status === 401) return;
+        if (!isSaveOutcomeUncertain(cause)) {
+          setError("변경사항을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.");
+          return;
+        }
+
+        unconfirmedChanges.current = changes;
+        const latestProfile = await refreshProfile();
+        if (!latestProfile) return;
+        if (!matchesProfileChanges(latestProfile, changes)) {
+          setError("아직 저장이 확인되지 않았어요. 입력한 내용을 유지했어요. 다시 시도해 주세요.");
+          return;
+        }
+      }
+
+      unconfirmedChanges.current = null;
+      if (isActive.current) savedDialogRef.current.showModal();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (event) => {
+    event.preventDefault();
+    if (savePending.current) return;
+
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const newPassword = fields.get("newPassword");
+    setPasswordChanged(false);
+    if (newPassword !== fields.get("passwordConfirmation")) {
+      setPasswordError("새 비밀번호와 비밀번호 확인이 일치하지 않아요.");
+      return;
+    }
+
+    setPasswordError("");
+    setSubmitting(true);
+    try {
+      await changePassword(fields.get("currentPassword"), newPassword);
+      form.reset();
+      setPasswordChanged(true);
+      setIsChangingPassword(false);
+    } catch (cause) {
+      const response = isAxiosError(cause) ? cause.response : undefined;
+      if (response?.status === 401) return;
+      setPasswordError(
+        response?.data?.code === "INVALID_CURRENT_PASSWORD"
+          ? "현재 비밀번호를 확인해 주세요."
+          : "비밀번호를 변경하지 못했어요. 다시 시도해 주세요.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      {isSubmitting && <p role="status">변경사항을 저장하는 중이에요.</p>}
+      <form onSubmit={handleSubmit}>
+        <fieldset className={styles.fields} disabled={isSubmitting}>
+          <div>
+            <strong>이메일</strong>
+            <div>{profile.email}</div>
+          </div>
+          <label>
+            닉네임
+            <input name="nickname" defaultValue={profile.nickname} required />
+          </label>
+          <BirthdayPicker
+            label="내 생일"
+            hint="생일은 등록 후 수정할 수 있지만 삭제할 수 없어요."
+            defaultValue={profile.birthday}
+            allowEmpty={!profile.birthday}
+            disabled={isSubmitting}
+            onChange={setBirthdaySelection}
+          />
+        </fieldset>
+        {error && (
+          <p role="alert" className={styles.error}>
+            {error}
+          </p>
+        )}
+        <div className={styles.actions}>
+          {!isSubmitting && <Link to="/my/profile">취소</Link>}
+          <button className={styles.action} type="submit" disabled={isSubmitting}>
+            프로필 저장
+          </button>
+        </div>
+      </form>
+      <label className={styles.toggle}>
+        <input
+          type="checkbox"
+          checked={isChangingPassword}
+          disabled={isSubmitting}
+          onChange={(event) => {
+            setIsChangingPassword(event.target.checked);
+            setPasswordError("");
+            setPasswordChanged(false);
+          }}
+        />
+        비밀번호 변경
+      </label>
+      {isChangingPassword && (
+        <form onSubmit={handlePasswordSubmit}>
+          <fieldset className={styles.fields} disabled={isSubmitting}>
+            <p>비밀번호는 영문 또는 숫자 4~30자로 입력해 주세요.</p>
+            <label>
+              현재 비밀번호
+              <input
+                name="currentPassword"
+                type="password"
+                autoComplete="current-password"
+                pattern={PASSWORD_PATTERN}
+                required
+              />
+            </label>
+            <label>
+              새 비밀번호
+              <input
+                name="newPassword"
+                type="password"
+                autoComplete="new-password"
+                pattern={PASSWORD_PATTERN}
+                required
+              />
+            </label>
+            <label>
+              새 비밀번호 확인
+              <input
+                name="passwordConfirmation"
+                type="password"
+                autoComplete="new-password"
+                pattern={PASSWORD_PATTERN}
+                required
+              />
+            </label>
+          </fieldset>
+          {passwordError && <p role="alert" className={styles.error}>{passwordError}</p>}
+          <div className={styles.actions}>
+            <button className={styles.action} type="submit" disabled={isSubmitting}>
+              비밀번호 변경
+            </button>
+          </div>
+        </form>
+      )}
+      {passwordChanged && <p role="status">비밀번호를 변경했어요.</p>}
+      <dialog
+        ref={savedDialogRef}
+        className={styles.savedDialog}
+        aria-labelledby="profile-saved-title"
+        onCancel={(event) => event.preventDefault()}
+      >
+        <h2 id="profile-saved-title">프로필을 저장했어요.</h2>
+        <button
+          className={styles.action}
+          type="button"
+          onClick={() => {
+            savedDialogRef.current.close();
+            navigate("/my/profile", { replace: true });
+          }}
+        >
+          확인
+        </button>
+      </dialog>
+    </>
+  );
+}

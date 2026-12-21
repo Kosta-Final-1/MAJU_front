@@ -1,0 +1,94 @@
+/* 창 모양(아래 시트)은 PopupDialog가 맡는다. 여기는 약관 본문과 체크 영역만 꾸민다. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+
+.body p,
+.body ul {
+  margin: 0;
+}
+
+.body ul {
+  padding-left: 1.125rem;
+}
+
+.body h3 {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+}
+
+.notice {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #ebe7df;
+  font-size: 0.75rem;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.footerTitle {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.pledge {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.pledge input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: #6c5fa0;
+}
+
+.required {
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  background: #fcefc7;
+  color: #7a5a12;
+  font-weight: 700;
+}
+
+.agreeButton {
+  height: 3.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.agreeButton:disabled {
+  background: #e5e1da;
+  color: #9aa1b1;
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 0;
+  color: #8c94aa;
+  font-size: 0.6875rem;
+  text-align: center;
+}

@@ -1,0 +1,234 @@
+/* 제목은 와이어프레임처럼 줄바꿈을 그대로 살린다. */
+.heading {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.description {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: #45627f;
+}
+
+/* 파일 고르기 카드다. 진짜 input은 숨기고 label을 누르게 한다. */
+.fileCard,
+.fileCardBusy {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.125rem 1rem;
+  border: 1.5px solid #c8bfe7;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(42, 54, 79, 0.08);
+  cursor: pointer;
+}
+
+.fileCardBusy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* 키보드로 숨은 input에 초점이 가면 카드에 표시한다. */
+.fileCard:has(+ .fileInput:focus-visible) {
+  outline: 2px solid #6c5fa0;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.fileIcon {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  background: #fee500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.fileText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #45627f;
+}
+
+.fileText b {
+  font-size: 1rem;
+  color: #2a364f;
+}
+
+.guide {
+  margin: 0;
+  padding: 0.875rem 0.875rem 0.875rem 2rem;
+  border-radius: 0.875rem;
+  background: #efebe4;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  color: #45627f;
+}
+
+/* 올린 파일 한 줄이다. */
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #e8e3f4;
+}
+
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.fileMeta {
+  font-size: 0.6875rem;
+  color: #45627f;
+}
+
+.smallButton {
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #45627f;
+  font-size: 0.75rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.label {
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #45627f;
+}
+
+.speakers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.speakers legend {
+  margin-bottom: 0.5rem;
+}
+
+.speaker,
+.speakerOn {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  border: 1.5px solid #ece6dc;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.speakerOn {
+  border-color: #8e82b8;
+  background: #f1eef9;
+}
+
+.speaker input,
+.speakerOn input {
+  margin: 0;
+  accent-color: #6c5fa0;
+}
+
+.summary {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #c8bfe7;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* 자주 쓰는 표현은 그 사람의 말풍선처럼 보여준다. */
+.bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bubble {
+  align-self: flex-start;
+  max-width: 82%;
+  padding: 0.5625rem 0.8125rem;
+  border: 1px solid #ece6dc;
+  border-radius: 4px 16px 16px 16px;
+  background: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.muted {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #8c94aa;
+}
+
+.note {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #efebe4;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: #45627f;
+}
+
+.linkButton {
+  align-self: flex-start;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: #6c5fa0;
+  font-size: 0.75rem;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #f0c9c5;
+  border-radius: 0.75rem;
+  background: #fbedec;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: #9a3b32;
+}

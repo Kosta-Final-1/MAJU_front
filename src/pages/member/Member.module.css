@@ -1,0 +1,164 @@
+.page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 390px);
+  height: min(100dvh, 844px);
+  overflow: hidden;
+  background: #f3f1ed;
+  color: #2a364f;
+  overflow-wrap: anywhere;
+}
+
+.page > .header {
+  flex-shrink: 0;
+  padding: 1.25rem 1.25rem 0;
+}
+
+.scrollContent {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  padding: 0.75rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.scrollContent::-webkit-scrollbar {
+  display: initial;
+  width: 0.375rem;
+}
+
+.scrollContent::-webkit-scrollbar-thumb {
+  border-radius: 1rem;
+  background: #a6a1af;
+}
+
+.header, .summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header a {
+  padding: 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+.header h1 {
+  font-size: 1.125rem;
+}
+
+.summary {
+  margin: 1rem 0 1.5rem;
+}
+
+.avatar {
+  display: grid;
+  flex: 0 0 4rem;
+  height: 4rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e2d9c7;
+  font-size: 1.5rem;
+}
+
+.action {
+  display: inline-block;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: linear-gradient(110deg, #bed5eb, #ded0e9);
+  color: #2a364f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.fields {
+  display: grid;
+  gap: 0.875rem;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.fields label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.fields input:not([type="checkbox"]) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #b8bec8;
+  border-radius: 0.75rem;
+  color: inherit;
+  font: inherit;
+}
+
+.fields .toggle,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.error {
+  color: #9b263c;
+}
+
+.savedDialog {
+  box-sizing: border-box;
+  width: min(20rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid #d6cfe4;
+  border-radius: 1rem;
+  color: #2a364f;
+  text-align: center;
+}
+
+.savedDialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+.savedDialog::backdrop {
+  background: #2a364f66;
+}
+
+.email, .metrics dt {
+  color: #45627f;
+  font-size: 0.8125rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 1rem;
+  padding: 0.75rem 0;
+  border-radius: 0.875rem;
+  background: linear-gradient(110deg, #aacbea, #d5c2e4);
+  text-align: center;
+}
+
+.metrics div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+}
+
+.metrics dd {
+  margin: 0;
+}
+
+/* 바로가기 묶음 사이 간격이다. */
+.scrollContent > section + section {
+  margin-top: 0.875rem;
+}

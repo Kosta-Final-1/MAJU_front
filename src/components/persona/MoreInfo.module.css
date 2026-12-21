@@ -1,0 +1,97 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ideasTitle {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* 예시 태그는 누를 수 없어서 칩보다 작고 옅게 그린다. */
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3125rem 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.idea {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #efebe4;
+  border-radius: 999px;
+  background: #fefdfb;
+  color: #5f6b80;
+  font-size: 0.6875rem;
+}
+
+.label {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.textarea {
+  height: 6.25rem;
+  box-sizing: border-box;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  color: #2a364f;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  resize: none;
+}
+
+.count {
+  margin: 0;
+  align-self: flex-end;
+  color: #8c94aa;
+  font-size: 0.6875rem;
+}
+
+.error {
+  margin: 0;
+  color: #a03042;
+  font-size: 0.75rem;
+}
+
+/* 고른 이야기를 문장으로 보여주는 연보라 상자다. 아직 안 골랐으면 흐린 글자로 안내한다. */
+.sentence,
+.sentenceEmpty {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
+  background: #e8e3f4;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.sentence {
+  color: #2a364f;
+}
+
+.sentenceEmpty {
+  color: #8c94aa;
+}
+
+.notice {
+  margin: 0;
+  color: #8c94aa;
+  font-size: 0.6875rem;
+}
+
+.intro {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}

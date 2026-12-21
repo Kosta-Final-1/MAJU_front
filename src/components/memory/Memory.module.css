@@ -1,0 +1,402 @@
+.label {
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hint {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.75rem;
+}
+
+.error {
+  margin: 0;
+  color: #a03042;
+  font-size: 0.75rem;
+}
+
+.count {
+  margin: 0;
+  color: #8c94aa;
+  font-size: 0.6875rem;
+  text-align: right;
+}
+
+/* 목록 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 정확한 날짜의 기억일은 연보라, 대략적인 날은 흰 카드로 구분한다. */
+.card,
+.cardExact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.875rem;
+  border-radius: 0.875rem;
+}
+
+.card {
+  border: 1px solid #e5e1da;
+  background: #ffffff;
+}
+
+.cardExact {
+  border: 1px solid #e8e3f4;
+  background: #e8e3f4;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tag,
+.tagExact {
+  flex-shrink: 0;
+  padding: 0.1875rem 0.5625rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.tag {
+  background: #ebe7df;
+}
+
+.tagExact {
+  background: #c8bfe7;
+}
+
+.cardTitle {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.625rem;
+  color: #45627f;
+  font-size: 0.8125rem;
+}
+
+.kinds {
+  flex-shrink: 0;
+  color: #6c5fa0;
+  font-weight: 700;
+}
+
+/* 비었을 때 안내 */
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 2.5rem 0.625rem;
+  color: #45627f;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  color: #2a364f;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.addButton {
+  padding: 0.875rem;
+  border: 0;
+  border-radius: 1rem;
+  background: #2a364f;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 날짜 고르기: 위 줄은 대략 버튼, 아래 줄은 연·월·일 목록. 세 칸으로 나눈다. */
+.datePicker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dateGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  padding: 0.625rem;
+  border: 1px solid #e5e1da;
+  border-radius: 0.875rem;
+  background: #ffffff;
+}
+
+.approxColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.seasonGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem;
+}
+
+.approx,
+.approxOn {
+  min-height: 1.75rem;
+  padding: 0;
+  border-radius: 999px;
+  color: #2a364f;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.approx {
+  border: 1px solid #bdc3c7;
+  background: #ffffff;
+}
+
+.approxOn {
+  border: 1px solid #c8bfe7;
+  background: #c8bfe7;
+  font-weight: 700;
+}
+
+.select {
+  height: 2.5rem;
+  border: 1px solid #e5e1da;
+  border-radius: 0.625rem;
+  background: #f1eef8;
+  color: #2a364f;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+/* 대략 버튼을 고르면 그 칸 목록은 흐리게 막는다. */
+.select:disabled {
+  opacity: 0.3;
+}
+
+/* 그날의 이야기 */
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.storyText {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0 0;
+  border: 0;
+  border-top: 1px dashed #c8bfe7;
+  background: transparent;
+  color: #2a364f;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+}
+
+.storyText::placeholder {
+  color: #b0b6c3;
+}
+
+/* 이름 입력칸 오른쪽 안에 글자 수를 둔다. */
+.titleField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.titleBox {
+  position: relative;
+}
+
+.titleInput {
+  width: 100%;
+  height: 3rem;
+  box-sizing: border-box;
+  padding: 0 3.75rem 0 0.875rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  color: #2a364f;
+  font-size: 0.9375rem;
+}
+
+.titleCount {
+  position: absolute;
+  top: 0;
+  right: 0.875rem;
+  color: #8c94aa;
+  font-size: 0.6875rem;
+  line-height: 3rem;
+  pointer-events: none;
+}
+
+/* 등록 화면 위쪽 머리줄 */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.backButton {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: #2a364f;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.topTitle {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 누를 수 있는 기억일 카드. 버튼 기본 모양을 지우고 카드처럼 보이게 한다. */
+.cardButton {
+  width: 100%;
+  color: #2a364f;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 그날의 이야기 팝업 */
+.detailOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+}
+
+.detailBackdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(20, 28, 45, 0.45);
+  cursor: pointer;
+}
+
+.detailDialog {
+  position: relative;
+  width: 100%;
+  max-width: 22rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: #f6f4f0;
+  color: #2a364f;
+}
+
+.detailMemo {
+  min-height: 4rem;
+  margin: 0.125rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #c8bfe7;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.detailEmpty {
+  color: #8c94aa;
+}
+
+/* 닫기 · 삭제 · 수정 */
+.detailActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: 0.5rem;
+}
+
+.detailButton,
+.detailDelete,
+.detailEdit {
+  height: 3rem;
+  border-radius: 0.875rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.detailButton {
+  border: 1px solid #bdc3c7;
+  background: #ffffff;
+  color: #2a364f;
+}
+
+.detailDelete {
+  border: 1px solid #e3c4cc;
+  background: #ffffff;
+  color: #a23b52;
+  font-weight: 700;
+}
+
+.detailEdit {
+  border: 0;
+  background: #2a364f;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.detailEdit:disabled,
+.detailDelete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

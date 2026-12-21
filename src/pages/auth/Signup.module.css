@@ -1,0 +1,181 @@
+.screen {
+  width: 390px;
+  height: 844px;
+  box-sizing: border-box;
+  background: #f6f4f0;
+  display: flex;
+  flex-direction: column;
+  color: #2a364f;
+  position: relative;
+  overflow: hidden;
+}
+
+.header {
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.backLink {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headerTitle {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 20px 20px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.description {
+  font-size: 13px;
+  color: #45627f;
+  margin-top: 4px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.input {
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid #bdc3c7;
+  background: #ffffff;
+  padding: 0 14px;
+  font-size: 15px;
+  color: #2a364f;
+}
+
+.emailRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.checkEmailButton {
+  padding: 0 12px;
+  border: 1px solid #bdc3c7;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #2a364f;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.checkEmailButton:disabled {
+  cursor: wait;
+}
+
+.emailAvailable {
+  color: #276049;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #2a364f;
+}
+
+.checkbox[aria-invalid="true"] + span {
+  color: #a03042;
+  font-weight: 700;
+}
+
+.fieldHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.formError {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #a03042;
+}
+
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 20px 34px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+}
+
+.cancelButton {
+  display: block;
+  height: 52px;
+  line-height: 52px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #2a364f;
+  border: 1px solid #bdc3c7;
+  text-align: center;
+  font-size: 16px;
+}
+
+.signupButton {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  height: 52px;
+  line-height: 52px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font-weight: 700;
+  text-align: center;
+  font-size: 16px;
+}
+
+.signupButton:disabled {
+  cursor: wait;
+}

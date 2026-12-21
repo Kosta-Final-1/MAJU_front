@@ -1,0 +1,97 @@
+name: Frontend CI
+
+# dev·main으로 가는 PR이 열리거나 커밋이 추가될 때, 그리고 dev에 머지됐을 때 돌린다
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+
+# 코드를 읽기만 하면 되므로 권한을 최소로 줄인다
+permissions:
+  contents: read
+
+# 같은 PR에 커밋을 연달아 올리면 앞의 실행은 결과가 필요 없으니 취소하고 마지막 것만 돌린다.
+# 그룹 이름에 워크플로 이름을 넣어 나중에 생길 CD 같은 다른 워크플로와 섞이지 않게 한다.
+# dev에 머지된 커밋은 하나하나 검사 결과가 남아야 한다. 같은 그룹이면 cancel-in-progress가 false여도
+# 기다리던 실행이 다음 실행에 밀려 취소되므로, push는 실행마다 다른 그룹(run_id)을 쓴다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  # 작업 이름이다. 나중에 "이 검사를 통과해야 머지" 설정에서 이 이름으로 고른다.
+  lint-build:
+    # GitHub가 빌려주는 우분투 컴퓨터에서 돌린다
+    runs-on: ubuntu-24.04
+    # 설치가 멈추는 등 문제가 생겨도 기본값(6시간)까지 기다리지 않고 끊는다
+    timeout-minutes: 10
+    steps:
+      # 내 레포 코드를 그 컴퓨터로 받는다.
+      # 이 작업은 푸시하지 않으므로 GitHub 토큰을 디스크에 남기지 않는다.
+      - name: 코드 받기
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # 개발자 PC와 같은 Node 24를 설치한다.
+      # cache: npm은 package-lock.json을 기준으로 받은 패키지를 저장해 두고 다음 실행 때 다시 쓴다.
+      - name: Node 설치
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # package-lock.json에 적힌 버전 그대로 설치한다. lock 파일과 package.json이 안 맞으면 여기서 실패한다.
+      - name: 의존성 설치
+        run: npm ci
+
+      # ESLint 규칙을 어긴 코드가 있으면 실패한다
+      - name: 린트
+        run: npm run lint
+
+      # 배포와 같은 API 주소로 빌드되는지 확인한다.
+      # .env는 깃에 올라가지 않아서 CI에는 없으므로 여기서 값을 직접 넣는다. 공개해도 되는 경로 값이다.
+      - name: 빌드
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: /api
+
+  # 이미지가 실제로 만들어지고 Nginx 설정대로 응답하는지 확인한다. 이미지를 올리는 건 CD에서 한다.
+  # lint-build와 동시에 돌아서 전체 시간이 줄어든다.
+  docker-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: 코드 받기
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Node 설치는 필요 없다. Dockerfile 안의 빌드 단계가 알아서 npm ci와 빌드를 한다.
+      - name: 프론트 이미지 빌드
+        run: docker build -t maju-front:ci .
+
+      # 이미지를 잠깐 띄워 화면 주소 새로고침(SPA fallback)과 /api 차단이 설정대로 되는지 본다.
+      # 설정 파일에 오타가 있으면 Nginx가 아예 뜨지 않아서 여기서 실패한다.
+      - name: 이미지 응답 확인
+        run: |
+          docker run -d --name maju-front-ci -p 8080:80 maju-front:ci
+          for i in $(seq 1 10); do
+            curl -fs -o /dev/null http://localhost:8080/ && break
+            sleep 1
+          done
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$1")
+            echo "$1 -> $code (기대 $2)"
+            [ "$code" = "$2" ]
+          }
+          check / 200
+          check /personas/3 200
+          check /assets/none.js 404
+          check /api/personas 404
+
+      # 응답 확인이 실패했을 때 원인을 볼 수 있게 Nginx 로그를 남긴다
+      - name: 실패 시 Nginx 로그
+        if: failure()
+        run: docker logs maju-front-ci

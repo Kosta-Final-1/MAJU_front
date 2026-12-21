@@ -1,0 +1,22 @@
+/* 불러오는 중·실패 문구도 칩 자리와 같은 위치에 구분선과 함께 보인다. */
+.status {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e1da;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: #45627f;
+  font-size: 0.8125rem;
+}
+
+.retryButton {
+  align-self: flex-start;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2a364f;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}

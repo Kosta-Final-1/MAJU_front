@@ -1,0 +1,123 @@
+.surface {
+  width: min(100vw, 24.375rem);
+  height: min(100dvh, 52.75rem);
+  position: relative;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: #f6f4f0;
+  color: #2a364f;
+}
+.surface header {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  padding: 1.25rem;
+  font-size: 0.875rem;
+}
+.content {
+  padding: 0.5rem 1.25rem 5rem;
+}
+.content h1 {
+  font-size: 1.125rem;
+  margin: 1rem 0;
+  line-height: 1.7;
+}
+.content h2 {
+  font-size: 1rem;
+}
+.content p {
+  font-size: 0.6875rem;
+  color: #68809e;
+  line-height: 1.8;
+}
+.hero {
+  display: block;
+  width: 11.125rem;
+  height: 11.125rem;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 9rem auto 2rem;
+}
+.surface:has(.hero) h2, .surface:has(.hero) .hero + h2 + p {
+  text-align: center;
+}
+.card {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1.125rem;
+  margin: 1rem 0;
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+.field {
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+}
+.field div {
+  border: 1px solid #c3c9d2;
+  background: #fff;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-top: 0.5rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chips span {
+  padding: 0.625rem 1rem;
+  background: #d8ceed;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+}
+.initial {
+  width: 5rem;
+  height: 5rem;
+  display: grid;
+  place-items: center;
+  background: #d8ceed;
+  border-radius: 50%;
+  margin: 1rem auto;
+  font-size: 2rem;
+}
+.surface footer {
+  position: absolute;
+  bottom: 1rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.5625rem;
+  color: #68809e;
+}
+.chat {
+  background: linear-gradient(rgb(15 25 40 / 10%), rgb(15 25 40 / 30%)), url('/img/haru_bench.webp') center / cover;
+  color: #fff;
+}
+.messages {
+  margin-top: 20rem;
+}
+.messages > p {
+  text-align: center;
+  color: #fff;
+}
+.messages div {
+  width: 75%;
+  padding: 0.75rem;
+  background: rgb(230 224 244 / 75%);
+  color: #2a364f;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  margin: 0.75rem 0;
+}
+.messages div:nth-child(3) {
+  margin-left: auto;
+  background: rgb(255 255 255 / 80%);
+}
+
+.profilePhoto {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+}

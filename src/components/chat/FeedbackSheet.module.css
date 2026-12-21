@@ -1,0 +1,134 @@
+.dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100vw, 24.375rem);
+  max-width: none;
+  max-height: 88dvh;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0.625rem 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 1.625rem 1.625rem 0 0;
+  background: #f6f4f0;
+  color: #2a364f;
+  box-shadow: 0 -1rem 3rem rgb(0 0 0 / 10%);
+}
+.dialog::backdrop {
+  background: rgb(14 22 38 / 50%);
+}
+.handle {
+  width: 2.5rem;
+  height: 0.2rem;
+  background: #d6d0c5;
+  margin: 0 auto 1.5rem;
+  border-radius: 1rem;
+}
+.dialog h2 {
+  font-size: 1rem;
+  margin: 0 0 0.875rem;
+}
+.dialog blockquote {
+  background: #fff;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  max-height: 6rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.dialog fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.options button {
+  min-height: 2.75rem;
+  background: #fff;
+  color: #2a364f;
+  border: 1px solid #c6cbd4;
+  padding: 0.5rem 0.75rem;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.options button[aria-pressed="true"] {
+  background: #c8bfe7;
+  border-color: #c8bfe7;
+}
+.options button:last-child {
+  border-style: dashed;
+  color: #68809e;
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+}
+.detail textarea {
+  resize: vertical;
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #c6cbd4;
+  padding: 0.75rem;
+  background: #fff;
+  border-radius: 0.75rem;
+  color: #2a364f;
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+.actions button {
+  min-height: 3rem;
+  border-radius: 0.875rem;
+  border: 1px solid #c6cbd4;
+  color: #2a364f;
+  background: #fff;
+  padding: 0.75rem;
+  flex: 1;
+  cursor: pointer;
+}
+.actions button[type="submit"] {
+  flex: 2;
+  border: 0;
+  background: linear-gradient(100deg, #c3d8ee, #e2d5ec);
+}
+.dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.note {
+  text-align: center;
+  color: #68809e;
+  font-size: 0.5625rem;
+  line-height: 1.8;
+  margin: 0.875rem 0 0;
+}
+.error {
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: #a03042;
+}
+.dialog :focus-visible {
+  outline: 2px solid #45627f;
+  outline-offset: 3px;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (min-width: 431px) and (min-height: 845px) { .dialog { bottom: calc((100dvh - 52.75rem) / 2); } }

@@ -1,0 +1,200 @@
+.page {
+  min-height: 844px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: #f6f4f0;
+  color: #2a364f;
+}
+
+.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 0 1.5rem;
+}
+
+.greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.greeting h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+.greeting p {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.logo {
+  width: 3rem;
+  height: 3.75rem;
+  object-fit: contain;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.progress {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0.25rem;
+  color: #45627f;
+  font-size: 0.75rem;
+}
+
+/* 카드 공통. 끝낸 카드는 테두리 없이 흰 바탕만 둔다. */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 1.125rem 1rem;
+  border: 1.5px solid transparent;
+  border-radius: 1rem;
+  background: #ffffff;
+  color: #2a364f;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.activeCard {
+  border-color: #c8bfe7;
+  box-shadow: 0 0.5rem 1.25rem rgb(42 54 79 / 8%);
+}
+
+.lockedCard {
+  border: 1.5px dashed #d3ccbf;
+  background: #f1eee8;
+  opacity: 0.7;
+  cursor: default;
+}
+
+.mark {
+  flex-shrink: 0;
+  width: 1.875rem;
+  height: 1.875rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #c8bfe7;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.doneMark {
+  border: 0;
+  background: linear-gradient(90deg, #a7c7e7 0%, #b9c2e9 45%, #c8bfe7 75%, #d6c4e4 100%);
+}
+
+.lockedMark {
+  border: 0;
+  background: #ebe7df;
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.cardText strong {
+  font-size: 1rem;
+}
+
+.cardText small {
+  color: #45627f;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.editLabel {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #45627f;
+  font-size: 0.6875rem;
+}
+
+.arrow {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 1.375rem;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 2.125rem;
+}
+
+.bottom p {
+  margin: 0;
+  color: #45627f;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.startButton {
+  width: 100%;
+  height: 3.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  color: #2a364f;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.startButton:disabled {
+  background: #e3ded5;
+  color: #9aa3af;
+  cursor: not-allowed;
+}
+
+/* 시작 안내 팝업의 세 줄 */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.notes strong {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.notes span {
+  color: #45627f;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
