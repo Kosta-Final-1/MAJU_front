@@ -59,7 +59,7 @@ export default function PersonaSettingsTone() {
             className={styles.kakaoLink}
             onClick={() => navigate(`/personas/${personaId}/settings/kakao`, { replace: true })}
           >
-            + 카톡 대화로 말투 찾기 (.txt)
+            + 카톡 대화로 말투 찾기 (.txt·.csv)
           </button>
           <StepFooter
             submitError={saveState.submitError}

@@ -78,7 +78,7 @@ function SettingsBody({ persona, memoryCount, photoCount, onGo, onAskDelete }) {
           onClick={() => onGo("basic")}
         />
         <ShortcutTile title="말투" detail={joinOrEmpty(speechStyles)} onClick={() => onGo("tone")} />
-        <ShortcutTile title="카톡 대화 첨부" detail="대화 TXT" onClick={() => onGo("kakao")} />
+        <ShortcutTile title="카톡 대화 첨부" detail="대화 TXT·CSV" onClick={() => onGo("kakao")} />
       </ShortcutGroup>
       <ShortcutGroup title="날·추억·더 알려 주기" caption="대화할 때 참고해요" columns={3}>
         <ShortcutTile
