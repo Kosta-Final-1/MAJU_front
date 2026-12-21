@@ -28,4 +28,6 @@ export const toBasicInfoForm = (draft, relationshipOptions) => ({
   personalities: splitChips(draft.personalityDescription),
   speechStyle: draft.speechStyle ?? "",
   backgroundRules: draft.backgroundRules ?? "",
+  imageId: draft.imageId ?? null,
+  savedImageId: draft.imageId ?? null,
 });

@@ -10,6 +10,8 @@ import usePersonaDetail from "../../../hooks/persona/usePersonaDetail.js";
 import useSavePersonaSettings from "../../../hooks/persona/useSavePersonaSettings.js";
 import { toBasicInfoForm } from "../../../utils/persona/toBasicInfoForm.js";
 import { toPersonaRequest } from "../../../utils/persona/toPersonaRequest.js";
+import PhotoPicker from "../../../components/image/PhotoPicker.jsx";
+import usePersonaPhoto from "../../../hooks/persona/usePersonaPhoto.js";
 import styles from "../PersonaBasicInfo.module.css";
 
 /**
@@ -27,6 +29,7 @@ export default function PersonaSettingsBasic() {
     formState.fillForm(toBasicInfoForm(data, relationshipOptions)),
   );
   const saveState = useSavePersonaSettings(personaId);
+  const photo = usePersonaPhoto(personaId, detail.persona?.imageId);
   const goBack = () => navigate(`/personas/${personaId}/settings`, { replace: true });
 
   // 이 화면 칸만 보낸다. 말투·배경은 폼에 들고만 있어서 빼도 되지만, 받은 값 그대로라 보내도 바뀌지 않는다.
@@ -43,11 +46,19 @@ export default function PersonaSettingsBasic() {
     <main className={styles.page}>
       <SettingsHeader title="기본 정보" onBack={goBack} />
       <h2 className={styles.heading}>기본 정보를 바꿔요.</h2>
-      {/* 사진 업로드 API가 아직 없어서 자리만 둔다. */}
-      <button type="button" className={styles.photo} disabled aria-label="사진 변경(준비중)">
-        <span aria-hidden="true">📷</span>
-        <span className={styles.photoLabel}>사진 변경</span>
-      </button>
+      {/* 사진은 "변경사항 저장"과 따로, 고르거나 지우는 즉시 저장한다. */}
+      <PhotoPicker
+        imageId={photo.imageId}
+        name={detail.persona?.name}
+        label="사진 변경"
+        onChange={photo.change}
+        disabled={!detail.persona || photo.isSaving}
+      />
+      {photo.error && (
+        <p role="alert" className={styles.photoError}>
+          {photo.error}
+        </p>
+      )}
       {/* 불러오기 전에는 폼을 보여주지 않는다. 빈 폼으로 저장하면 값을 지우기 때문이다. */}
       {detail.loadError ? (
         <StatusMessage message={detail.loadError} isError actionLabel="다시 시도" onAction={detail.retry} />

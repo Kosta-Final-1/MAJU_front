@@ -192,3 +192,11 @@
   color: #45627f;
   text-decoration: none;
 }
+
+/* 프로필 사진이 있으면 원을 꽉 채운다. */
+.slot img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}

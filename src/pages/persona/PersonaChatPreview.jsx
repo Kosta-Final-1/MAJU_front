@@ -11,6 +11,7 @@ import { buildPreviewFeedback } from "../../utils/persona/buildPreviewFeedback.j
 import { ifParticle } from "../../utils/persona/koreanParticle.js";
 import { splitSpeechStyle } from "../../utils/persona/speechStyleText.js";
 import { splitChips } from "../../utils/persona/splitChips.js";
+import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
 import styles from "./PersonaBasicInfo.module.css";
 import memoryStyles from "../../components/memory/Memory.module.css";
 import talkStyles from "./PersonaChatPreview.module.css";
@@ -78,9 +79,8 @@ function TalkBody({ draft, preview, marks, onOpen, onRegenerate }) {
   return (
     <>
       <div className={talkStyles.profile}>
-        {/* 사진 API가 없어서 이름 첫 글자로 대신한다. */}
         <span className={talkStyles.avatar} aria-hidden="true">
-          {[...draft.name][0]}
+          <PersonaPortrait imageId={draft.imageId} name={draft.name} />
         </span>
         <div className={talkStyles.profileText}>
           <span className={talkStyles.profileName}>{draft.name}</span>

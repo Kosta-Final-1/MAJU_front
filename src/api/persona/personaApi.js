@@ -113,3 +113,8 @@ export async function updatePersona(personaId, body) {
 export async function deletePersona(personaId) {
   await apiClient.delete(`/personas/${personaId}`);
 }
+
+/** 페르소나 프로필 사진을 바꾼다. 초안과 완성한 페르소나 모두 쓴다. imageId가 null이면 사진을 지운다. */
+export async function changePersonaImage(personaId, imageId) {
+  await apiClient.put(`/personas/${personaId}/image`, { imageId });
+}
