@@ -5,6 +5,7 @@ import { ShortcutGroup, ShortcutTile } from "../../../components/common/Shortcut
 import SettingsHeader from "../../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../../components/persona/StatusMessage.jsx";
 import useGoBack from "../../../hooks/common/useGoBack.js";
+import usePersonaAlbum from "../../../hooks/album/usePersonaAlbum.js";
 import usePersonaMemories from "../../../hooks/memory/usePersonaMemories.js";
 import useDeletePersona from "../../../hooks/persona/useDeletePersona.js";
 import usePersonaDetail from "../../../hooks/persona/usePersonaDetail.js";
@@ -19,8 +20,6 @@ const HOME_PATH = "/maju";
 const CHIP_JOINER = " · ";
 const NOT_SET = "아직 없어요";
 const DAY_MS = 24 * 60 * 60 * 1000;
-// 준비 중인 칸(사진)을 누르면 보여줄 안내다.
-const NOT_READY = "준비 중이에요.";
 
 // 칩 이름 몇 개를 " · "로 이어 바로가기 칸의 작은 글씨로 쓴다.
 const joinOrEmpty = (names) => (names.length > 0 ? names.join(CHIP_JOINER) : NOT_SET);
@@ -35,7 +34,7 @@ const daysTogether = (createdAt) => {
 };
 
 /** 불러온 페르소나로 그리는 설정 본문이다. */
-function SettingsBody({ persona, memoryCount, onGo, onNotReady, onAskDelete }) {
+function SettingsBody({ persona, memoryCount, photoCount, onGo, onAskDelete }) {
   const relationships = splitChips(persona.relationshipDescription);
   const { speechStyles } = splitSpeechStyle(persona.speechStyle);
   const background = persona.backgroundRules?.trim() ?? "";
@@ -67,7 +66,8 @@ function SettingsBody({ persona, memoryCount, onGo, onNotReady, onAskDelete }) {
         </div>
       </dl>
       <ShortcutGroup title="기본 정보" caption={`${name}${subjectParticle(name)} 누구인지`} columns={3}>
-        <ShortcutTile title="프로필 사진" detail="준비 중" onClick={onNotReady} />
+        {/* 사진은 기본 정보 화면 맨 위에서 바꾼다. */}
+        <ShortcutTile title="프로필 사진" detail={persona.imageId ? "등록됨" : NOT_SET} onClick={() => onGo("basic")} />
         <ShortcutTile title="이름·호칭" detail={`${name} · ${userCallName}`} onClick={() => onGo("basic")} />
         <ShortcutTile title="관계" detail={joinOrEmpty(relationships)} onClick={() => onGo("basic")} />
       </ShortcutGroup>
@@ -80,11 +80,16 @@ function SettingsBody({ persona, memoryCount, onGo, onNotReady, onAskDelete }) {
         <ShortcutTile title="말투" detail={joinOrEmpty(speechStyles)} onClick={() => onGo("tone")} />
         <ShortcutTile title="카톡 대화 첨부" detail="대화 TXT" onClick={() => onGo("kakao")} />
       </ShortcutGroup>
-      <ShortcutGroup title="날·더 알려 주기" caption="대화할 때 참고해요" columns={2}>
+      <ShortcutGroup title="날·추억·더 알려 주기" caption="대화할 때 참고해요" columns={3}>
         <ShortcutTile
           title={`${name}의 날`}
           detail={memoryCount === null ? "불러오는 중" : `기억일 ${memoryCount}개`}
           onClick={() => onGo("days")}
+        />
+        <ShortcutTile
+          title="추억 앨범"
+          detail={photoCount === null ? "불러오는 중" : photoCount > 0 ? `사진 ${photoCount}장` : NOT_SET}
+          onClick={() => onGo("album")}
         />
         <ShortcutTile title="어떤 사람인지" detail={background || NOT_SET} onClick={() => onGo("more")} />
       </ShortcutGroup>
@@ -105,7 +110,7 @@ export default function PersonaSettings() {
   const { personaId } = useParams();
   const { persona, loadError, retry } = usePersonaDetail(personaId);
   const { memories } = usePersonaMemories(personaId);
-  const [notice, setNotice] = useState("");
+  const { photos } = usePersonaAlbum(personaId);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // 지우면 이 페르소나가 없어지므로 마주 홈으로 돌아간다. 뒤로 가기로 지운 설정에 오지 않게 바꿔 끼운다.
   const deleteState = useDeletePersona(() => navigate(HOME_PATH, { replace: true }));
@@ -129,15 +134,10 @@ export default function PersonaSettings() {
         <SettingsBody
           persona={persona}
           memoryCount={memories ? memories.length : null}
+          photoCount={photos ? photos.length : null}
           onGo={goTo}
-          onNotReady={() => setNotice(NOT_READY)}
           onAskDelete={askDelete}
         />
-      )}
-      {notice && (
-        <p role="status" className={styles.notice}>
-          {notice}
-        </p>
       )}
       <button type="button" className={styles.doneButton} onClick={goHome}>
         완료

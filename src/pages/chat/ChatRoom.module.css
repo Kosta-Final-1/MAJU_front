@@ -160,6 +160,23 @@
   color: #2a364f;
   cursor: pointer;
 }
+/* 입력창 왼쪽 "+" 추억 앨범 사진 보내기 */
+.attach {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 72%);
+  color: #2a364f;
+  cursor: pointer;
+}
+.attach:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 .send:disabled {
   opacity: 0.6;
   cursor: default;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { chatTime } from "../../utils/chat/chatFormat.js";
+import AlbumPhoto from "../album/AlbumPhoto.jsx";
 import ChatIcon from "./ChatIcon.jsx";
 import styles from "./ChatMessage.module.css";
 
@@ -61,9 +62,13 @@ export default function ChatMessage({ message, persona, isLast, isBusy, keyword,
               <small>{message.memoryTitle} · {message.memoryDate}</small>
             </div>
           )}
-          <div className={styles.messageText}>
-            {message.messageType === "IMAGE" ? "이미지 메시지" : <Highlight text={text} keyword={keyword} />}
-          </div>
+          {/* 추억 앨범 사진 메시지는 사진을 보여주고, 함께 보낸 말이 있으면 아래에 쓴다. */}
+          {message.messageType === "IMAGE" && (
+            <div className={styles.photo}><AlbumPhoto imageId={message.imageId} alt="보낸 추억 사진" /></div>
+          )}
+          {(message.messageType !== "IMAGE" || text) && (
+            <div className={styles.messageText}><Highlight text={text} keyword={keyword} /></div>
+          )}
         </div>
         <time className={styles.time} dateTime={message.createdAt}>{chatTime(message.createdAt)}</time>
       </div>

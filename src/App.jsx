@@ -21,6 +21,7 @@ import PersonaProfilePreview from "./pages/persona/PersonaProfilePreview.jsx";
 import PersonaChatPreview from "./pages/persona/PersonaChatPreview.jsx";
 import PersonaCreated from "./pages/persona/PersonaCreated.jsx";
 import PersonaSettings from "./pages/persona/settings/PersonaSettings.jsx";
+import PersonaSettingsAlbum from "./pages/persona/settings/PersonaSettingsAlbum.jsx";
 import PersonaSettingsBasic from "./pages/persona/settings/PersonaSettingsBasic.jsx";
 import PersonaSettingsKakao from "./pages/persona/settings/PersonaSettingsKakao.jsx";
 import PersonaSettingsMore from "./pages/persona/settings/PersonaSettingsMore.jsx";
@@ -109,6 +110,7 @@ export default function App() {
         <Route path="/personas/:personaId/settings/days" element={<PersonaDays isSettings />} />
         <Route path="/personas/:personaId/settings/days/new" element={<PersonaDayAdd isSettings />} />
         <Route path="/personas/:personaId/settings/days/:memoryId/edit" element={<PersonaDayAdd isSettings />} />
+        <Route path="/personas/:personaId/settings/album" element={<PersonaSettingsAlbum />} />
         <Route path="/personas/:personaId/settings/preview" element={<PersonaSettingsPreview />} />
       </Route>
       {/* 위 어느 주소와도 맞지 않으면 여기로 온다. 로그인과 상관없이 보여준다. */}
