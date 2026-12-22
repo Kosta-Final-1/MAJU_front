@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { onMessage } from "firebase/messaging";
 import { getMessagingIfSupported } from "../../utils/push/firebaseMessaging.js";
 import styles from "./PushMessageToast.module.css";
-import { getAccessToken } from "../../api/authInterceptor.js";
+import { getAccessToken, subscribeToSession } from "../../api/authInterceptor.js";
 
 // 토스트를 보여주는 시간. 읽을 시간은 주고 화면을 오래 가리지 않게 한다.
 const TOAST_MS = 8000;
@@ -16,6 +16,15 @@ export default function PushMessageToast() {
   const navigate = useNavigate();
   // 지금 보여줄 알림(제목,본문,링크), 없으면 null
   const [message, setMessage] = useState(null);
+
+  // 로그아웃하면 떠 있던 토스트도 지운다. 토스트가 모든 화면에 있어 로그인 화면에 이전 알림이 남지 않게 한다.
+  useEffect(
+    () =>
+      subscribeToSession(() => {
+        if (!getAccessToken()) setMessage(null);
+      }),
+    [],
+  );
 
   useEffect(() => {
     // 준비가 끝나기 전에 화면이 사라지면 등록하지 않는다.

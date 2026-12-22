@@ -14,12 +14,12 @@ self.addEventListener("notificationclick", (event) => {
   // Firebase가 알림을 띄울 때 받은 내용을 FCM_MSG에 담아 둔다. 링크는 백엔드 PushSender가 넣은 값이다.
   const link = event.notification.data?.FCM_MSG?.fcmOptions?.link;
   if (!link) return;
+  // Firebase 기본 처리가 한 번 더 돌지 않게 막는다. 주소 검사보다 먼저 해야 Firebase가 대신 열지 않는다.
+  event.stopImmediatePropagation();
+  event.notification.close();
   const url = new URL(link, self.location.origin);
   // 다른 사이트 주소는 열지 않는다.
   if (url.origin !== self.location.origin) return;
-  // Firebase 기본 처리가 한 번 더 돌지 않게 막는다.
-  event.stopImmediatePropagation();
-  event.notification.close();
   event.waitUntil(openLink(url.href));
 });
 
@@ -28,6 +28,8 @@ async function openLink(href) {
   const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   const opened = windows.find((client) => new URL(client.url).origin === self.location.origin);
   if (!opened) return self.clients.openWindow(href);
+  // 이미 그 화면이면 다시 불러오지 않고 앞으로만 가져온다. 쓰던 입력이 사라지지 않게 한다.
+  if (opened.url === href) return opened.focus();
   try {
     const moved = await opened.navigate(href);
     return moved?.focus();
