@@ -78,7 +78,9 @@ export const clearPushToken = async () => {
   if (!messaging || Notification.permission !== "granted") return;
   const token = await getCurrentToken(messaging);
   try {
-    await unregisterPushDevice(token);
+    // 정리가 뒤로 밀려 그사이 로그아웃됐으면 서버 삭제는 건너뛴다. 로그인 없이 요청하면 "세션 만료" 화면으로 넘어가기 때문이다.
+    // 서버에 등록이 남아도 아래에서 토큰을 폐기하므로 이 기기로는 알림이 가지 않는다.
+    if (getAccessToken()) await unregisterPushDevice(token);
   } finally {
     await deleteToken(messaging);
   }
