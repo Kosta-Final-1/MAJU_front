@@ -7,12 +7,20 @@
 importScripts("https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging-compat.js");
 
+// 새 버전을 받으면 기다리지 않고 바로 켠다. 사이트 탭을 전부 닫을 때까지 예전 코드가 도는 것을 막는다.
+// 이 서비스 워커는 저장해 두는 데이터가 없어 바로 바꿔도 깨질 것이 없다.
+self.addEventListener("install", () => self.skipWaiting());
+// 켜지면 이미 열린 탭도 바로 맡는다. 맡지 않은 탭은 알림을 눌러도 링크 화면으로 옮길 수 없다.
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
 // 알림을 누르면 링크 화면을 연다.
 // Firebase 기본 동작은 사이트 탭이 이미 열려 있으면 그 탭을 앞으로 가져오기만 하고 링크로 옮기지 않아 직접 처리한다.
 // firebase.messaging()보다 먼저 등록해야 먼저 실행되어 Firebase 기본 처리를 막을 수 있다.
 self.addEventListener("notificationclick", (event) => {
   // Firebase가 알림을 띄울 때 받은 내용을 FCM_MSG에 담아 둔다. 링크는 백엔드 PushSender가 넣은 값이다.
-  const link = event.notification.data?.FCM_MSG?.fcmOptions?.link;
+  // FCM이 링크(fcmOptions.link)를 notification.click_action 자리에 옮겨 담아 보내서, Firebase처럼 두 곳을 다 본다.
+  const payload = event.notification.data?.FCM_MSG;
+  const link = payload?.fcmOptions?.link ?? payload?.notification?.click_action;
   if (!link) return;
   // Firebase 기본 처리가 한 번 더 돌지 않게 막는다. 주소 검사보다 먼저 해야 Firebase가 대신 열지 않는다.
   event.stopImmediatePropagation();
