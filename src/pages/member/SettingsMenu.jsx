@@ -4,6 +4,7 @@ import { logout } from "../../api/auth/authApi.js";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import { ShortcutGroup, ShortcutTile } from "../../components/common/ShortcutGrid.jsx";
 import BirthdayDisplay from "../../components/member/BirthdayDisplay.jsx";
+import PushSettingGroup from "../../components/push/PushSettingGroup.jsx";
 import { formatBirthdayCountdown } from "../../utils/member/formatBirthdayCountdown.js";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import {
@@ -116,6 +117,7 @@ export default function SettingsMenu({ profile }) {
         <ShortcutTile title="결제 내역" detail="최근 결제 없음" onClick={() => navigate(PAYMENT_HISTORY_PATH)} />
         <ShortcutTile title="페르소나 선택" detail={`사용할 ${DEFAULT_PERSONA_LIMIT}명`} onClick={() => navigate(PERSONA_PICK_PATH)} />
       </ShortcutGroup>
+      <PushSettingGroup />
       <ShortcutGroup title="계정" columns={2}>
         <ShortcutTile title="로그아웃" detail="다음에 또 만나요" onClick={() => openDialog("logout")} />
         <ShortcutTile title="회원 탈퇴" detail="모든 기록 삭제" isDanger onClick={() => navigate("/my/leave")} />
