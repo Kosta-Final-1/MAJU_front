@@ -5,8 +5,9 @@ import {
   getPushPermissionStatus,
   requestPushPermission,
 } from "../../utils/push/pushPermission.js";
+import { syncPushToken } from "../../utils/push/pushToken.js";
 
-// 상태마다 칸 아래에 보여줄 문구다. 차단과 미지원은 사이트가 다시 물을 수 없어 사용자가 할 일을 알려준다.
+// 상태마다 칸 아래에 보여줄 문구, 차단과 미지원은 사이트가 다시 물을 수 없어 사용자가 할 일을 알려준다.
 const STATUS_DETAIL = {
   [PUSH_STATUS.DEFAULT]: "눌러서 알림 켜기",
   [PUSH_STATUS.GRANTED]: "켜짐",
@@ -26,6 +27,9 @@ export default function PushSettingGroup() {
     let isActive = true;
     getPushPermissionStatus().then((nextStatus) => {
       if (isActive) setStatus(nextStatus);
+      // 토큰이 바뀌었거나 다른 계정으로 로그인했을 수 있어, 이미 허용된 기기는 들어올 때마다 서버에 다시 맞춘다.
+      // 등록이 실패해도 화면은 그대로 두고, 다음에 들어올 때 다시 시도한다.
+      if (nextStatus === PUSH_STATUS.GRANTED) syncPushToken().catch(() => {});
     });
     return () => {
       isActive = false;
@@ -37,7 +41,10 @@ export default function PushSettingGroup() {
     if (status !== PUSH_STATUS.DEFAULT || isRequesting) return;
     setIsRequesting(true);
     try {
-      setStatus(await requestPushPermission());
+      const nextStatus = await requestPushPermission();
+      setStatus(nextStatus);
+      // 방금 허용하면 바로 이 기기를 서버에 등록한다. 등록이 실패해도 권한은 받았으니 화면은 "켜짐"으로 둔다.
+      if (nextStatus === PUSH_STATUS.GRANTED) await syncPushToken().catch(() => {});
     } catch {
       // 권한 창을 못 띄우면 상태를 그대로 두어 다시 누를 수 있게 한다.
     } finally {
