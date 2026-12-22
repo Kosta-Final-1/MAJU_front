@@ -6,14 +6,18 @@ import {
   requestPushPermission,
 } from "../../utils/push/pushPermission.js";
 import { syncPushToken } from "../../utils/push/pushToken.js";
+import IosInstallGuideDialog from "./IosInstallGuideDialog.jsx";
+import { isIosBrowserTab } from "../../utils/push/iosInstall.js";
 
 // 상태마다 칸 아래에 보여줄 문구, 차단과 미지원은 사이트가 다시 물을 수 없어 사용자가 할 일을 알려준다.
 const STATUS_DETAIL = {
   [PUSH_STATUS.DEFAULT]: "눌러서 알림 켜기",
   [PUSH_STATUS.GRANTED]: "켜짐",
   [PUSH_STATUS.DENIED]: "꺼짐 · 브라우저 설정에서 허용해 주세요",
-  [PUSH_STATUS.UNSUPPORTED]: "이 브라우저는 지원하지 않아요 · 아이폰은 홈 화면에 추가해 주세요",
+  [PUSH_STATUS.UNSUPPORTED]: "이 브라우저는 지원하지 않아요 · 크롬이나 사파리에서 열어 주세요",
 };
+// 아이폰 사파리 탭은 홈 화면에 추가하면 알림을 쓸수 있어, 미지원과 다르게 안내한다.
+const IOS_TAB_DETAIL = "홈 화면에 추가하면 알림을 받을 수 있어요";
 const CHECKING_DETAIL = "확인 중";
 
 /** 마이 설정의 "알림" 칸이다. 사용자가 눌렀을 때만 알림 권한을 묻는다. */
@@ -21,6 +25,10 @@ export default function PushSettingGroup() {
   // 화면이 열릴 때 확인한 권한 상태다. 확인 전에는 null.
   const [status, setStatus] = useState(null);
   const [isRequesting, setIsRequesting] = useState(false);
+  // 아이폰 홈 화면 추가 안내 창이 열려 있는지
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  // 아이폰 사파리 탭에서 푸시를 못 쓰는 경우, 이때는 눌렀을 때 권한 대신 안내 창을 연다.
+  const isIosTab = status === PUSH_STATUS.UNSUPPORTED && isIosBrowserTab();
 
   useEffect(() => {
     // 확인이 끝나기 전에 화면을 떠나면 상태를 바꾸지 않는다.
@@ -34,6 +42,10 @@ export default function PushSettingGroup() {
   }, []);
 
   const handleClick = async () => {
+    if (isIosTab) {
+      setIsGuideOpen(true);
+      return;
+    }
     // 이미 답한 권한(허용·차단)은 브라우저가 다시 묻지 않으므로, 아직 안 물어본 상태에서만 요청한다.
     if (status !== PUSH_STATUS.DEFAULT || isRequesting) return;
     setIsRequesting(true);
@@ -53,10 +65,11 @@ export default function PushSettingGroup() {
     <ShortcutGroup title="알림" caption="기념일에 페르소나가 먼저 연락해요" columns={1}>
       <ShortcutTile
         title="푸시 알림"
-        detail={status ? STATUS_DETAIL[status] : CHECKING_DETAIL}
+        detail={isIosTab ? IOS_TAB_DETAIL : status ? STATUS_DETAIL[status] : CHECKING_DETAIL}
         onClick={handleClick}
         disabled={isRequesting}
       />
+      {isGuideOpen && <IosInstallGuideDialog onClose={() => setIsGuideOpen(false)} />}
     </ShortcutGroup>
   );
 }
