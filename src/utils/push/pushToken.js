@@ -1,4 +1,5 @@
 import { deleteToken, getToken } from "firebase/messaging";
+import { getAccessToken } from "../../api/authInterceptor.js";
 import { registerPushDevice, unregisterPushDevice } from "../../api/push/pushDeviceApi.js";
 import { VAPID_KEY, firebaseConfig, getMessagingIfSupported } from "./firebaseMessaging.js";
 
@@ -43,15 +44,22 @@ const getCurrentToken = async (messaging) => {
 // 아직 끝나지 않은 정리 작업이다. 시간 제한으로 기다리기를 멈춰도 정리는 뒤에서 계속 돌아서 기억해 둔다.
 let pendingCleanup = Promise.resolve();
 
-// 알림이 허용된 브라우저의 토큰을 서버에 등록한다. 토큰이 바뀌거나 다른 계정으로 로그인해도 맞춰지도록 들어올 때마다 부른다.
+/**
+ * 알림이 허용된 브라우저의 토큰을 서버에 등록한다. 토큰이 바뀌거나 다른 계정으로 로그인해도 맞춰지도록 들어올 때마다 부른다.
+ * 실제로 등록했으면 true, 등록할 상황이 아니어서(미지원·권한 없음·로그아웃됨) 건너뛰었으면 false를 돌려준다.
+ * 등록을 시도했다가 실패하면 오류를 던진다.
+ */
 export const syncPushToken = async () => {
   // 뒤에 남은 정리가 끝난 다음에 등록한다. 먼저 등록하면, 늦게 끝난 정리가 새로 받은 토큰을 폐기할 수 있다.
-  // 정리가 멈춰 있어도 등록이 영영 막히지 않게, 기다리는 시간에도 제한을 둔다.
-  await withTimeout(pendingCleanup, PENDING_CLEANUP_LIMIT_MS).catch(() => {});
+  // 제한 시간 안에 정리가 안 끝나면 등록하지 않고 실패로 끝낸다. 나중에 다시 시도하면 된다.
+  await withTimeout(pendingCleanup, PENDING_CLEANUP_LIMIT_MS);
   const messaging = await getMessagingIfSupported();
-  if (!messaging || Notification.permission !== "granted") return;
+  if (!messaging || Notification.permission !== "granted") return false;
   const token = await getCurrentToken(messaging);
+  // 토큰을 받는 사이 로그아웃했으면 등록하지 않는다. 로그인 없이 요청하면 "세션 만료" 화면으로 넘어가기 때문이다.
+  if (!getAccessToken()) return false;
   await registerPushDevice(token);
+  return true;
 };
 
 // 로그아웃할 때 서버에서 이 기기를 빼고 브라우저 토큰도 폐기한다.
@@ -72,7 +80,8 @@ export const clearPushToken = async () => {
 // 로그아웃·탈퇴 전에 불러도 정리 때문에 그 동작이 막히거나 멈추지 않는다.
 // 5초가 지나도 정리는 뒤에서 계속되므로, 다음 등록(syncPushToken)이 기다릴 수 있게 남겨 둔다.
 export const clearPushTokenSafely = () => {
-  pendingCleanup = clearPushToken().catch(() => {});
+  // 앞선 정리가 아직 돌고 있으면 그 뒤에 이어 붙인다. 바꿔 끼우면 앞선 정리를 놓쳐서 등록이 그 정리를 기다리지 않게 된다.
+  pendingCleanup = pendingCleanup.then(clearPushToken).catch(() => {});
   return withTimeout(pendingCleanup, CLEANUP_LIMIT_MS).catch(() => {});
 };
 
