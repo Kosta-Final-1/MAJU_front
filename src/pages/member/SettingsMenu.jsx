@@ -5,7 +5,7 @@ import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import { ShortcutGroup, ShortcutTile } from "../../components/common/ShortcutGrid.jsx";
 import BirthdayDisplay from "../../components/member/BirthdayDisplay.jsx";
 import PushSettingGroup from "../../components/push/PushSettingGroup.jsx";
-import { clearPushToken } from "../../utils/push/pushToken.js";
+import { runWithPushCleanup } from "../../utils/push/pushToken.js";
 import { formatBirthdayCountdown } from "../../utils/member/formatBirthdayCountdown.js";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
 import {
@@ -23,11 +23,8 @@ const ACCOUNT_ACTIONS = {
     title: "로그아웃할까요?",
     message: "다시 로그인하면 대화를 이어서 할 수 있어요.",
     confirmLabel: "로그아웃",
-    // 알림 기기 삭제는 로그인 상태가 필요해 로그아웃보다 먼저 한다. 실패해도 로그아웃은 막지 않는다.
-    request: async () => {
-      await clearPushToken().catch(() => {});
-      return logout();
-    },
+    // 알림 기기 정리는 로그인 상태가 필요해 로그아웃보다 먼저 한다(최대 5초). 로그아웃이 실패하면 등록을 되살린다.
+    request: () => runWithPushCleanup(logout),
     nextPath: "/login",
     errorMessage: "로그아웃에 실패했어요. 다시 시도해 주세요.",
   },

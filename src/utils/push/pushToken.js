@@ -4,10 +4,37 @@ import { VAPID_KEY, firebaseConfig, getMessagingIfSupported } from "./firebaseMe
 
 // 서비스 워커는 .env 값을 못 읽어서, 등록하는 주소 뒤에 설정 값을 붙여 넘긴다.
 const SERVICE_WORKER_URL = `/firebase-messaging-sw.js?${new URLSearchParams(firebaseConfig)}`;
+// 서비스 워커가 켜질 때까지 기다리는 최대 시간이다. Firebase가 기본 서비스 워커를 기다리는 시간과 같다.
+const SERVICE_WORKER_READY_MS = 10000;
+// 로그아웃·탈퇴 전에 푸시 정리를 기다리는 최대 시간이다. 정리 때문에 로그아웃이 오래 막히지 않게 한다.
+const CLEANUP_LIMIT_MS = 5000;
+
+// 정해진 시간 안에 끝나지 않으면 실패로 끝낸다. Firebase 토큰 삭제 요청에는 시간 제한이 없어서 직접 둔다.
+const withTimeout = (promise, ms) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("시간 초과")), ms);
+    promise.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+
+// 방금 등록한 서비스 워커가 켜질 때까지 기다린다.
+// Firebase는 기본 서비스 워커만 기다려 주고 직접 등록한 것은 기다리지 않아, 첫 등록 때 토큰 받기가 실패할 수 있다.
+const waitUntilActive = (registration) => {
+  if (registration.active) return Promise.resolve();
+  const worker = registration.installing || registration.waiting;
+  if (!worker) return Promise.reject(new Error("켜질 서비스 워커가 없음"));
+  const activated = new Promise((resolve) => {
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "activated") resolve();
+    });
+  });
+  return withTimeout(activated, SERVICE_WORKER_READY_MS);
+};
 
 // 서비스 워커를 등록하고 이 브라우저의 FCM 토큰을 받는다. 이미 받은 토큰이 있으면 같은 값이 나온다.
 const getCurrentToken = async (messaging) => {
   const registration = await navigator.serviceWorker.register(SERVICE_WORKER_URL);
+  await waitUntilActive(registration);
+  // getToken은 사용 중단 예정 표시가 있지만, 서버 라이브러리(firebase-admin 9.9.0)가 새 방식(FID) 발송을 아직 지원하지 않아 토큰 방식을 쓴다.
   return getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
 };
 
@@ -30,5 +57,24 @@ export const clearPushToken = async () => {
     await unregisterPushDevice(token);
   } finally {
     await deleteToken(messaging);
+  }
+};
+
+// 푸시 정리를 최대 5초만 기다리고, 실패하거나 시간이 지나도 오류 없이 끝낸다.
+// 로그아웃·탈퇴 전에 불러도 정리 때문에 그 동작이 막히거나 멈추지 않는다.
+export const clearPushTokenSafely = () => withTimeout(clearPushToken(), CLEANUP_LIMIT_MS).catch(() => {});
+
+/**
+ * 로그아웃·탈퇴(action) 전에 이 기기의 푸시 등록을 정리하고 action을 실행한다.
+ * 정리는 로그인 상태가 필요해 먼저 하고, 최대 5초만 기다린다. 정리가 실패해도 action은 그대로 진행한다.
+ * action이 실패해 로그인 상태로 남으면 지운 등록을 다시 만든다. 기다리지 않아 오류 표시가 늦어지지 않는다.
+ */
+export const runWithPushCleanup = async (action) => {
+  await clearPushTokenSafely();
+  try {
+    return await action();
+  } catch (error) {
+    syncPushToken().catch(() => {});
+    throw error;
   }
 };

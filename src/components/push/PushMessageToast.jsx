@@ -46,8 +46,6 @@ export default function PushMessageToast() {
     };
   }, []);
 
-  if (!message) return null;
-
   const handleClick = () => {
     setMessage(null);
     // 전체 주소로 이동하면 앱을 새로 불러와서, 경로만 꺼내 화면만 바꾼다.
@@ -58,12 +56,15 @@ export default function PushMessageToast() {
   };
 
   return (
-    // 화면 낭독기가 새 알림을 읽어 주도록 status 영역에 둔다.
+    // 화면 낭독기는 이미 있던 status 영역의 내용이 바뀔 때 읽어 준다.
+    // 그래서 영역은 알림이 없을 때도 그려 두고, 안의 버튼만 알림이 오면 보여준다.
     <div role="status" className={styles.wrapper}>
-      <button type="button" className={styles.toast} onClick={handleClick}>
-        <strong className={styles.title}>{message.title}</strong>
-        <span className={styles.body}>{message.body}</span>
-      </button>
+      {message && (
+        <button type="button" className={styles.toast} onClick={handleClick}>
+          <strong className={styles.title}>{message.title}</strong>
+          <span className={styles.body}>{message.body}</span>
+        </button>
+      )}
     </div>
   );
 }
