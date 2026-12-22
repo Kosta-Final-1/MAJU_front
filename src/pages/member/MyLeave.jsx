@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { withdraw } from "../../api/member/memberApi.js";
+import { clearPushToken } from "../../utils/push/pushToken.js";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import SettingsHeader from "../../components/persona/SettingsHeader.jsx";
 import styles from "../persona/PersonaBasicInfo.module.css";
@@ -38,6 +39,8 @@ export default function MyLeave() {
     setIsBusy(true);
     setError("");
     let result;
+    // 탈퇴한 뒤 이 기기로 알림이 가지 않게, 로그인 상태가 남아 있을 때 알림 기기를 먼저 지운다. 실패해도 탈퇴는 막지 않는다.
+    await clearPushToken().catch(() => {});
     try {
       result = await withdraw();
     } catch {
