@@ -68,7 +68,7 @@ export default function PushSettingGroup() {
   const registerDevice = async () => {
     try {
       const isRegistered = await syncPushToken();
-      setIsRegisterFailed(false);
+      setIsRegisterFailed(!isRegistered);
       // 등록하지 않고 끝났으면(예: 그사이 브라우저에서 권한을 끔) 화면의 권한 상태가 실제와 다를 수 있어 다시 확인한다.
       if (!isRegistered) await recheckStatus();
     } catch {
