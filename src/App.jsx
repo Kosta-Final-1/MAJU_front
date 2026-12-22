@@ -42,6 +42,7 @@ import Welcome from "./pages/welcome/Welcome.jsx";
 import WelcomeMyInfo from "./pages/welcome/WelcomeMyInfo.jsx";
 import ChatRoom from "./pages/chat/ChatRoom.jsx";
 import PopupGallery from "./pages/popup/PopupGallery.jsx";
+import PushMessageToast from "./components/push/PushMessageToast.jsx";
 
 //RequireAuth는 인증이 필요하도록 가드를 하는것 추후 개발할때 추가하면 된다.
 
@@ -59,62 +60,66 @@ export default function App() {
     return unsubscribe;
   }, [navigate]);
   return (
-    <Routes>
-      <Route path="/" element={<Splash />} />
-      <Route path="/onboarding" element={<Onboarding />} />
-      <Route path="/start" element={<Start />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/session-expired" element={<SessionExpired />} />
-      <Route path="/signup/terms" element={<SignupTerms />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/signup-done" element={<SignupDone />} />
-      <Route path="/maju" element={<MajuHome />} />
-      <Route path="/chat-rooms/:roomId" element={<ChatRoom />} />
-      {import.meta.env.DEV && (
-        <>
-          <Route path="/dev/popups" element={<PopupGallery />} />
-          <Route path="/dev/maju" element={<MajuHome isPreview />} />
-          <Route path="/dev/chat-rooms/:roomId" element={<ChatRoom isPreview />} />
-        </>
-      )}
-      <Route element={<RequireAuth />}>
-        <Route path="/welcome" element={<Welcome />} />
-        <Route path="/welcome/my-info" element={<WelcomeMyInfo />} />
-        <Route path="/my" element={<MyHome />} />
-        <Route path="/my/settings" element={<MySettings />} />
-        <Route path="/my/days" element={<MyDays />} />
-        <Route path="/my/days/new" element={<MyDayAdd />} />
-        <Route path="/my/days/:memoryId/edit" element={<MyDayAdd />} />
-        <Route path="/my/leave" element={<MyLeave />} />
-        <Route path="/my/subscription" element={<MySubscription />} />
-        <Route path="/my/subscription/history" element={<PaymentHistory />} />
-        <Route path="/my/subscription/personas" element={<PersonaPick />} />
-        <Route path="/my/profile" element={<MySettings />} />
-        <Route path="/my/profile/edit" element={<MySettings />} />
-        <Route path="/personas/new/start" element={<PersonaCreateStart />} />
-        <Route path="/personas/new" element={<PersonaBasicInfo key="new" />} />
-        <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo key="draft" />} />
-        <Route path="/personas/drafts/:personaId/step/2" element={<PersonaSpeechStyle />} />
-        <Route path="/personas/drafts/:personaId/step/3" element={<PersonaMoreInfo />} />
-        <Route path="/personas/drafts/:personaId/step/4" element={<PersonaDays />} />
-        <Route path="/personas/drafts/:personaId/step/4/days/new" element={<PersonaDayAdd />} />
-        <Route path="/personas/drafts/:personaId/step/4/days/:memoryId/edit" element={<PersonaDayAdd />} />
-        <Route path="/personas/drafts/:personaId/step/5" element={<PersonaProfilePreview />} />
-        <Route path="/personas/drafts/:personaId/chat-preview" element={<PersonaChatPreview />} />
-        <Route path="/personas/:personaId/created" element={<PersonaCreated />} />
-        <Route path="/personas/:personaId/settings" element={<PersonaSettings />} />
-        <Route path="/personas/:personaId/settings/basic" element={<PersonaSettingsBasic />} />
-        <Route path="/personas/:personaId/settings/tone" element={<PersonaSettingsTone />} />
-        <Route path="/personas/:personaId/settings/more" element={<PersonaSettingsMore />} />
-        <Route path="/personas/:personaId/settings/kakao" element={<PersonaSettingsKakao />} />
-        <Route path="/personas/:personaId/settings/days" element={<PersonaDays isSettings />} />
-        <Route path="/personas/:personaId/settings/days/new" element={<PersonaDayAdd isSettings />} />
-        <Route path="/personas/:personaId/settings/days/:memoryId/edit" element={<PersonaDayAdd isSettings />} />
-        <Route path="/personas/:personaId/settings/album" element={<PersonaSettingsAlbum />} />
-        <Route path="/personas/:personaId/settings/preview" element={<PersonaSettingsPreview />} />
-      </Route>
-      {/* 위 어느 주소와도 맞지 않으면 여기로 온다. 로그인과 상관없이 보여준다. */}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <>
+      {/* 화면을 보고 있을 때 온 푸시를 토스트로 보여준다. 홈과 채팅방도 RequireAuth 밖이라 모든 화면에 둔다. */}
+      <PushMessageToast />
+      <Routes>
+        <Route path="/" element={<Splash />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/start" element={<Start />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/session-expired" element={<SessionExpired />} />
+        <Route path="/signup/terms" element={<SignupTerms />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/signup-done" element={<SignupDone />} />
+        <Route path="/maju" element={<MajuHome />} />
+        <Route path="/chat-rooms/:roomId" element={<ChatRoom />} />
+        {import.meta.env.DEV && (
+          <>
+            <Route path="/dev/popups" element={<PopupGallery />} />
+            <Route path="/dev/maju" element={<MajuHome isPreview />} />
+            <Route path="/dev/chat-rooms/:roomId" element={<ChatRoom isPreview />} />
+          </>
+        )}
+        <Route element={<RequireAuth />}>
+          <Route path="/welcome" element={<Welcome />} />
+          <Route path="/welcome/my-info" element={<WelcomeMyInfo />} />
+          <Route path="/my" element={<MyHome />} />
+          <Route path="/my/settings" element={<MySettings />} />
+          <Route path="/my/days" element={<MyDays />} />
+          <Route path="/my/days/new" element={<MyDayAdd />} />
+          <Route path="/my/days/:memoryId/edit" element={<MyDayAdd />} />
+          <Route path="/my/leave" element={<MyLeave />} />
+          <Route path="/my/subscription" element={<MySubscription />} />
+          <Route path="/my/subscription/history" element={<PaymentHistory />} />
+          <Route path="/my/subscription/personas" element={<PersonaPick />} />
+          <Route path="/my/profile" element={<MySettings />} />
+          <Route path="/my/profile/edit" element={<MySettings />} />
+          <Route path="/personas/new/start" element={<PersonaCreateStart />} />
+          <Route path="/personas/new" element={<PersonaBasicInfo key="new" />} />
+          <Route path="/personas/drafts/:personaId/step/1" element={<PersonaBasicInfo key="draft" />} />
+          <Route path="/personas/drafts/:personaId/step/2" element={<PersonaSpeechStyle />} />
+          <Route path="/personas/drafts/:personaId/step/3" element={<PersonaMoreInfo />} />
+          <Route path="/personas/drafts/:personaId/step/4" element={<PersonaDays />} />
+          <Route path="/personas/drafts/:personaId/step/4/days/new" element={<PersonaDayAdd />} />
+          <Route path="/personas/drafts/:personaId/step/4/days/:memoryId/edit" element={<PersonaDayAdd />} />
+          <Route path="/personas/drafts/:personaId/step/5" element={<PersonaProfilePreview />} />
+          <Route path="/personas/drafts/:personaId/chat-preview" element={<PersonaChatPreview />} />
+          <Route path="/personas/:personaId/created" element={<PersonaCreated />} />
+          <Route path="/personas/:personaId/settings" element={<PersonaSettings />} />
+          <Route path="/personas/:personaId/settings/basic" element={<PersonaSettingsBasic />} />
+          <Route path="/personas/:personaId/settings/tone" element={<PersonaSettingsTone />} />
+          <Route path="/personas/:personaId/settings/more" element={<PersonaSettingsMore />} />
+          <Route path="/personas/:personaId/settings/kakao" element={<PersonaSettingsKakao />} />
+          <Route path="/personas/:personaId/settings/days" element={<PersonaDays isSettings />} />
+          <Route path="/personas/:personaId/settings/days/new" element={<PersonaDayAdd isSettings />} />
+          <Route path="/personas/:personaId/settings/days/:memoryId/edit" element={<PersonaDayAdd isSettings />} />
+          <Route path="/personas/:personaId/settings/album" element={<PersonaSettingsAlbum />} />
+          <Route path="/personas/:personaId/settings/preview" element={<PersonaSettingsPreview />} />
+        </Route>
+        {/* 위 어느 주소와도 맞지 않으면 여기로 온다. 로그인과 상관없이 보여준다. */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   );
 }

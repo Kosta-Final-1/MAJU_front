@@ -52,6 +52,6 @@ if (params.get("apiKey")) {
     appId: params.get("appId"),
   });
 
-  // 서버가 알림 형태로 보내면 Firebase가 알아서 시스템 알림을 띄우고, 누르면 링크를 연다.
+  // 서버가 알림 형태로 보내면 Firebase가 알아서 시스템 알림을 띄운다. 누를 때 처리는 위에서 직접 한다.
   firebase.messaging();
 }
