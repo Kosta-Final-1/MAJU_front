@@ -43,6 +43,7 @@ import WelcomeMyInfo from "./pages/welcome/WelcomeMyInfo.jsx";
 import ChatRoom from "./pages/chat/ChatRoom.jsx";
 import PopupGallery from "./pages/popup/PopupGallery.jsx";
 import PushMessageToast from "./components/push/PushMessageToast.jsx";
+import PushTokenSync from "./components/push/PushTokenSync.jsx";
 
 //RequireAuth는 인증이 필요하도록 가드를 하는것 추후 개발할때 추가하면 된다.
 
@@ -61,6 +62,8 @@ export default function App() {
   }, [navigate]);
   return (
     <>
+      {/* 로그인하면 이 기기를 푸시 대상으로 등록한다. 홈과 채팅방도 RequireAuth 밖이라 모든 화면에 둔다. */}
+      <PushTokenSync />
       {/* 화면을 보고 있을 때 온 푸시를 토스트로 보여준다. 홈과 채팅방도 RequireAuth 밖이라 모든 화면에 둔다. */}
       <PushMessageToast />
       <Routes>
