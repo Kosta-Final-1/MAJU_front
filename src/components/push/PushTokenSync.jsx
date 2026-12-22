@@ -14,8 +14,19 @@ export default function PushTokenSync() {
 
   useEffect(() => {
     if (!isLoggedIn) return;
-    // 등록이 실패해도 화면은 그대로 쓰게 하고, 다음에 다시 로그인하거나 앱을 열 때 다시 시도한다.
-    syncPushToken().catch(() => {});
+    let isActive = true;
+    const sync = () => {
+      // 등록이 실패해도 화면은 그대로 쓰게 한다.
+      syncPushToken().catch(() => {
+        // 실패하면 사용자가 이 탭으로 돌아올 때 한 번 더 시도한다. 잠깐의 네트워크 오류로 등록이 빠진 채 남지 않게 한다.
+        if (isActive) window.addEventListener("focus", sync, { once: true });
+      });
+    };
+    sync();
+    return () => {
+      isActive = false;
+      window.removeEventListener("focus", sync);
+    };
   }, [isLoggedIn]);
 
   return null;
