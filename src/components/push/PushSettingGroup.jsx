@@ -27,9 +27,6 @@ export default function PushSettingGroup() {
     let isActive = true;
     getPushPermissionStatus().then((nextStatus) => {
       if (isActive) setStatus(nextStatus);
-      // 토큰이 바뀌었거나 다른 계정으로 로그인했을 수 있어, 이미 허용된 기기는 들어올 때마다 서버에 다시 맞춘다.
-      // 등록이 실패해도 화면은 그대로 두고, 다음에 들어올 때 다시 시도한다.
-      if (nextStatus === PUSH_STATUS.GRANTED) syncPushToken().catch(() => {});
     });
     return () => {
       isActive = false;
