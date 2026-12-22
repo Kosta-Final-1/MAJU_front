@@ -17,21 +17,19 @@ export default function PushMessageToast() {
   // 지금 보여줄 알림(제목,본문,링크), 없으면 null
   const [message, setMessage] = useState(null);
 
-  // 로그아웃하면 떠 있던 토스트도 지운다. 토스트가 모든 화면에 있어 로그인 화면에 이전 알림이 남지 않게 한다.
-  useEffect(
-    () =>
-      subscribeToSession(() => {
-        if (!getAccessToken()) setMessage(null);
-      }),
-    [],
-  );
-
   useEffect(() => {
     // 준비가 끝나기 전에 화면이 사라지면 등록하지 않는다.
     let isActive = true;
     // onMessage가 돌려주는 "받기 그만" 함수, 등록전에는 아무것도 안한다.
     let unsubscribe = () => {};
     let hideTimer = null;
+
+    // 로그아웃하면 떠 있던 토스트와 숨기기 타이머를 함께 지운다. 토스트가 모든 화면에 있어 로그인 화면에 이전 알림이 남지 않게 한다.
+    const stopSession = subscribeToSession(() => {
+      if (getAccessToken()) return;
+      clearTimeout(hideTimer);
+      setMessage(null);
+    });
 
     getMessagingIfSupported().then((messaging) => {
       if (!isActive || !messaging) return;
@@ -44,16 +42,17 @@ export default function PushMessageToast() {
           body: payload.notification?.body,
           link: payload.fcmOptions?.link,
         });
-        // 새 알림이 오면 이전 타이머를 지우고 다시 5초를 센다.
+        // 새 알림이 오면 이전 타이머를 지우고 처음부터 다시 센다.
         clearTimeout(hideTimer);
         hideTimer = setTimeout(() => setMessage(null), TOAST_MS);
       });
     });
 
-    //로그아웃으로 이 컴포넌트가 사라지면 알림 받기와 타이머를 멈춘다. 안 멈추면 같은 알림이 두 번 뜰 수 있다.
+    // 이 컴포넌트가 사라지면 알림 받기, 로그인 상태 구독, 타이머를 멈춘다. 안 멈추면 같은 알림이 두 번 뜰 수 있다.
     return () => {
       isActive = false;
       unsubscribe();
+      stopSession();
       clearTimeout(hideTimer);
     };
   }, []);
