@@ -51,8 +51,16 @@ let pendingCleanup = Promise.resolve();
  */
 export const syncPushToken = async () => {
   // 뒤에 남은 정리가 끝난 다음에 등록한다. 먼저 등록하면, 늦게 끝난 정리가 새로 받은 토큰을 폐기할 수 있다.
-  // 제한 시간 안에 정리가 안 끝나면 등록하지 않고 실패로 끝낸다. 나중에 다시 시도하면 된다.
-  await withTimeout(pendingCleanup, PENDING_CLEANUP_LIMIT_MS);
+  // 제한 시간 안에 정리가 안 끝나면 지금은 등록하지 않고 실패로 끝낸다.
+  try {
+    await withTimeout(pendingCleanup, PENDING_CLEANUP_LIMIT_MS);
+  } catch (error) {
+    // 대신 정리가 끝나면 로그인 상태를 다시 보고 한 번 더 등록한다. PushTokenSync가 다시 붙지 않아도 등록이 빠지지 않게 한다.
+    pendingCleanup.then(() => {
+      if (getAccessToken()) syncPushToken().catch(() => {});
+    });
+    throw error;
+  }
   const messaging = await getMessagingIfSupported();
   if (!messaging || Notification.permission !== "granted") return false;
   const token = await getCurrentToken(messaging);
