@@ -8,6 +8,8 @@ const SERVICE_WORKER_URL = `/firebase-messaging-sw.js?${new URLSearchParams(fire
 const SERVICE_WORKER_READY_MS = 10000;
 // 로그아웃·탈퇴 전에 푸시 정리를 기다리는 최대 시간이다. 정리 때문에 로그아웃이 오래 막히지 않게 한다.
 const CLEANUP_LIMIT_MS = 5000;
+// 새로 등록하기 전에 뒤에 남은 정리를 기다리는 최대 시간이다. 등록은 화면을 막지 않아 더 길게 둔다.
+const PENDING_CLEANUP_LIMIT_MS = 30000;
 
 // 정해진 시간 안에 끝나지 않으면 실패로 끝낸다. Firebase 토큰 삭제 요청에는 시간 제한이 없어서 직접 둔다.
 const withTimeout = (promise, ms) =>
@@ -38,8 +40,14 @@ const getCurrentToken = async (messaging) => {
   return getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
 };
 
+// 아직 끝나지 않은 정리 작업이다. 시간 제한으로 기다리기를 멈춰도 정리는 뒤에서 계속 돌아서 기억해 둔다.
+let pendingCleanup = Promise.resolve();
+
 // 알림이 허용된 브라우저의 토큰을 서버에 등록한다. 토큰이 바뀌거나 다른 계정으로 로그인해도 맞춰지도록 들어올 때마다 부른다.
 export const syncPushToken = async () => {
+  // 뒤에 남은 정리가 끝난 다음에 등록한다. 먼저 등록하면, 늦게 끝난 정리가 새로 받은 토큰을 폐기할 수 있다.
+  // 정리가 멈춰 있어도 등록이 영영 막히지 않게, 기다리는 시간에도 제한을 둔다.
+  await withTimeout(pendingCleanup, PENDING_CLEANUP_LIMIT_MS).catch(() => {});
   const messaging = await getMessagingIfSupported();
   if (!messaging || Notification.permission !== "granted") return;
   const token = await getCurrentToken(messaging);
@@ -62,7 +70,11 @@ export const clearPushToken = async () => {
 
 // 푸시 정리를 최대 5초만 기다리고, 실패하거나 시간이 지나도 오류 없이 끝낸다.
 // 로그아웃·탈퇴 전에 불러도 정리 때문에 그 동작이 막히거나 멈추지 않는다.
-export const clearPushTokenSafely = () => withTimeout(clearPushToken(), CLEANUP_LIMIT_MS).catch(() => {});
+// 5초가 지나도 정리는 뒤에서 계속되므로, 다음 등록(syncPushToken)이 기다릴 수 있게 남겨 둔다.
+export const clearPushTokenSafely = () => {
+  pendingCleanup = clearPushToken().catch(() => {});
+  return withTimeout(pendingCleanup, CLEANUP_LIMIT_MS).catch(() => {});
+};
 
 /**
  * 로그아웃·탈퇴(action) 전에 이 기기의 푸시 등록을 정리하고 action을 실행한다.
