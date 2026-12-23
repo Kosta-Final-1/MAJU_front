@@ -31,9 +31,29 @@ export function retryDeadline(header, now) {
   return now + (Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 60) * 1000;
 }
 
-// 서버가 이메일별 제한과 IP 제한을 구분하지 않으므로 다른 주소까지 차단하지 않는다.
-export function resetSession(email, limit, now) {
-  return limit && limit.email === email.trim().toLowerCase() && limit.until > now
-    ? { ...emptySession, resendAt: limit.until }
-    : emptySession;
+// 만료 시각이 같더라도 다른 발급 건의 코드와 안내 문구는 건드리지 않는다.
+export function expireIfCurrent(state, session) {
+  if (state.session !== session) return state;
+  return {
+    session: expireSession(session),
+    code: "",
+    error: session.verificationToken
+      ? "인증 시간이 지났어요. 이메일을 다시 인증해 주세요."
+      : "인증번호가 만료됐어요. 새 번호를 받아 주세요.",
+  };
+}
+
+const addressKey = (email) => email.trim().toLowerCase();
+
+export function rememberDeadline(deadlines, email, until, now) {
+  for (const [key, deadline] of deadlines) {
+    if (deadline <= now) deadlines.delete(key);
+  }
+  if (until > now) deadlines.set(addressKey(email), until);
+  else deadlines.delete(addressKey(email));
+}
+
+export function resetSession(email, deadlines, now) {
+  const resendAt = deadlines.get(addressKey(email));
+  return resendAt > now ? { ...emptySession, resendAt } : emptySession;
 }

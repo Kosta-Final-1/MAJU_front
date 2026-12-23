@@ -75,7 +75,7 @@ export default function Signup() {
     const input = event.currentTarget.form.elements.namedItem("email");
     setError("");
     if (isVerified) {
-      verification.reset();
+      verification.reset("", input.value);
       input.focus();
       return;
     }
@@ -96,7 +96,7 @@ export default function Signup() {
     const email = fields.get("email").trim();
     const verificationToken = verification.tokenFor(email);
     if (!verificationToken) {
-      verification.reset("이메일을 먼저 인증해 주세요.");
+      verification.reset("이메일을 먼저 인증해 주세요.", email);
       return;
     }
     const password = fields.get("password");
@@ -126,7 +126,7 @@ export default function Signup() {
     } catch (error) {
       const reason = error.response?.data?.code;
       if (["INVALID_VERIFICATION_TOKEN", "VERIFICATION_TOKEN_EXPIRED", "DUPLICATE_EMAIL"].includes(reason)) {
-        verification.reset(authErrorMessage(error));
+        verification.reset(authErrorMessage(error), email);
         form.elements.namedItem("email").focus();
       } else {
         setError(authErrorMessage(error));

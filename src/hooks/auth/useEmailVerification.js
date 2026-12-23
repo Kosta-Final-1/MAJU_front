@@ -2,19 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { authErrorMessage, confirmEmailCode, requestEmailCode } from "../../api/auth/authApi.js";
 
 import {
-  confirmedSession, emptySession, expireSession, issuedSession, resetSession, retryDeadline, validToken,
+  confirmedSession, emptySession, expireIfCurrent, expireSession, issuedSession,
+  rememberDeadline, resetSession, retryDeadline, validToken,
 } from "./emailVerificationState.js";
 
 const secondsLeft = (deadline, now) => Math.max(0, Math.ceil((deadline - now) / 1000));
 
 export default function useEmailVerification() {
-  const [session, setSession] = useState(emptySession);
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
+  const [{ session, code, error }, setState] = useState({ session: emptySession, code: "", error: "" });
   const [pending, setPending] = useState("");
   const [now, setNow] = useState(Date.now);
   const active = useRef(null);
-  const lastLimit = useRef(null);
+  const deadlines = useRef(new Map());
   const { expiresAt, resendAt, verificationId, verificationToken } = session;
 
   useEffect(() => () => active.current?.abort(), []);
@@ -28,12 +27,7 @@ export default function useEmailVerification() {
       const time = Date.now();
       if (!verificationToken) setNow(time);
       if (expiresAt && time >= expiresAt) {
-        setSession((previous) => previous.expiresAt === expiresAt
-          ? expireSession(previous) : previous);
-        setCode("");
-        setError(verificationToken
-          ? "인증 시간이 지났어요. 이메일을 다시 인증해 주세요."
-          : "인증번호가 만료됐어요. 새 번호를 받아 주세요.");
+        setState((previous) => expireIfCurrent(previous, session));
       } else if (verificationToken) {
         timer = setTimeout(tick, expiresAt - time);
       } else if (time < Math.max(expiresAt, resendAt)) {
@@ -46,7 +40,11 @@ export default function useEmailVerification() {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [expiresAt, resendAt, verificationToken]);
+  }, [session, expiresAt, resendAt, verificationToken]);
+
+  function setError(message) {
+    setState((previous) => ({ ...previous, error: message }));
+  }
 
   function reset(message = "", email = "") {
     active.current?.abort();
@@ -54,9 +52,7 @@ export default function useEmailVerification() {
     setPending("");
     const time = Date.now();
     setNow(time);
-    setSession(resetSession(email, lastLimit.current, time));
-    setCode("");
-    setError(message);
+    setState({ session: resetSession(email, deadlines.current, time), code: "", error: message });
   }
 
   async function run(action, email) {
@@ -75,9 +71,9 @@ export default function useEmailVerification() {
       if (controller.signal.aborted) return;
       const time = Date.now();
       setNow(time);
-      setCode("");
-      setError("");
-      setSession(confirming ? confirmedSession(email, data, time) : issuedSession(email, data, time));
+      const next = confirming ? confirmedSession(email, data, time) : issuedSession(email, data, time);
+      if (!confirming) rememberDeadline(deadlines.current, email, next.resendAt, time);
+      setState({ session: next, code: "", error: "" });
     } catch (failure) {
       if (controller.signal.aborted) return;
       const response = failure.response;
@@ -90,16 +86,15 @@ export default function useEmailVerification() {
       if (response?.status === 429) {
         const time = Date.now();
         const until = retryDeadline(response.headers?.["retry-after"], time);
-        lastLimit.current = { email: email.toLowerCase(), until };
+        rememberDeadline(deadlines.current, email, until, time);
         setNow(time);
-        setSession((previous) => ({ ...previous, resendAt: until }));
+        setState((previous) => ({ ...previous, session: { ...previous.session, resendAt: until } }));
         setError(verificationId && time < expiresAt
           ? "재발송이 제한됐어요. 기존 인증번호는 계속 입력할 수 있어요."
           : "발송 요청이 많아요. 대기 시간이 끝나면 다시 요청해 주세요.");
         return;
       } else if (response?.data?.code === "VERIFICATION_EXPIRED") {
-        setSession(expireSession);
-        setCode("");
+        setState((previous) => ({ ...previous, session: expireSession(previous.session), code: "" }));
       } else if (response?.status === 409) {
         reset();
       }
@@ -123,8 +118,8 @@ export default function useEmailVerification() {
     seconds: secondsLeft(expiresAt, now),
     resendSeconds: secondsLeft(resendAt, now),
     changeCode(value) {
-      setCode(value.replace(/[^0-9]/g, "").slice(0, 6));
-      setError("");
+      const digits = value.replace(/[^0-9]/g, "").slice(0, 6);
+      setState((previous) => ({ ...previous, code: digits, error: "" }));
     },
   };
 }
