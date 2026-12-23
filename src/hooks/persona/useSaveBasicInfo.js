@@ -4,6 +4,7 @@ import { imageErrorMessage } from "../../api/image/imageApi.js";
 import {
   changePersonaImage,
   createPersona,
+  isPersonaLimitError,
   personaErrorMessage,
   updateDraftPersona,
 } from "../../api/persona/personaApi.js";
@@ -34,6 +35,8 @@ export default function useSaveBasicInfo(personaId, analysisJobId) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  // 페르소나 한도를 넘었는지. 실패 문구 옆에 구독 관리로 가는 링크를 붙일 때 쓴다.
+  const [isLimitReached, setIsLimitReached] = useState(false);
   // state는 화면을 다시 그린 뒤에야 바뀐다. 아주 빠르게 두 번 누르면 둘 다 false를 보고 두 번 저장할 수 있다.
   // ref는 바꾸는 즉시 바뀌어서 두 번째 클릭을 바로 막는다. 화면에 보여줄 값이 아니라서 ref로 둔다.
   const submittingRef = useRef(false);
@@ -44,6 +47,7 @@ export default function useSaveBasicInfo(personaId, analysisJobId) {
     setIsSubmitting(true);
     // 다시 누를 때 지난번 실패 문구가 남아 있지 않게 지운다.
     setSubmitError("");
+    setIsLimitReached(false);
 
     try {
       const savedId = await saveBasicInfo(personaId, form);
@@ -69,8 +73,9 @@ export default function useSaveBasicInfo(personaId, analysisJobId) {
       submittingRef.current = false;
       setIsSubmitting(false);
       setSubmitError(personaErrorMessage(error));
+      setIsLimitReached(isPersonaLimitError(error));
     }
   };
 
-  return { isSubmitting, submitError, submit };
+  return { isSubmitting, submitError, isLimitReached, submit };
 }

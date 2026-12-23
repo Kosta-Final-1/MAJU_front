@@ -13,8 +13,10 @@ import {
   PERSONA_PICK_PATH,
   SUBSCRIPTION_PATH,
 } from "../../utils/subscription/subscriptionPlans.js";
+import useMySubscription from "../../hooks/subscription/useMySubscription.js";
 import styles from "./Member.module.css";
 
+// 구독이 끝나면 고를 수 있는 페르소나 수(무료 한도)
 const DEFAULT_PERSONA_LIMIT = 3;
 
 // 계정 팝업 문구다(E11 로그아웃). 성공하면 갈 주소와 실패 문구도 함께 둔다. 탈퇴는 탈퇴 화면에서 E15로 묻는다.
@@ -35,6 +37,8 @@ const ACCOUNT_ACTIONS = {
  * 와이어프레임의 관심사·선톡 시간대·알림 목록 칸은 범위에서 빼서 없다.
  */
 export default function SettingsMenu({ profile }) {
+  const { subscription, isPaid, personaLimit } = useMySubscription();
+  const subscriptionDetail = !subscription ? "—" : isPaid ? subscription.productName : "무료";
   const navigate = useNavigate();
   // 지금 열린 계정 팝업 이름(logout)이다. 없으면 null.
   const [openAction, setOpenAction] = useState(null);
@@ -86,7 +90,7 @@ export default function SettingsMenu({ profile }) {
         <div>
           <dt>페르소나</dt>
           <dd>
-            {profile.personaCount ?? "—"} / {DEFAULT_PERSONA_LIMIT}
+            {profile.personaCount ?? "—"} / {personaLimit}
           </dd>
         </div>
         <div>
@@ -113,10 +117,10 @@ export default function SettingsMenu({ profile }) {
       <ShortcutGroup title="나의 날" caption="페르소나들이 함께 챙겨요" columns={1}>
         <ShortcutTile title="나의 날" detail="내 생일 · 기억일 · 오래 전 / 먼 훗날" onClick={() => navigate("/my/days")} />
       </ShortcutGroup>
-      {/* 구독·결제 API가 없어서 세 화면 모두 무료 상태로 보여주고, 결제·저장 버튼은 "준비 중"으로 막는다. */}
+      {/* 구독 상태는 /subscriptions/me로 보여준다. 페르소나 선택(해지 후 고르기)은 API가 없어 "준비 중"이다. */}
       <ShortcutGroup title="구독·결제" columns={3}>
-        <ShortcutTile title="구독 관리" detail="무료" onClick={() => navigate(SUBSCRIPTION_PATH)} />
-        <ShortcutTile title="결제 내역" detail="최근 결제 없음" onClick={() => navigate(PAYMENT_HISTORY_PATH)} />
+        <ShortcutTile title="구독 관리" detail={subscriptionDetail} onClick={() => navigate(SUBSCRIPTION_PATH)} />
+        <ShortcutTile title="결제 내역" detail="결제·구독 내역" onClick={() => navigate(PAYMENT_HISTORY_PATH)} />
         <ShortcutTile title="페르소나 선택" detail={`사용할 ${DEFAULT_PERSONA_LIMIT}명`} onClick={() => navigate(PERSONA_PICK_PATH)} />
       </ShortcutGroup>
       <PushSettingGroup />

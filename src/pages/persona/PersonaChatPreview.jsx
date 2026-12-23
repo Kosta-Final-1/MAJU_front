@@ -15,6 +15,10 @@ import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
 import styles from "./PersonaBasicInfo.module.css";
 import memoryStyles from "../../components/memory/Memory.module.css";
 import talkStyles from "./PersonaChatPreview.module.css";
+import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
+
+// 페르소나 한도를 넘었을 때 실패 문구 끝에 붙이는 링크
+const SUBSCRIPTION_LINK = { to: SUBSCRIPTION_PATH, label: "구독 관리로" };
 
 const CHIP_JOINER = " · ";
 // 말풍선을 이만큼 누르고 있으면 의견 시트를 연다.
@@ -189,6 +193,7 @@ export default function PersonaChatPreview() {
           />
           <StepFooter
             submitError={activateState.submitError}
+            errorLink={activateState.isLimitReached ? SUBSCRIPTION_LINK : null}
             isSubmitting={activateState.isSubmitting}
             onBack={handleEdit}
             backLabel="설정 수정"
