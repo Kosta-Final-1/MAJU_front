@@ -1,6 +1,11 @@
 import { useState } from "react";
 import PopupDialog from "../common/PopupDialog.jsx";
-import { FREE_PERSONA_LIMIT, PAID_PERSONA_LIMIT } from "../../utils/subscription/subscriptionPlans.js";
+import {
+  FREE_PERSONA_LIMIT,
+  PAID_PERSONA_LIMIT,
+  formatCycle,
+  formatPrice,
+} from "../../utils/subscription/subscriptionPlans.js";
 import styles from "./SubscriptionSheet.module.css";
 
 /** 정해지지 않은 값. 와이어프레임처럼 노란 표시로 남겨 둔다. */
@@ -10,10 +15,13 @@ function Pending({ children }) {
 
 /**
  * 유료 서비스 · 정기결제 약관 시트(T06). 고른 상품을 위에 보여주고, 필수 동의 한 개를 받는다.
- * 결제 API가 없어서 "동의하고 결제하기"는 onPay만 부른다. 부모가 "준비 중" 안내를 띄운다.
+ * "동의하고 결제하기"는 onPay를 부른다. 부모가 카드 등록 준비(prepare) 후 토스 카드 등록창을 띄운다.
+ * plan·products는 서버 상품 응답 그대로다. isPaying이면 버튼을 막아 두 번 누르지 못하게 한다.
  */
-export default function BillingTermsSheet({ plan, onPay, onClose }) {
+export default function BillingTermsSheet({ plan, products = [], isPaying = false, onPay, onClose }) {
   const [isAgreed, setIsAgreed] = useState(false);
+  const cycle = formatCycle(plan.periodMonths);
+  const personaLimit = plan.personaLimit ?? PAID_PERSONA_LIMIT;
 
   const footer = (
     <div className={styles.footer}>
@@ -21,10 +29,12 @@ export default function BillingTermsSheet({ plan, onPay, onClose }) {
         <input type="checkbox" checked={isAgreed} onChange={(event) => setIsAgreed(event.target.checked)} />
         <span>[필수] 상품, 금액, 자동 갱신, 해지·환불 기준을 확인했고 정기결제에 동의합니다.</span>
       </label>
-      <button type="button" className={styles.primary} disabled={!isAgreed} onClick={onPay}>
-        동의하고 결제하기
+      <button type="button" className={styles.primary} disabled={!isAgreed || isPaying} onClick={onPay}>
+        {isPaying ? "결제 화면 여는 중…" : "동의하고 결제하기"}
       </button>
-      <p className={styles.hint}>{isAgreed ? "누르면 결제 화면으로 넘어가요" : "체크하면 버튼이 켜져요"}</p>
+      <p className={styles.hint}>
+        {isAgreed ? "누르면 토스페이먼츠 카드 등록 화면으로 넘어가요" : "체크하면 버튼이 켜져요"}
+      </p>
     </div>
   );
 
@@ -32,26 +42,30 @@ export default function BillingTermsSheet({ plan, onPay, onClose }) {
     <PopupDialog variant="sheet" title="유료 서비스 · 정기결제 약관" dismissOnBackdrop onClose={onClose} footer={footer}>
       <div className={styles.summary}>
         <span className={styles.summaryLabel}>결제할 상품</span>
-        <strong className={styles.summaryName}>{plan.name}</strong>
+        <strong className={styles.summaryName}>{plan.productName}</strong>
         <div className={styles.row}>
           <span>총 금액 (부가세 포함)</span>
-          <b>{plan.price}</b>
+          <b>{formatPrice(plan.price)}</b>
         </div>
         <div className={styles.row}>
           <span>다음 결제일</span>
-          <b>{plan.cycle} 같은 날</b>
+          <b>{cycle} 같은 날</b>
         </div>
-        <p>해지하지 않으면 {plan.cycle} 같은 날 자동으로 결제돼요.</p>
+        <p>해지하지 않으면 {cycle} 같은 날 자동으로 결제돼요.</p>
       </div>
       <div className={styles.terms}>
         <h3>제1조 (상품)</h3>
         <ul>
-          <li>월간 구독: <Pending>[월 요금]</Pending> (부가세 포함), 매달 같은 날 결제. 페르소나 {PAID_PERSONA_LIMIT}개, 하루 대화 한도 확대.</li>
-          <li>연간 구독: <Pending>[연 요금]</Pending> (부가세 포함), 매년 같은 날 결제. 내용은 월간 구독과 같음.</li>
+          {products.map((product) => (
+            <li key={product.productId}>
+              {product.productName}: {formatPrice(product.price)} (부가세 포함), {formatCycle(product.periodMonths)} 같은 날
+              결제. 페르소나 {product.personaLimit ?? personaLimit}개.
+            </li>
+          ))}
         </ul>
         <h3>제2조 (결제와 자동 갱신)</h3>
         <ol>
-          <li>결제는 <Pending>[결제대행사]</Pending>를 통해 이루어지며, 운영자는 카드번호를 저장하지 않습니다.</li>
+          <li>결제는 토스페이먼츠를 통해 이루어지며, 운영자는 카드번호를 저장하지 않습니다.</li>
           <li>구독은 해지하지 않으면 결제 주기마다 자동으로 갱신되고 같은 금액이 결제됩니다.</li>
           <li>다음 결제일과 금액은 마이 › 구독·결제에서 언제든 확인할 수 있습니다.</li>
         </ol>

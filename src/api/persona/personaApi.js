@@ -39,6 +39,9 @@ export async function updateDraftPersona(personaId, body) {
  */
 export function personaErrorMessage(error) {
   if (!isAxiosError(error)) return "저장하지 못했어요. 다시 시도해 주세요.";
+  if (isPersonaLimitError(error)) {
+    return "만들 수 있는 페르소나 수를 모두 썼어요. 구독 관리에서 이용 중인 상품을 확인해 주세요.";
+  }
   switch (error.response?.status) {
     case 400:
       return "입력 내용을 확인해 주세요.";
@@ -47,6 +50,11 @@ export function personaErrorMessage(error) {
     default:
       return "서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.";
   }
+}
+
+/** 구독 상태에 따른 페르소나 한도(무료 3개·구독 5개)를 넘었는지. 생성(POST /personas)과 저장 완료(activate)에서 409로 온다. */
+export function isPersonaLimitError(error) {
+  return isAxiosError(error) && error.response?.data?.code === "PERSONA_LIMIT_EXCEEDED";
 }
 
 /** 마이 설정에서 내 페르소나 개수를 보여준다. 응답이 이상하면 null. */

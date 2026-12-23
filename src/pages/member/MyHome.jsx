@@ -4,19 +4,19 @@ import { getPersonas } from "../../api/chat/chatApi.js";
 import { getProfile } from "../../api/member/memberApi.js";
 import { formatBirthdayCountdown } from "../../utils/member/formatBirthdayCountdown.js";
 import { formatDaysTogether } from "../../utils/member/formatDaysTogether.js";
+import useMySubscription from "../../hooks/subscription/useMySubscription.js";
 import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
 import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
 import styles from "./MyHome.module.css";
 
-// 무료는 3칸까지 쓰고, 나머지 2칸은 유료 칸이라 잠가 보여준다.
-const FREE_SLOT_COUNT = 3;
+// 줄에는 5칸을 놓는다. 구독 상태의 한도(무료 3·구독 5)까지 쓰고, 나머지 칸은 유료 칸이라 잠가 보여준다.
 const TOTAL_SLOT_COUNT = 5;
 
-// 페르소나 줄의 5칸을 만든다. 페르소나 → (자리가 남으면) 만들기 칸 → 잠긴 칸 순서다.
-const buildSlots = (personas) => {
+// 페르소나 줄의 5칸을 만든다. 페르소나 → (한도가 남으면) 만들기 칸 → 빈 칸 → 잠긴 칸 순서다.
+const buildSlots = (personas, limit) => {
   const slots = personas.slice(0, TOTAL_SLOT_COUNT).map((persona) => ({ type: "persona", persona }));
-  if (slots.length < FREE_SLOT_COUNT) slots.push({ type: "create" });
-  while (slots.length < FREE_SLOT_COUNT) slots.push({ type: "empty" });
+  if (slots.length < limit) slots.push({ type: "create" });
+  while (slots.length < limit) slots.push({ type: "empty" });
   while (slots.length < TOTAL_SLOT_COUNT) slots.push({ type: "locked" });
   return slots;
 };
@@ -57,6 +57,7 @@ function PersonaSlot({ slot, index }) {
  * 와이어프레임의 새 메시지 배지는 알림 기능이 없어서 뺐다.
  */
 export default function MyHome() {
+  const { personaLimit } = useMySubscription();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [personas, setPersonas] = useState(null);
@@ -112,7 +113,7 @@ export default function MyHome() {
           <div className={styles.greeting}>
             <h1 className={styles.title}>오늘의 나, {profile.nickname}</h1>
             <p className={styles.subtitle}>
-              나의 페르소나 {personas.length} / {FREE_SLOT_COUNT} · 가운데를 누르면 내 정보
+              나의 페르소나 {personas.length} / {personaLimit} · 가운데를 누르면 내 정보
             </p>
           </div>
           <div className={styles.stage}>
@@ -129,7 +130,7 @@ export default function MyHome() {
             </button>
           </div>
           <ul className={styles.slots} aria-label="나의 페르소나">
-            {buildSlots(personas).map((slot, index) => (
+            {buildSlots(personas, personaLimit).map((slot, index) => (
               <li key={slot.type === "persona" ? slot.persona.personaId : `${slot.type}-${index}`}>
                 <PersonaSlot slot={slot} index={index} />
               </li>
