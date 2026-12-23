@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { authErrorMessage, checkEmailAvailability, signup } from "../../api/auth/authApi.js";
+import { authErrorMessage, signup } from "../../api/auth/authApi.js";
+import useEmailVerification from "../../hooks/auth/useEmailVerification.js";
 import styles from "./Signup.module.css";
 
 const REQUIRED_FIELD_MESSAGES = {
@@ -21,6 +22,10 @@ function invalidFieldMessage(input) {
   return undefined;
 }
 
+function formatTime(seconds) {
+  return [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, "0")).join(":");
+}
+
 // MAJU Signup 화면
 export default function Signup() {
   const navigate = useNavigate();
@@ -28,9 +33,9 @@ export default function Signup() {
   const consents = state?.signupConsents;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [emailAvailable, setEmailAvailable] = useState(false);
-  const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  const verification = useEmailVerification();
+  const { isVerified, hasCode, pending, resendSeconds } = verification;
+  const busy = Boolean(pending) || isSubmitting;
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [invalidField, setInvalidField] = useState({ name: "", message: "" });
 
@@ -40,8 +45,7 @@ export default function Signup() {
     if (!email.validity.valid) {
       event.preventDefault();
       if (event.target === email) {
-        setEmailAvailable(false);
-        setEmailError(email.validity.valueMissing
+        verification.reset(email.validity.valueMissing
           ? "이메일을 입력해 주세요."
           : "올바른 이메일 주소를 입력해 주세요.");
         email.focus();
@@ -67,34 +71,34 @@ export default function Signup() {
     if (event.target.name === "passwordConfirmation") setPasswordMismatch(false);
   }
 
-  async function handleCheckEmail(event) {
-    if (isCheckingEmail || isSubmitting) return;
-
+  function handleEmailAction(event) {
     const input = event.currentTarget.form.elements.namedItem("email");
-    if (!input.checkValidity()) return;
-
-    const email = input.value.trim();
-    setEmailError("");
-    setEmailAvailable(false);
-    setIsCheckingEmail(true);
-    try {
-      const available = await checkEmailAvailability(email);
-      if (input.value.trim() !== email) return;
-      if (available) setEmailAvailable(true);
-      else setEmailError("이미 사용 중인 이메일입니다.");
-    } catch (error) {
-      if (input.value.trim() === email) setEmailError(authErrorMessage(error));
-    } finally {
-      setIsCheckingEmail(false);
+    setError("");
+    if (isVerified) {
+      verification.reset();
+      input.focus();
+      return;
     }
+    if (input.checkValidity()) verification.run("send", input.value.trim());
+  }
+
+  function handleConfirm(event) {
+    const email = event.currentTarget.form.elements.namedItem("email").value.trim();
+    verification.run("confirm", email);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (isSubmitting || isCheckingEmail) return;
+    if (busy) return;
 
     const form = event.currentTarget;
     const fields = new FormData(form);
+    const email = fields.get("email").trim();
+    const verificationToken = verification.tokenFor(email);
+    if (!verificationToken) {
+      verification.reset("이메일을 먼저 인증해 주세요.");
+      return;
+    }
     const password = fields.get("password");
     if (password !== fields.get("passwordConfirmation")) {
       const confirmation = form.elements.namedItem("passwordConfirmation");
@@ -117,10 +121,16 @@ export default function Signup() {
     setIsSubmitting(true);
     setError("");
     try {
-      await signup({ email: fields.get("email").trim(), password, nickname });
+      await signup({ email, password, nickname, verificationToken });
       navigate("/signup-done", { replace: true, state: { signupCompleted: true } });
     } catch (error) {
-      setError(authErrorMessage(error));
+      const reason = error.response?.data?.code;
+      if (["INVALID_VERIFICATION_TOKEN", "VERIFICATION_TOKEN_EXPIRED", "DUPLICATE_EMAIL"].includes(reason)) {
+        verification.reset(authErrorMessage(error));
+        form.elements.namedItem("email").focus();
+      } else {
+        setError(authErrorMessage(error));
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -131,7 +141,7 @@ export default function Signup() {
   }
 
   return (
-    <div className="phone">
+    <div className={`phone ${styles.signupPhone}`}>
       <form className={styles.screen} onSubmit={handleSubmit} onInvalid={handleInvalid}>
         <div className={styles.header}>
           <Link
@@ -164,39 +174,68 @@ export default function Signup() {
           <div className={styles.field}>
             <span className={styles.fieldHeading}>
               <label htmlFor="signup-email">이메일 *</label>
-              {emailError && (
-                <span id="signup-email-status" role="alert" className={styles.formError}>
-                  {emailError}
-                </span>
-              )}
-              {emailAvailable && (
+              {isVerified && (
                 <span id="signup-email-status" role="status" className={styles.emailAvailable}>
-                  사용할 수 있는 이메일입니다.
+                  ✓ 이메일 인증 완료
                 </span>
               )}
             </span>
             <div className={styles.emailRow}>
               <input
-                id="signup-email"
-                type="email"
-                name="email"
-                autoComplete="email"
-                maxLength={255}
-                required
-                placeholder="사용할 이메일 주소"
-                className={styles.input}
-                aria-invalid={Boolean(emailError)}
-                aria-describedby={emailError || emailAvailable ? "signup-email-status" : undefined}
-                onChange={() => {
-                  setEmailError("");
-                  setEmailAvailable(false);
+                id="signup-email" type="email" name="email" autoComplete="email" maxLength={255}
+                required readOnly={isVerified || isSubmitting}
+                placeholder="사용할 이메일 주소" className={styles.input}
+                aria-invalid={Boolean(verification.error && !hasCode)}
+                aria-describedby={isVerified || (verification.error && !hasCode) ? "signup-email-status" : undefined}
+                onChange={(event) => {
+                  verification.reset("", event.target.value);
+                  setError("");
                 }}
               />
               <button type="button" className={styles.checkEmailButton}
-                disabled={isCheckingEmail || isSubmitting} onClick={handleCheckEmail}>
-                {isCheckingEmail ? "확인 중…" : "중복 확인"}
+                disabled={busy || resendSeconds > 0} onClick={handleEmailAction}>
+                {isVerified ? "변경" : pending === "send" ? "발송 중…"
+                  : resendSeconds > 0 ? `${hasCode ? "재발송" : "대기"} ${formatTime(resendSeconds)}`
+                  : hasCode ? "재발송" : "인증번호 받기"}
               </button>
             </div>
+            {hasCode && (
+              <>
+                <label htmlFor="signup-code" className={styles.codeLabel}>인증번호 *</label>
+                <div className={styles.emailRow}>
+                  <div className={styles.codeBox}>
+                    <input
+                      id="signup-code" type="text" inputMode="numeric" autoComplete="one-time-code"
+                      className={styles.input} value={verification.code} placeholder="숫자 6자리"
+                      readOnly={busy} aria-describedby="signup-email-status"
+                      onChange={(event) => verification.changeCode(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          if (!busy) handleConfirm(event);
+                        }
+                      }}
+                    />
+                    <span className={styles.timer} role="timer" aria-label="인증번호 남은 시간">
+                      {formatTime(verification.seconds)}
+                    </span>
+                  </div>
+                  <button type="button" className={styles.confirmButton} onClick={handleConfirm}
+                    disabled={busy || verification.code.length !== 6}>
+                    {pending === "confirm" ? "확인 중…" : "인증 확인"}
+                  </button>
+                </div>
+              </>
+            )}
+            {verification.error ? (
+              <span id="signup-email-status" role="alert" className={styles.formError}>
+                {verification.error}
+              </span>
+            ) : hasCode && (
+              <span id="signup-email-status" role="status" className={styles.codeHint}>
+                이메일로 보낸 인증번호를 입력해 주세요.
+              </span>
+            )}
           </div>
           <label className={styles.field}>
             <span className={styles.fieldHeading}>
@@ -263,7 +302,7 @@ export default function Signup() {
             <Link to="/signup/terms" state={{ signupConsents: consents }} className={styles.cancelButton}>
               취소
             </Link>
-            <button type="submit" disabled={isSubmitting || isCheckingEmail} className={styles.signupButton}>
+            <button type="submit" disabled={busy || !isVerified} className={styles.signupButton}>
               {isSubmitting ? "가입 중…" : "가입하기"}
             </button>
           </div>

@@ -8,19 +8,35 @@ import {
   SHARED_LOGIN_LOCK,
 } from "../authInterceptor.js";
 
-/**
- * 여기서 하는 작업은 auth에 관련된 작업
- * 이메일 중복확인을 요청, 로그인, 회원가입
- */
-
 export function hasActiveSession() {
   return Boolean(getAccessToken());
 }
 
-export async function checkEmailAvailability(email) {
-  const { data } = await apiClient.post("/auth/email-availability", { email }, { skipAuth: true });
-  if (typeof data?.available !== "boolean") throw new Error("Invalid email availability response");
-  return data.available;
+const VERIFICATION_PATH = "/auth/email-verifications";
+
+export async function requestEmailCode(email, signal) {
+  const { data } = await apiClient.post(VERIFICATION_PATH, { email }, {
+    skipAuth: true, signal, timeout: 30000,
+  });
+  if (!data?.verificationId || typeof data.verificationId !== "string" ||
+      !Number.isSafeInteger(data.expiresInSeconds) || data.expiresInSeconds <= 0 ||
+      !Number.isSafeInteger(data.resendAfterSeconds) || data.resendAfterSeconds < 0) {
+    throw new Error("Invalid verification response");
+  }
+  return data;
+}
+
+export async function confirmEmailCode(email, verificationId, verificationCode, signal) {
+  const { data } = await apiClient.post(
+    VERIFICATION_PATH + "/confirm",
+    { email, verificationId, verificationCode },
+    { skipAuth: true, signal },
+  );
+  if (typeof data?.verificationToken !== "string" || !data.verificationToken ||
+      !Number.isSafeInteger(data.expiresInSeconds) || data.expiresInSeconds <= 0) {
+    throw new Error("Invalid confirmation response");
+  }
+  return data;
 }
 
 // customError
@@ -66,10 +82,10 @@ export async function login({ id, password }, remember) {
   return locks.request(SHARED_LOGIN_LOCK, { mode: "exclusive" }, performLogin);
 }
 
-export async function signup({ email, password, nickname }) {
+export async function signup({ email, password, nickname, verificationToken }) {
   const { status } = await apiClient.post(
     "/auth/signup",
-    { email, password, nickname },
+    { email, password, nickname, verificationToken },
     { skipAuth: true },
   );
   if (status !== 201) throw new Error("Invalid signup response");
@@ -80,6 +96,19 @@ export function authErrorMessage(error) {
     return "현재 브라우저에서는 로그인 상태 유지를 사용할 수 없어요. 체크를 해제하고 다시 시도해 주세요.";
   }
   if (!isAxiosError(error)) return "인증 처리 중 문제가 발생했어요. 다시 시도해 주세요.";
+  switch (error.response?.data?.code) {
+    case "INVALID_VERIFICATION_CODE":
+      return "인증번호가 일치하지 않아요. 다시 입력해 주세요.";
+    case "VERIFICATION_EXPIRED":
+      return "인증번호를 다시 받아 주세요.";
+    case "INVALID_VERIFICATION_TOKEN":
+    case "VERIFICATION_TOKEN_EXPIRED":
+      return "이메일을 다시 인증해 주세요.";
+    case "VERIFICATION_RATE_LIMITED":
+      return "요청이 많아요. 잠시 후 다시 시도해 주세요.";
+    case "VERIFICATION_UNAVAILABLE":
+      return "인증 서비스에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.";
+  }
   switch (error.response?.status) {
     case 400:
       return "입력 형식을 확인해 주세요.";
