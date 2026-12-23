@@ -36,6 +36,8 @@ import MyLeave from "./pages/member/MyLeave.jsx";
 import MySubscription from "./pages/subscription/MySubscription.jsx";
 import PaymentHistory from "./pages/subscription/PaymentHistory.jsx";
 import PersonaPick from "./pages/subscription/PersonaPick.jsx";
+import BillingSuccess from "./pages/subscription/BillingSuccess.jsx";
+import BillingFail from "./pages/subscription/BillingFail.jsx";
 import MySettings from "./pages/member/MySettings.jsx";
 import MajuHome from "./pages/chat/MajuHome.jsx";
 import Welcome from "./pages/welcome/Welcome.jsx";
@@ -96,6 +98,9 @@ export default function App() {
           <Route path="/my/subscription" element={<MySubscription />} />
           <Route path="/my/subscription/history" element={<PaymentHistory />} />
           <Route path="/my/subscription/personas" element={<PersonaPick />} />
+          {/* 토스 카드 등록창이 끝나면 돌아오는 주소. 성공 화면에서 실제로 결제한다. */}
+          <Route path="/my/subscription/billing/success" element={<BillingSuccess />} />
+          <Route path="/my/subscription/billing/fail" element={<BillingFail />} />
           <Route path="/my/profile" element={<MySettings />} />
           <Route path="/my/profile/edit" element={<MySettings />} />
           <Route path="/personas/new/start" element={<PersonaCreateStart />} />
