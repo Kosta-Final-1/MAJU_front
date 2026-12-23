@@ -28,6 +28,8 @@ export const PAGE_TITLES = [
   ["/my/subscription", "구독 관리"],
   ["/my/subscription/history", "결제 내역"],
   ["/my/subscription/personas", "페르소나 고르기"],
+  ["/my/subscription/billing/success", "결제"],
+  ["/my/subscription/billing/fail", "결제"],
   ["/my/profile", "내 정보"],
   ["/my/profile/edit", "내 정보 수정"],
   ["/personas/new/start", "페르소나 만들기 시작"],

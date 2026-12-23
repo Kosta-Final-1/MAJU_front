@@ -11,6 +11,10 @@ import useLatestDraft from "../../hooks/persona/useLatestDraft.js";
 import usePersonaBasicInfo from "../../hooks/persona/usePersonaBasicInfo.js";
 import PhotoPicker from "../../components/image/PhotoPicker.jsx";
 import styles from "./PersonaBasicInfo.module.css";
+import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
+
+// 페르소나 한도를 넘었을 때 실패 문구 끝에 붙이는 링크
+const SUBSCRIPTION_LINK = { to: SUBSCRIPTION_PATH, label: "구독 관리로" };
 
 const TOTAL_STEPS = 5;
 const CURRENT_STEP = 1;
@@ -87,6 +91,7 @@ export default function PersonaBasicInfo() {
           />
           <StepFooter
             submitError={saveState.submitError}
+            errorLink={saveState.isLimitReached ? SUBSCRIPTION_LINK : null}
             isSubmitting={saveState.isSubmitting}
             onBack={handleBack}
           />

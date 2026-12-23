@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { activateDraftPersona, personaErrorMessage } from "../../api/persona/personaApi.js";
+import { activateDraftPersona, isPersonaLimitError, personaErrorMessage } from "../../api/persona/personaApi.js";
 
 /**
  * 초안을 최종 저장하고 생성 완료 화면으로 간다. "저장하고 마주하기" 버튼에서 쓴다.
@@ -10,6 +10,8 @@ export default function useActivateDraft(personaId) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  // 페르소나 한도를 넘었는지. 실패 문구 옆에 구독 관리로 가는 링크를 붙일 때 쓴다.
+  const [isLimitReached, setIsLimitReached] = useState(false);
   // 아주 빠르게 두 번 눌러도 한 번만 저장하도록 즉시 바뀌는 ref로 막는다.
   const submittingRef = useRef(false);
 
@@ -18,6 +20,7 @@ export default function useActivateDraft(personaId) {
     submittingRef.current = true;
     setIsSubmitting(true);
     setSubmitError("");
+    setIsLimitReached(false);
     try {
       await activateDraftPersona(personaId);
       navigate(`/personas/${personaId}/created`, { replace: true });
@@ -25,8 +28,9 @@ export default function useActivateDraft(personaId) {
       submittingRef.current = false;
       setIsSubmitting(false);
       setSubmitError(personaErrorMessage(error));
+      setIsLimitReached(isPersonaLimitError(error));
     }
   };
 
-  return { isSubmitting, submitError, submit };
+  return { isSubmitting, submitError, isLimitReached, submit };
 }

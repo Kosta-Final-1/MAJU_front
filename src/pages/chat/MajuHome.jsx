@@ -8,19 +8,21 @@ import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import PersonaPortrait from "../../components/image/PersonaPortrait.jsx";
 import { chatError } from "../../utils/chat/chatFormat.js";
 import { PREVIEW_PERSONAS } from "../../utils/chat/chatPreview.js";
+import useMySubscription from "../../hooks/subscription/useMySubscription.js";
 import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
 import styles from "./MajuHome.module.css";
 
 // 새로 만들기는 카톡 대화가 있는지 묻는 만들기 시작 화면부터 간다.
 const NEW_PERSONA_PATH = "/personas/new/start";
-// 구독 등급 API가 없어서 모두 무료 회원(3칸)으로 본다. 원 궤도에는 유료 칸까지 5칸을 놓는다.
-const FREE_SLOT_COUNT = 3;
+// 원 궤도에는 유료 칸까지 5칸을 놓는다. 쓸 수 있는 칸 수는 구독 상태의 한도(무료 3·구독 5)다.
 const TOTAL_SLOT_COUNT = 5;
+// 미리보기(/dev/maju)는 API를 부르지 않아서 무료 회원으로 보여 준다.
+const PREVIEW_LIMIT = 3;
 
-/** 원 궤도에 놓을 칸. 페르소나 다음에 무료 칸이 남으면 "+" 칸 하나, 나머지는 잠긴 칸(null)으로 채운다. */
-const buildSlots = (personas) => {
+/** 원 궤도에 놓을 칸. 페르소나 다음에 한도가 남으면 "+" 칸 하나, 나머지는 잠긴 칸(null)으로 채운다. */
+const buildSlots = (personas, limit) => {
   const slots = [...personas];
-  if (personas.length < FREE_SLOT_COUNT) slots.push({ isCreate: true, personaId: "create" });
+  if (personas.length < limit) slots.push({ isCreate: true, personaId: "create" });
   while (slots.length < TOTAL_SLOT_COUNT) slots.push(null);
   return slots;
 };
@@ -29,6 +31,9 @@ const buildSlots = (personas) => {
 export default function MajuHome({ isPreview = false }) {
   const navigate = useNavigate();
   const isSignedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
+  const subscriptionState = useMySubscription(!isPreview && isSignedIn);
+  const personaLimit = isPreview ? PREVIEW_LIMIT : subscriptionState.personaLimit;
+  const isPaid = !isPreview && subscriptionState.isPaid;
   const [personas, setPersonas] = useState(isPreview ? PREVIEW_PERSONAS : []);
   const [index, setIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(!isPreview);
@@ -40,14 +45,14 @@ export default function MajuHome({ isPreview = false }) {
   // 첫 페르소나 안내 팝업(E01)을 "나중에"로 닫았는지.
   const [isFirstGuideClosed, setIsFirstGuideClosed] = useState(false);
   // 만들기 화면으로 간다. 미리보기(/dev/maju)는 실제 API를 쓰지 않는 화면이라 이동하지 않는다.
-  // 생성 한도 팝업(E02)을 열었는지. 무료 칸(3개)을 다 쓰고 "만들기"를 누르면 연다.
+  // 생성 한도 팝업(E02)을 열었는지. 한도(무료 3·구독 5)를 다 쓰고 "만들기"를 누르면 연다.
   const [isLimitOpen, setIsLimitOpen] = useState(false);
   const goToCreate = () => {
     if (isPreview) {
       setError("미리보기에서는 페르소나를 만들 수 없어요.");
       return;
     }
-    if (personas.length >= FREE_SLOT_COUNT) {
+    if (personas.length >= personaLimit) {
       setIsLimitOpen(true);
       return;
     }
@@ -88,7 +93,7 @@ export default function MajuHome({ isPreview = false }) {
   }, [isPreview, isSignedIn, attempt]);
   useEffect(() => () => enterRequest.current?.abort(), []);
 
-  const slots = buildSlots(isPreview ? personas.slice(0, 2) : personas);
+  const slots = buildSlots(isPreview ? personas.slice(0, 2) : personas, personaLimit);
   // 목록을 잘 받았는데 완성된 페르소나가 없으면 첫 페르소나 안내를 띄운다(미리보기 제외).
   const isFirstGuideOpen = !isPreview && isSignedIn && !isLoading && !hasLoadError
     && personas.length === 0 && !isFirstGuideClosed;
@@ -125,7 +130,7 @@ export default function MajuHome({ isPreview = false }) {
       <header className={styles.header}>
         <div className={styles.brand}><img src="/img/logo_color.svg" alt="" /><span>Maju</span></div>
         <h1>오늘, 누구와 마주할까요?</h1>
-        <p>무료 {Math.min(isPreview ? 2 : personas.length, FREE_SLOT_COUNT)} / {FREE_SLOT_COUNT} · 가운데를 누르면 바로 대화해요</p>
+        <p>{isPaid ? "구독" : "무료"} {Math.min(isPreview ? 2 : personas.length, personaLimit)} / {personaLimit} · 가운데를 누르면 바로 대화해요</p>
         {isPreview && <small className={styles.preview}>미리보기 · 예시 데이터</small>}
       </header>
       {!isPreview && !isSignedIn ? (
@@ -261,9 +266,11 @@ export default function MajuHome({ isPreview = false }) {
       {isLimitOpen && (
         <ConfirmDialog
           title="더 만들 수 없어요"
-          message={`무료로는 페르소나를 ${FREE_SLOT_COUNT}개까지 만들 수 있어요. 지금 ${personas.length} / ${FREE_SLOT_COUNT}개예요. 유료로 바꾸면 ${TOTAL_SLOT_COUNT}개까지 만들 수 있어요.`}
+          message={isPaid
+            ? `구독으로 만들 수 있는 페르소나 ${personaLimit}개를 모두 썼어요.`
+            : `무료로는 페르소나를 ${personaLimit}개까지 만들 수 있어요. 지금 ${personas.length} / ${personaLimit}개예요. 유료로 바꾸면 ${TOTAL_SLOT_COUNT}개까지 만들 수 있어요.`}
           cancelLabel="돌아가기"
-          confirmLabel="구독 안내 보기"
+          confirmLabel={isPaid ? "구독 관리 보기" : "구독 안내 보기"}
           onCancel={() => setIsLimitOpen(false)}
           onConfirm={() => navigate(SUBSCRIPTION_PATH)}
         />

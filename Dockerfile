@@ -30,6 +30,9 @@ ENV VITE_FIREBASE_API_KEY=${VITE_FIREBASE_API_KEY} \
     VITE_FIREBASE_MESSAGING_SENDER_ID=${VITE_FIREBASE_MESSAGING_SENDER_ID} \
     VITE_FIREBASE_APP_ID=${VITE_FIREBASE_APP_ID} \
     VITE_FIREBASE_VAPID_KEY=${VITE_FIREBASE_VAPID_KEY}
+# 토스페이먼츠 클라이언트 키(API 개별 연동 키 test_ck_/live_ck_). 브라우저에 공개되는 키라 Variables로 넘긴다.
+ARG VITE_TOSS_CLIENT_KEY
+ENV VITE_TOSS_CLIENT_KEY=${VITE_TOSS_CLIENT_KEY}
 RUN npm run build
 
 # 2) 실행 단계: Node와 소스 코드는 버리고 Nginx와 빌드 결과만 담아 이미지를 작게 만든다.
