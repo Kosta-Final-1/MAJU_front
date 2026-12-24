@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { prepareSubscription, subscriptionErrorCode } from "../../api/subscription/subscriptionApi.js";
 import BillingTermsSheet from "../../components/subscription/BillingTermsSheet.jsx";
@@ -66,6 +67,9 @@ export default function MySubscription() {
     setIsPaying(true);
     try {
       const { customerKey } = await prepareSubscription(plan.productId);
+      // 약관 창은 showModal()로 브라우저 최상위 층에 떠서 z-index로도 토스 결제창이 그 위로 올라가지 못한다.
+      // 토스 창을 띄우기 전에 약관 창을 확실히 닫는다(flushSync: 닫힌 화면을 먼저 그린 뒤 다음 줄로 간다).
+      flushSync(closeSheet);
       await requestCardRegistration({ customerKey, productId: plan.productId });
     } catch (error) {
       // 사용자가 카드 등록창을 닫으면 토스가 오류를 던질 수 있다. 결제는 되지 않았으니 다시 누를 수 있게 둔다.
