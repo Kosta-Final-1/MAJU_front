@@ -55,7 +55,7 @@ export default function PersonaSettingsKakao() {
   const detail = usePersonaDetail(personaId);
   const importState = useKakaoImport();
   const saveState = useSavePersonaSettings(personaId);
-  const { step, result, error, isBusy } = importState;
+  const { step, jobId, result, error, isBusy } = importState;
   const goSettings = () => navigate(`/personas/${personaId}/settings`, { replace: true });
   // 뒤로가기는 한 단계씩 돌아가고, 첫 단계에서만 설정 홈으로 간다.
   const handleBack = () => {
@@ -65,11 +65,13 @@ export default function PersonaSettingsKakao() {
   };
 
   // 찾은 성격·말투로 바꿔 저장한다. 말투 메모는 사용자가 직접 쓴 것이라 그대로 둔다.
+  // 분석 번호도 함께 보내서 채팅에서 말투 요약과 자주 쓰는 표현을 쓰게 한다.
   const handleApply = () => {
     const { memo } = splitSpeechStyle(detail.persona.speechStyle);
     saveState.submit({
       personalityDescription: (result.personalityKeywords ?? []).join(CHIP_SEPARATOR),
       speechStyle: joinSpeechStyle({ speechStyles: result.speechStyleKeywords ?? [], memo }),
+      analysisJobId: jobId,
     });
   };
 
