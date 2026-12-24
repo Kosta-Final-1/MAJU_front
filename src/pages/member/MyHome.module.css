@@ -2,8 +2,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: min(100%, 390px);
-  min-height: min(100dvh, 844px);
+  width: var(--screen-w);
+  min-height: min(100dvh, var(--screen-h));
   background: #f6f4f0;
   color: #2a364f;
 }

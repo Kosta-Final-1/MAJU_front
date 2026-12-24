@@ -1,6 +1,6 @@
 .page {
-  width: min(100vw, 24.375rem);
-  height: min(100dvh, 52.75rem);
+  width: min(100vw, var(--screen-w));
+  height: min(100dvh, var(--screen-h));
   min-height: min(100dvh, 38rem);
   box-sizing: border-box;
   display: flex;
@@ -202,7 +202,7 @@
   cursor: wait;
   opacity: 0.55;
 }
-@media (max-width: 430px) { .page { width: 100%; height: 100dvh; box-shadow: none; } }
+@media (max-width: 500px) { .page { width: 100%; height: 100dvh; box-shadow: none; } }
 @media (max-height: 700px) { .carousel { top: 30%; } .persona { top: 70%; } }
 
 .dragHint, .preview {

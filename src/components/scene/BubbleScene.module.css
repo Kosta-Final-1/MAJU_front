@@ -1,0 +1,31 @@
+.room {
+  flex: 1 1 0;
+  min-height: 72px;
+}
+
+.host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.24, 1), filter 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.host canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+:has(> .room):has(input:not([type="checkbox"]):focus) .host {
+  transform: translateY(-22px) scale(1.09);
+  filter: blur(16px);
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .host {
+    transition: none;
+  }
+}

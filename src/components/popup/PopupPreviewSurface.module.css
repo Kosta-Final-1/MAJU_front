@@ -1,6 +1,6 @@
 .surface {
-  width: min(100vw, 24.375rem);
-  height: min(100dvh, 52.75rem);
+  width: min(100vw, var(--screen-w));
+  height: min(100dvh, var(--screen-h));
   position: relative;
   box-sizing: border-box;
   overflow-y: auto;

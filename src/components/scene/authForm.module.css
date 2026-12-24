@@ -1,0 +1,148 @@
+/* 로그인과 회원가입이 함께 쓰는 입력 화면 모양. composes로 가져다 쓴다. */
+.screen {
+  composes: night from "./night.module.css";
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden auto;
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 60px;
+}
+
+.backLink {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.backLink svg {
+  stroke: #eef3ff;
+}
+
+.headerTitle {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.content {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0 1.25rem;
+}
+
+.title {
+  font-size: clamp(1.3125rem, 6.4vw, 1.5625rem);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.description {
+  margin: 0.25rem 0 0.5rem;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+}
+
+/* 라벨과 안내 문구를 한 줄에 둔다. 길면 다음 줄로 넘긴다. */
+.fieldHeading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin: 0 0.375rem;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.875rem;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 1.25rem;
+  border: 1px solid rgba(178, 205, 255, 0.22);
+  border-radius: 25px;
+  outline: 0;
+  background: rgba(140, 180, 255, 0.12);
+  color: #eef3ff;
+  caret-color: #ff9a80;
+  font-size: 1rem;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.input::placeholder {
+  color: rgba(222, 232, 255, 0.58);
+  opacity: 1;
+}
+
+.input:focus {
+  border-color: rgba(178, 212, 255, 0.85);
+  background: rgba(140, 180, 255, 0.19);
+  box-shadow: 0 0 0 4px rgba(120, 176, 255, 0.18);
+}
+
+.input[aria-invalid="true"] {
+  border-color: #ff9db0;
+}
+
+.input:read-only {
+  opacity: 0.75;
+}
+
+/* 자동 완성된 칸이 하얗게 바뀌지 않게 한다. */
+.input:-webkit-autofill {
+  -webkit-text-fill-color: #eef3ff;
+  transition: background-color 99999s;
+}
+
+.formError {
+  color: #ffb3c1;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.footer {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.875rem 1.25rem 1.75rem;
+}
+
+.submit {
+  composes: primary from "./night.module.css";
+}
+
+.screen:invalid .submit,
+.submit:disabled {
+  opacity: 0.6;
+}
+
+.submit:disabled {
+  cursor: default;
+}

@@ -1,7 +1,7 @@
 /* 다른 화면과 같은 폰 화면 틀 크기를 쓴다. */
 .page {
-  width: 390px;
-  min-height: 844px;
+  width: var(--screen-w);
+  min-height: var(--screen-h);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

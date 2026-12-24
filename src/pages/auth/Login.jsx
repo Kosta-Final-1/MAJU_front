@@ -8,6 +8,7 @@ import {
   LoginSessionChangedError,
 } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
+import BubbleScene from "../../components/scene/BubbleScene.jsx";
 import styles from "./Login.module.css";
 
 // MAJU Login 화면
@@ -112,6 +113,7 @@ export default function Login() {
           </Link>
           <div className={styles.headerTitle}>로그인</div>
         </div>
+        <BubbleScene who={-1} size={1.05} />
 
         <div className={styles.content}>
           <div>

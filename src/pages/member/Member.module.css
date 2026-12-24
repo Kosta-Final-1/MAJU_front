@@ -2,8 +2,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: min(100%, 390px);
-  height: min(100dvh, 844px);
+  width: var(--screen-w);
+  height: min(100dvh, var(--screen-h));
   overflow: hidden;
   background: #f3f1ed;
   color: #2a364f;

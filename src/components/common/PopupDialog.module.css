@@ -24,7 +24,7 @@
   margin: auto;
 }
 .sheet {
-  width: min(100vw, 24.375rem);
+  width: min(100vw, var(--screen-w));
   max-width: none;
   max-height: 88dvh;
   inset: auto 0 0;
@@ -32,8 +32,8 @@
   border-radius: 1.75rem 1.75rem 0 0;
 }
 .fullscreen {
-  width: min(100vw, 24.375rem);
-  height: min(100dvh, 52.75rem);
+  width: min(100vw, var(--screen-w));
+  height: min(100dvh, var(--screen-h));
   max-width: none;
   max-height: none;
   margin: auto;
@@ -106,7 +106,7 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-@media (min-width: 431px) and (min-height: 845px) {
+@media (min-width: 501px) and (min-height: 845px) {
   .sheet {
     bottom: calc((100dvh - 52.75rem) / 2);
   }

@@ -1,0 +1,58 @@
+/* 시작·로그인 화면이 함께 쓰는 밤하늘 색과 버튼. 각 화면의 CSS에서 composes로 가져다 쓴다. */
+.night {
+  box-sizing: border-box;
+  color: #eef3ff;
+  word-break: keep-all;
+  background:
+    radial-gradient(circle at 12% 7%, rgba(190, 212, 255, 0.5) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 71% 5%, rgba(190, 212, 255, 0.35) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 88% 16%, rgba(190, 212, 255, 0.5) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 34% 21%, rgba(190, 212, 255, 0.3) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 6% 33%, rgba(190, 212, 255, 0.4) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 93% 41%, rgba(190, 212, 255, 0.35) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 18% 56%, rgba(190, 212, 255, 0.5) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 79% 63%, rgba(190, 212, 255, 0.3) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 47% 74%, rgba(190, 212, 255, 0.4) 0.5px, transparent 1.2px),
+    radial-gradient(120% 60% at 50% 34%, #02163a, #000d24 72%);
+}
+
+.primary,
+.secondary {
+  display: block;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 26px;
+  font-size: 1rem;
+  line-height: 52px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.25s ease;
+}
+
+.primary,
+.primary:hover {
+  background: #b7d5fb;
+  color: #06163a;
+  font-weight: 700;
+}
+
+.secondary,
+.secondary:hover {
+  border: 1px solid rgba(178, 212, 255, 0.35);
+  background: none;
+  color: #eef3ff;
+  line-height: 50px;
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(0.98);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid #cfe3ff;
+  outline-offset: 3px;
+}

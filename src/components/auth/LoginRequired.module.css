@@ -1,38 +1,36 @@
 .page {
-  box-sizing: border-box;
+  composes: night from "../scene/night.module.css";
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: min(100%, 390px);
-  min-height: min(100dvh, 844px);
-  padding: 2rem 1.25rem;
-  background: #f3f1ed;
-  color: #2a364f;
+  width: var(--screen-w);
+  min-height: min(100dvh, var(--screen-h));
+  padding: 1.25rem 1.25rem 1.75rem;
   text-align: center;
 }
 
 .page h1 {
-  font-size: 1.375rem;
+  margin: auto 0 0;
+  font-size: clamp(1.375rem, 7.2vw, 1.6875rem);
+  line-height: 1.4;
 }
 
 .page p {
-  margin: 0 0 1.5rem;
+  margin: 1.125rem 0 auto;
+  color: rgba(222, 232, 255, 0.76);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  text-wrap: balance;
 }
 
 .actions {
   display: grid;
-  gap: 0.75rem;
-  width: 100%;
+  gap: 0.625rem;
 }
 
-.actions a {
-  padding: 0.75rem 1.25rem;
-  border-radius: 0.875rem;
-  background: linear-gradient(90deg, #bed5eb, #ded0e9);
+.primary {
+  composes: primary from "../scene/night.module.css";
 }
 
-.actions a + a {
-  border: 1px solid #b8bec8;
-  background: transparent;
+.secondary {
+  composes: secondary from "../scene/night.module.css";
 }

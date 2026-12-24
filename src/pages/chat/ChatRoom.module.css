@@ -1,6 +1,6 @@
 .page {
-  width: min(100vw, 24.375rem);
-  height: min(100dvh, 52.75rem);
+  width: min(100vw, var(--screen-w));
+  height: min(100dvh, var(--screen-h));
   min-height: min(100dvh, 32rem);
   box-sizing: border-box;
   background: linear-gradient(160deg, #9ca89c, #c4c9d1 50%, #53615c);
@@ -298,7 +298,7 @@
   outline: 2px solid #d5d2ed;
   outline-offset: 3px;
 }
-@media (max-width: 430px) { .page { width: 100%; height: 100dvh; box-shadow: none; } }
+@media (max-width: 500px) { .page { width: 100%; height: 100dvh; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .messages { scroll-behavior: auto; } }
 /* 답장을 기다리는 동안 상대 쪽에 보이는 "쓰는 중" 말풍선 */
 .typing {
