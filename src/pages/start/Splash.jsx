@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { hasActiveSession } from "../../api/auth/authApi.js";
+import { subscribeToSession } from "../../api/authInterceptor.js";
 import startBubbleScene from "../../components/scene/bubbleScene.js";
 import Onboarding from "./Onboarding.jsx";
 import styles from "./Splash.module.css";
@@ -10,8 +12,10 @@ export default function Splash() {
   const hostRef = useRef(null);
   const sceneRef = useRef(null);
   const [isOpening, setIsOpening] = useState(false);
+  const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
-  // 화면을 누르면 거울 속으로 들어가고, 다 열리면 온보딩으로 넘어간다
+  // 화면을 누르면 거울 속으로 들어가고, 다 열리면 온보딩으로 넘어간다.
+  // 로그인한 사용자는 온보딩이 마주하기 화면으로 바로 보낸다.
   useEffect(() => {
     const scene = startBubbleScene(hostRef.current, {
       onOpen: () => setIsOpening(true),
@@ -29,7 +33,7 @@ export default function Splash() {
   return (
     <div className="phone">
       <div className={isOpening ? `${styles.screen} ${styles.opening}` : styles.screen}>
-        {isOpening && (
+        {isOpening && !isLoggedIn && (
           <div className={styles.next} inert>
             <Onboarding />
           </div>
@@ -37,7 +41,7 @@ export default function Splash() {
         <div ref={hostRef} className={styles.scene} aria-hidden="true"></div>
         <Link
           to="/onboarding"
-          aria-label="온보딩으로 넘어가기"
+          aria-label={isLoggedIn ? "마주하기로 넘어가기" : "온보딩으로 넘어가기"}
           className={styles.splashLink}
           onClick={handleEnter}
         >

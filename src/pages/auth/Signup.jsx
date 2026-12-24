@@ -123,7 +123,7 @@ export default function Signup() {
     setError("");
     try {
       await signup({ email, password, nickname, verificationToken });
-      navigate("/signup-done", { replace: true, state: { signupCompleted: true } });
+      navigate("/signup-done", { replace: true, state: { signupCompleted: true, nickname } });
     } catch (error) {
       const reason = error.response?.data?.code;
       if (["INVALID_VERIFICATION_TOKEN", "VERIFICATION_TOKEN_EXPIRED", "DUPLICATE_EMAIL"].includes(reason)) {

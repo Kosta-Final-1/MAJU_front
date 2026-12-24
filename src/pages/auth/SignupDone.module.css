@@ -90,10 +90,7 @@
 
 .word {
   display: inline-block;
-}
-
-.word + .word {
-  margin-left: 0.3em;
+  margin: 0 0.15em;
 }
 
 .letter {

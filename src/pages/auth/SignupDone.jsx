@@ -3,8 +3,6 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import startHeartScene from "../../components/scene/heartScene.js";
 import styles from "./SignupDone.module.css";
 
-const TITLE = "가입을 환영합니다.";
-
 const focusConfirmation = (link) => link?.focus();
 
 // 하트가 작게 떠올라 팡 튀고, 체크가 그려진다
@@ -24,6 +22,28 @@ function HeartScene() {
   );
 }
 
+// 제목을 한 글자씩 차례로 보여준다. 줄은 되도록 낱말 사이에서 바꾼다.
+function WelcomeTitle({ text }) {
+  const words = text.split(/\s+/).map((word) => [...word]);
+
+  return (
+    <h1 className={styles.title} aria-label={text}>
+      {words.map((letters, wordIndex) => {
+        const lettersBefore = words.slice(0, wordIndex).flat().length;
+        return (
+          <span key={wordIndex} className={styles.word} aria-hidden="true">
+            {letters.map((letter, index) => (
+              <span key={index} className={styles.letter} style={{ "--order": lettersBefore + index }}>
+                {letter}
+              </span>
+            ))}
+          </span>
+        );
+      })}
+    </h1>
+  );
+}
+
 // MAJU SignupDone 화면
 export default function SignupDone() {
   const { state } = useLocation();
@@ -35,17 +55,7 @@ export default function SignupDone() {
         <HeartScene />
         <div className={styles.copy}>
           <p className={styles.label}>회원가입 완료</p>
-          <h1 className={styles.title} aria-label={TITLE}>
-            {TITLE.split(" ").map((word, wordIndex) => (
-              <span key={word} className={styles.word} aria-hidden="true">
-                {[...word].map((letter, index) => (
-                  <span key={index} className={styles.letter} style={{ "--order": wordIndex * 3 + index }}>
-                    {letter}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </h1>
+          <WelcomeTitle text={state.nickname ? `${state.nickname}님 가입을 환영합니다.` : "가입을 환영합니다."} />
           <p className={styles.description}>
             이제 로그인하고
             <br />

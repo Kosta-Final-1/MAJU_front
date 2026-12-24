@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { hasActiveSession } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
 import BubbleScene from "../../components/scene/BubbleScene.jsx";
@@ -33,6 +33,9 @@ const FEATURES = [
 export default function Start() {
   const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
+  // 로그인한 사용자는 페르소나를 고르는 마주하기 화면으로 바로 보낸다
+  if (isLoggedIn) return <Navigate to="/maju" replace />;
+
   return (
     <div className="phone">
       <div className={styles.screen}>
@@ -55,15 +58,9 @@ export default function Start() {
           <div className={styles.disclaimer}>
             페르소나의 말은 AI가 만든 것으로, 실제 그 사람의 말이 아니에요.
           </div>
-          {isLoggedIn ? (
-            <Link to="/my" className={styles.startLink}>
-              마이페이지
-            </Link>
-          ) : (
-            <Link to="/login" state={{ fromApp: true }} className={styles.startLink}>
-              시작하기
-            </Link>
-          )}
+          <Link to="/login" state={{ fromApp: true }} className={styles.startLink}>
+            시작하기
+          </Link>
         </div>
       </div>
     </div>

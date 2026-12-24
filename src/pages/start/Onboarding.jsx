@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useSyncExternalStore } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { hasActiveSession } from "../../api/auth/authApi.js";
+import { subscribeToSession } from "../../api/authInterceptor.js";
 import ChatFlow from "../../components/scene/ChatFlow.jsx";
 import PhoneAlerts from "../../components/scene/PhoneAlerts.jsx";
 import styles from "./Onboarding.module.css";
@@ -9,6 +11,7 @@ export default function Onboarding() {
   // i = 지금 보고 있는 장 번호 (0, 1)
   const [i, setI] = useState(0);
   const [x0, setX0] = useState(null);
+  const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
   const go = (step) => setI(Math.max(0, Math.min(1, i + step)));
 
@@ -21,6 +24,9 @@ export default function Onboarding() {
     if (dx < -30) go(1);
     else if (dx > 30) go(-1);
   };
+
+  // 로그인한 사용자는 페르소나를 고르는 마주하기 화면으로 바로 보낸다
+  if (isLoggedIn) return <Navigate to="/maju" replace />;
 
   return (
     <div className="phone">
