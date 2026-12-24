@@ -4,112 +4,89 @@
 }
 
 .screen {
-  width: min(390px, 100vw);
-  height: min(844px, 100dvh);
-  box-sizing: border-box;
-  background: #f6f4f0;
-  display: flex;
-  flex-direction: column;
-  color: #2a364f;
-  position: relative;
-  overflow: hidden;
+  composes: screen from "../../components/scene/authForm.module.css";
 }
 
 .header {
-  height: 56px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  composes: header from "../../components/scene/authForm.module.css";
 }
 
 .backLink {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: backLink from "../../components/scene/authForm.module.css";
 }
 
 .headerTitle {
-  flex: 1;
-  font-size: 17px;
-  font-weight: 700;
+  composes: headerTitle from "../../components/scene/authForm.module.css";
 }
 
 .content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 12px 20px 20px;
+  composes: content from "../../components/scene/authForm.module.css";
 }
 
 .title {
-  font-size: 22px;
-  font-weight: 700;
+  composes: title from "../../components/scene/authForm.module.css";
 }
 
 .description {
-  font-size: 13px;
-  color: #45627f;
-  margin-top: 4px;
+  composes: description from "../../components/scene/authForm.module.css";
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
+  composes: field from "../../components/scene/authForm.module.css";
+}
+
+.fieldHeading {
+  composes: fieldHeading from "../../components/scene/authForm.module.css";
 }
 
 .input {
-  height: 48px;
-  border-radius: 12px;
-  border: 1px solid #bdc3c7;
-  background: #ffffff;
-  padding: 0 14px;
-  font-size: 15px;
-  color: #2a364f;
+  composes: input from "../../components/scene/authForm.module.css";
+}
+
+.formError {
+  composes: formError from "../../components/scene/authForm.module.css";
+}
+
+.footer {
+  composes: footer from "../../components/scene/authForm.module.css";
 }
 
 .emailRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
-.emailRow .input {
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.checkEmailButton, .confirmButton {
-  min-width: 106px;
-  white-space: nowrap;
-  padding: 0 12px;
-  border: 1px solid #bdc3c7;
-  border-radius: 12px;
-  background: #ffffff;
-  color: #2a364f;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
-}
-
+.checkEmailButton,
 .confirmButton {
-  background: #2a364f;
-  color: white;
-  border-color: #2a364f;
+  min-width: 112px;
+  height: 50px;
+  padding: 0 0.875rem;
+  border: 1px solid rgba(178, 212, 255, 0.45);
+  border-radius: 25px;
+  background: none;
+  color: #eef3ff;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.checkEmailButton:focus-visible,
+.confirmButton:focus-visible {
+  outline: 2px solid #cfe3ff;
+  outline-offset: 3px;
+}
+
+.checkEmailButton:disabled,
+.confirmButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .codeLabel {
-  margin-top: 6px;
+  margin: 0.375rem 0.375rem 0;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.875rem;
 }
 
 .codeBox {
@@ -117,122 +94,40 @@
 }
 
 .codeBox .input {
-  padding-right: 64px;
-  letter-spacing: 0.2em;
-}
-
-.codeBox .input::placeholder {
-  letter-spacing: normal;
+  padding-right: 4rem;
 }
 
 .timer {
   position: absolute;
-  right: 14px;
+  right: 1.125rem;
   top: 50%;
   transform: translateY(-50%);
+  color: #ffbfa8;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-  color: #45627f;
 }
 
 .codeHint {
-  font-size: 12px;
-  color: #45627f;
-  font-weight: 400;
-}
-
-.input:read-only {
-  background: #f2f5f7;
-}
-
-.checkEmailButton:disabled, .confirmButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.68;
+  margin: 0 0.375rem;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.8125rem;
 }
 
 .emailAvailable {
-  color: #276049;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.checkbox {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  flex-shrink: 0;
-  accent-color: #2a364f;
-}
-
-.checkbox[aria-invalid="true"] + span {
-  color: #a03042;
-  font-weight: 700;
-}
-
-.fieldHeading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-}
-
-.formError {
-  font-size: 12px;
-  line-height: 1.6;
-  color: #a03042;
-}
-
-.footer {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 20px 34px;
+  color: #a9f0cf;
+  font-size: 0.8125rem;
 }
 
 .actions {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 10px;
+  grid-template-columns: 104px 1fr;
+  gap: 0.625rem;
 }
 
 .cancelButton {
-  display: block;
-  height: 52px;
-  line-height: 52px;
-  box-sizing: border-box;
-  border-radius: 16px;
-  background: #ffffff;
-  color: #2a364f;
-  border: 1px solid #bdc3c7;
-  text-align: center;
-  font-size: 16px;
+  composes: secondary from "../../components/scene/night.module.css";
 }
 
 .signupButton {
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  display: block;
-  height: 52px;
-  line-height: 52px;
-  box-sizing: border-box;
-  border-radius: 16px;
-  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
-  color: #2a364f;
-  font-weight: 700;
-  text-align: center;
-  font-size: 16px;
-}
-
-.signupButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
+  composes: submit from "../../components/scene/authForm.module.css";
 }

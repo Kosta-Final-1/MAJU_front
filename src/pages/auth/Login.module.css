@@ -1,169 +1,100 @@
 .screen {
-  width: 390px;
-  height: 844px;
-  box-sizing: border-box;
-  background: #f6f4f0;
-  display: flex;
-  flex-direction: column;
-  color: #2a364f;
-  position: relative;
-  overflow: hidden;
+  composes: screen from "../../components/scene/authForm.module.css";
 }
 
 .header {
-  height: 56px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.75rem;
+  composes: header from "../../components/scene/authForm.module.css";
 }
 
 .backLink {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: backLink from "../../components/scene/authForm.module.css";
 }
 
 .headerTitle {
-  flex: 1;
-  font-size: 1.0625rem;
-  font-weight: 700;
+  composes: headerTitle from "../../components/scene/authForm.module.css";
 }
 
 .content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.75rem 1.25rem 1.25rem;
+  composes: content from "../../components/scene/authForm.module.css";
 }
 
 .title {
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.4;
+  composes: title from "../../components/scene/authForm.module.css";
 }
 
 .description {
-  font-size: 0.8125rem;
-  color: #45627f;
-  margin-top: 0.25rem;
+  composes: description from "../../components/scene/authForm.module.css";
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
+  composes: field from "../../components/scene/authForm.module.css";
+}
+
+.fieldHeading {
+  composes: fieldHeading from "../../components/scene/authForm.module.css";
 }
 
 .input {
-  height: 48px;
-  border-radius: 12px;
-  border: 1px solid #bdc3c7;
-  background: #ffffff;
-  padding: 0 0.875rem;
-  font-size: 0.9375rem;
-  color: #2a364f;
+  composes: input from "../../components/scene/authForm.module.css";
 }
 
-.options {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.8125rem;
-  color: #45627f;
-}
-
-.rememberOption {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.checkbox {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: #2a364f;
-}
-
-.recoveryNotice {
-  color: #45627f;
-  padding: 0.375rem 0;
-}
-
-.helpBox {
-  padding: 0.75rem 0.875rem;
-  border-radius: 12px;
-  background: #ebe7df;
-  font-size: 0.8125rem;
-  line-height: 1.6;
-  color: #2a364f;
-}
-
-.previewLink {
-  align-self: center;
-  font-size: 0.75rem;
-  color: #45627f;
-  text-decoration: underline;
-  padding: 0.375rem;
+.formError {
+  composes: formError from "../../components/scene/authForm.module.css";
 }
 
 .footer {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding: 0.75rem 1.25rem 2.125rem;
+  composes: footer from "../../components/scene/authForm.module.css";
 }
 
 .loginButton {
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  display: block;
-  height: 52px;
-  line-height: 3.25rem;
-  box-sizing: border-box;
-  border-radius: 16px;
-  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
-  color: #2a364f;
-  font-weight: 700;
-  text-align: center;
-  font-size: 1rem;
+  composes: submit from "../../components/scene/authForm.module.css";
 }
 
 .loginButton:disabled {
   cursor: wait;
 }
 
-.formError {
-  color: #a03042;
-  font-size: 0.8125rem;
+.options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0.375rem;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.875rem;
+}
+
+.rememberOption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #9cc6fb;
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid #cfe3ff;
+  outline-offset: 3px;
 }
 
 .signupPrompt {
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.9375rem;
   text-align: center;
-  font-size: 0.875rem;
-  color: #45627f;
 }
 
-.signupLink {
+.signupLink,
+.signupLink:hover {
+  display: inline-block;
+  padding: 0.625rem 0.375rem;
+  color: #eef3ff;
   font-weight: 700;
   text-decoration: underline;
-}
-
-/* 라벨과 안내 문구를 한 줄에 둔다. 길면 다음 줄로 넘긴다. */
-.fieldHeading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
+  text-underline-offset: 4px;
 }

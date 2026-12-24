@@ -28,6 +28,12 @@ const POLICIES = [
 const REQUIRED_IDS = ["age", ...POLICIES.filter((policy) => policy.required).map(({ id }) => id)];
 const CONSENT_IDS = ["age", ...POLICIES.map(({ id }) => id)];
 
+// "제1조", "1. "로 시작하거나 짧은 줄은 소제목으로 굵게 보여준다
+function isPolicyHeading(paragraph) {
+  return /^(제\d+조|\d+\. )/.test(paragraph) ||
+    (paragraph.length <= 14 && !paragraph.endsWith(".") && !paragraph.includes(" · "));
+}
+
 export default function SignupTerms() {
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -52,61 +58,108 @@ export default function SignupTerms() {
     navigate("/signup", { state: { signupConsents: accepted } });
   }
 
+  // 약관 전문은 화살표를 눌렀을 때 대화상자로 연다
+  function openPolicy(id) {
+    const dialog = document.getElementById(`policy-dialog-${id}`);
+    dialog.showModal();
+    dialog.querySelector('[role="region"]').scrollTop = 0;
+  }
+
+  function closePolicy(id) {
+    document.getElementById(`policy-dialog-${id}`).close();
+  }
+
+  function handleAgree(id) {
+    setAccepted((previous) => ({ ...previous, [id]: true }));
+    closePolicy(id);
+  }
+
   return (
     <main className={`phone ${styles.page}`}>
       <header className={styles.header}>
-        <Link to="/login" state={{ fromApp: true }} aria-label="뒤로 가기">‹</Link>
+        <Link to="/login" state={{ fromApp: true }} aria-label="뒤로 가기" className={styles.back}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+        </Link>
         <h1>약관 동의</h1>
       </header>
       <form className={styles.form} onSubmit={handleSubmit}>
         <div className={styles.content}>
           <h2>MAJU를 시작하기 전에<br />약관을 확인해 주세요.</h2>
-          <p className={styles.hint}>아래로 내려 읽은 뒤 항목마다 체크해 주세요.</p>
-          <label className={styles.check}>
+          <p className={styles.hint}>화살표를 누르면 자세한 내용을 볼 수 있어요.</p>
+          <label className={`${styles.check} ${styles.all}`}>
             <input type="checkbox" checked={allAccepted} onChange={handleToggleAll} />
-            <span><strong>전체 동의</strong><small>필수와 선택 항목에 모두 동의해요.</small></span>
+            <span>전체 동의 (선택 포함)</span>
           </label>
-          <label className={styles.check}>
-            <input type="checkbox" name="age" checked={accepted.age === true} onChange={handleToggle} />
-            <span>[필수] 만 14세 이상이에요.</span>
-          </label>
-          {POLICIES.map(({ id, title, required, label }) => (
-            <section className={styles.policy} key={id}>
-              <h3 id={`policy-${id}`}>
-                <span className={required ? styles.required : styles.optional}>
-                  {required ? "필수" : "선택"}
-                </span>
-                {title}
-              </h3>
-              <div
-                className={styles.policyText}
-                role="region"
-                aria-labelledby={`policy-${id}`}
-                tabIndex={0}
-              >
-                {policyText[id].map((paragraph, index) => (
-                  <p key={`${id}-${index}`}>{paragraph}</p>
-                ))}
-              </div>
+          <ul className={styles.items}>
+            <li>
               <label className={styles.check}>
-                <input
-                  type="checkbox"
-                  name={id}
-                  checked={accepted[id] === true}
-                  onChange={handleToggle}
-                />
-                <span>{label}</span>
+                <input type="checkbox" name="age" checked={accepted.age === true} onChange={handleToggle} />
+                <span>(필수) 만 14세 이상이에요</span>
               </label>
-            </section>
-          ))}
+            </li>
+            {POLICIES.map(({ id, title, required }) => (
+              <li key={id}>
+                <label className={styles.check}>
+                  <input
+                    type="checkbox"
+                    name={id}
+                    checked={accepted[id] === true}
+                    onChange={handleToggle}
+                  />
+                  <span>({required ? "필수" : "선택"}) {title}</span>
+                </label>
+                <button
+                  type="button"
+                  className={styles.more}
+                  aria-label={`${title} 내용 보기`}
+                  onClick={() => openPolicy(id)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
         <footer className={styles.footer}>
           <p aria-live="polite">
             {remaining > 0 ? `필수 항목 ${remaining}개가 남았어요.` : "필수 항목에 모두 동의했어요."}
           </p>
-          <button type="submit" disabled={remaining > 0}>동의하고 회원가입하기</button>
+          <button type="submit" disabled={remaining > 0} className={styles.submit}>동의하고 회원가입하기</button>
         </footer>
       </form>
+      {POLICIES.map(({ id, title, label }) => (
+        <dialog
+          key={id}
+          id={`policy-dialog-${id}`}
+          aria-labelledby={`policy-${id}`}
+          className={`phone ${styles.dialog}`}
+        >
+          <header className={styles.header}>
+            <button type="button" aria-label="닫기" className={styles.back} onClick={() => closePolicy(id)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+            </button>
+            <h2 id={`policy-${id}`}>{title}</h2>
+          </header>
+          <div
+            className={styles.policyText}
+            role="region"
+            aria-labelledby={`policy-${id}`}
+            tabIndex={0}
+          >
+            {policyText[id].map((paragraph, index) => (
+              <p key={`${id}-${index}`} className={isPolicyHeading(paragraph) ? styles.policyHeading : undefined}>
+                {paragraph}
+              </p>
+            ))}
+          </div>
+          <footer className={styles.footer}>
+            <p>{label}</p>
+            <button type="button" className={styles.submit} onClick={() => handleAgree(id)}>
+              {accepted[id] === true ? "확인" : "동의하기"}
+            </button>
+          </footer>
+        </dialog>
+      ))}
     </main>
   );
 }

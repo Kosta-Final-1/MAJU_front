@@ -1,0 +1,265 @@
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  mask: linear-gradient(#000 72%, transparent);
+}
+
+.glow {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  top: 24%;
+  height: 95%;
+  background: radial-gradient(closest-side, rgba(66, 122, 240, 0.55), rgba(66, 122, 240, 0));
+  animation: glow 10s infinite both;
+}
+
+.phone {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 248px;
+  height: 520px;
+  margin-left: -124px;
+  transform: scale(var(--scale, 1));
+  transform-origin: 50% 0;
+  perspective: 1100px;
+}
+
+.tilt,
+.buzz {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.tilt {
+  animation: tilt 8s ease-in-out infinite alternate;
+}
+
+.buzz {
+  animation: buzz 10s linear infinite both;
+}
+
+/* 옆으로 겹친 그림자로 휴대폰 두께를 만든다. */
+.body {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 7px;
+  border-radius: 44px;
+  background: linear-gradient(150deg, #c4d8fb, #53709f 22%, #1c2f58 55%, #7f9ccc);
+  box-shadow:
+    1px 1px 0 #7390bf,
+    2px 2px 0 #5a77a8,
+    3px 3px 0 #466292,
+    4px 4px 0 #35507d,
+    5px 5px 0 #263d67,
+    6px 6px 0 #1a2d52,
+    0 40px 60px -10px rgba(0, 3, 18, 0.85);
+}
+
+.glass {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 37px;
+  background:
+    radial-gradient(90% 40% at 20% 8%, #3c69bd, rgba(60, 105, 189, 0)),
+    radial-gradient(90% 45% at 100% 62%, rgba(206, 100, 96, 0.55), rgba(206, 100, 96, 0)),
+    linear-gradient(#0d2457, #081638);
+  text-align: center;
+}
+
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, rgba(226, 238, 255, 0.2) 0, rgba(226, 238, 255, 0.05) 27%, transparent 27.4%);
+}
+
+.statusBar {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 4px 20px 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.camera {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 66px;
+  height: 18px;
+  margin-left: -33px;
+  border-radius: 9px;
+  background: #01040d;
+}
+
+.date {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: rgba(232, 240, 255, 0.86);
+}
+
+.clock {
+  font-size: 3.25rem;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.dark {
+  position: absolute;
+  inset: 0;
+  background: #00040f;
+  animation: dark 10s infinite both;
+}
+
+.alert {
+  position: absolute;
+  left: -26px;
+  right: -26px;
+  top: 136px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  height: 70px;
+  padding: 0 14px 0 12px;
+  border-radius: 22px;
+  background: linear-gradient(170deg, rgba(246, 250, 255, 0.97), rgba(212, 226, 250, 0.95));
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    inset 0 -2px 0 rgba(96, 128, 190, 0.3),
+    0 20px 30px -10px rgba(0, 5, 28, 0.7);
+  color: #0b1b3f;
+}
+
+.first {
+  animation: first-alert 10s infinite both;
+}
+
+.second {
+  animation: second-alert 10s infinite both;
+}
+
+.avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 58% 40%;
+  background: #2a364f;
+}
+
+.alertText {
+  flex: 1;
+  min-width: 0;
+}
+
+.alertTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.badge {
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 8px;
+  font-size: 0.6875rem;
+}
+
+.greeting {
+  background: #b7d0fa;
+}
+
+.anniversary {
+  background: #ffc4b8;
+}
+
+.alertTime {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: #465a86;
+}
+
+.alertMessage {
+  display: block;
+  margin-top: 0.1875rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+
+@media (max-height: 700px) {
+  .stage {
+    mask: linear-gradient(#000 calc(100% - 34px), transparent);
+  }
+}
+
+@keyframes tilt {
+  from { transform: rotateX(9deg) rotateY(-13deg) rotateZ(1.5deg); }
+  to { transform: rotateX(7deg) rotateY(-5deg) rotateZ(0.5deg); }
+}
+
+@keyframes dark {
+  0%, 6% { opacity: 0.72; }
+  9%, 91% { opacity: 0; }
+  97%, 100% { opacity: 0.72; }
+}
+
+@keyframes glow {
+  0%, 6% { opacity: 0.6; }
+  10%, 90% { opacity: 1; }
+  97%, 100% { opacity: 0.6; }
+}
+
+@keyframes buzz {
+  0%, 8%, 12%, 35%, 39%, 100% { transform: none; }
+  8.5%, 9.7%, 35.5%, 36.7% { transform: translateX(-2px) rotate(-0.45deg); }
+  9.1%, 10.3%, 36.1%, 37.3% { transform: translateX(2px) rotate(0.45deg); }
+  11%, 38% { transform: translateX(-1px); }
+}
+
+/* 위에서 톡 떨어져 살짝 튕긴다. 두 번째 알림이 오면 첫 번째는 한 칸 내려간다. */
+@keyframes first-alert {
+  0%, 8% { opacity: 0; transform: translate3d(0, -74px, 30px) scale(0.86); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  11.5% { opacity: 1; transform: translate3d(0, 5px, 46px) scale(1.012); animation-timing-function: ease-in-out; }
+  14%, 35% { opacity: 1; transform: translate3d(0, 0, 44px); animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); }
+  39%, 91% { opacity: 1; transform: translate3d(0, 78px, 34px) scale(0.985); }
+  96%, 100% { opacity: 0; transform: translate3d(0, 70px, 20px) scale(0.95); }
+}
+
+@keyframes second-alert {
+  0%, 35% { opacity: 0; transform: translate3d(0, -74px, 30px) scale(0.86); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  38.5% { opacity: 1; transform: translate3d(0, 5px, 50px) scale(1.012); animation-timing-function: ease-in-out; }
+  41%, 91% { opacity: 1; transform: translate3d(0, 0, 48px); }
+  96%, 100% { opacity: 0; transform: translate3d(0, -10px, 24px) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .tilt,
+  .buzz,
+  .dark,
+  .first,
+  .second {
+    animation: none;
+  }
+
+  .tilt { transform: rotateX(8deg) rotateY(-9deg); }
+  .dark { opacity: 0; }
+  .first { transform: translate3d(0, 78px, 34px); }
+  .second { transform: translate3d(0, 0, 48px); }
+}

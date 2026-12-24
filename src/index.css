@@ -35,19 +35,32 @@ a:where(:hover) {
   display: none;
 }
 
-/* 휴대폰 화면 틀 (390 x 844) */
+/* 휴대폰 화면 틀. PC에서는 390 x 844, 폰에서는 기기 화면에 맞춘다. */
+:root {
+  --screen-w: 390px;
+  --screen-h: 844px;
+}
 .phone {
-  width: 390px;
-  height: 844px;
+  width: var(--screen-w);
+  height: var(--screen-h);
   overflow: hidden;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
 }
-@media (max-width: 430px) {
+@media (max-width: 500px) {
+  :root {
+    --screen-w: 100%;
+    --screen-h: 100dvh;
+  }
   body {
     display: block;
     background: #f6f4f0;
   }
-  .phone {
+  /* 화면별 CSS의 고정 크기보다 앞서야 해서 body를 붙인다. 낮은 화면에서는 스크롤한다. */
+  body .phone {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden auto;
     box-shadow: none;
   }
 }

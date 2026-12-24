@@ -1,6 +1,6 @@
 .page {
-  width: 390px;
-  min-height: 844px;
+  width: var(--screen-w);
+  min-height: var(--screen-h);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

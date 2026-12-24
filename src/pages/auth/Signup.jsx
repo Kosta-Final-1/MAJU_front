@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { authErrorMessage, signup } from "../../api/auth/authApi.js";
 import useEmailVerification from "../../hooks/auth/useEmailVerification.js";
+import BubbleScene from "../../components/scene/BubbleScene.jsx";
 import styles from "./Signup.module.css";
 
 const REQUIRED_FIELD_MESSAGES = {
@@ -122,7 +123,7 @@ export default function Signup() {
     setError("");
     try {
       await signup({ email, password, nickname, verificationToken });
-      navigate("/signup-done", { replace: true, state: { signupCompleted: true } });
+      navigate("/signup-done", { replace: true, state: { signupCompleted: true, nickname } });
     } catch (error) {
       const reason = error.response?.data?.code;
       if (["INVALID_VERIFICATION_TOKEN", "VERIFICATION_TOKEN_EXPIRED", "DUPLICATE_EMAIL"].includes(reason)) {
@@ -166,6 +167,7 @@ export default function Signup() {
           </Link>
           <div className={styles.headerTitle}>회원가입</div>
         </div>
+        <BubbleScene who={1} size={0.92} />
         <div className={styles.content}>
           <div>
             <div className={styles.title}>MAJU에 오신 걸 환영해요.</div>

@@ -1,7 +1,7 @@
 .dialog {
   position: fixed;
   inset: auto 0 0;
-  width: min(100vw, 24.375rem);
+  width: min(100vw, var(--screen-w));
   max-width: none;
   max-height: 88dvh;
   box-sizing: border-box;
@@ -131,4 +131,4 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-@media (min-width: 431px) and (min-height: 845px) { .dialog { bottom: calc((100dvh - 52.75rem) / 2); } }
+@media (min-width: 501px) and (min-height: 845px) { .dialog { bottom: calc((100dvh - 52.75rem) / 2); } }
