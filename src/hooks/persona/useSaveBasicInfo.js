@@ -15,12 +15,14 @@ import { rememberAnalysisJob } from "../../utils/persona/analysisJobStore.js";
 const NEXT_STEP = 2;
 
 // personaId가 있으면 이미 만든 초안을 고치고, 없으면 새로 만든다. 어느 쪽이든 초안 id를 돌려준다.
-const saveBasicInfo = async (personaId, form) => {
+// 카톡 분석으로 시작했으면 분석 번호도 보내서, 채팅에서도 말투 요약과 자주 쓰는 표현을 쓰게 한다.
+const saveBasicInfo = async (personaId, form, analysisJobId) => {
+  const body = { ...toPersonaRequest(form), ...(analysisJobId && { analysisJobId }) };
   if (personaId) {
-    await updateDraftPersona(personaId, toPersonaRequest(form));
+    await updateDraftPersona(personaId, body);
     return personaId;
   }
-  const { personaId: createdId } = await createPersona(toPersonaRequest(form));
+  const { personaId: createdId } = await createPersona(body);
   return createdId;
 };
 
@@ -50,7 +52,7 @@ export default function useSaveBasicInfo(personaId, analysisJobId) {
     setIsLimitReached(false);
 
     try {
-      const savedId = await saveBasicInfo(personaId, form);
+      const savedId = await saveBasicInfo(personaId, form, analysisJobId);
       // 카톡 분석으로 시작했으면 5단계 예시 대화에서 분석 결과를 함께 쓰도록 초안 번호와 묶어 둔다.
       rememberAnalysisJob(savedId, analysisJobId);
       if (form.imageId !== form.savedImageId) {
