@@ -66,8 +66,12 @@
   text-wrap: balance;
 }
 
+/* 남는 세로 자리를 말풍선과 4:1로 나눠 카드와 버튼 사이를 띄운다. 작은 화면에서는 저절로 좁아진다. */
 .footer {
-  margin-top: auto;
+  display: flex;
+  flex: 0.25 0 auto;
+  flex-direction: column;
+  justify-content: flex-end;
   padding-top: 1.125rem;
 }
 

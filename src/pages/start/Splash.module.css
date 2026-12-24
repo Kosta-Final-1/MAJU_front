@@ -47,8 +47,10 @@
 }
 
 .wordmark {
-  top: 7.4%;
+  top: 22.5%;
   font-family: Forum, serif;
+  /* Forum에는 굵은 글꼴이 없어 테두리로 두께를 더한다 */
+  -webkit-text-stroke: 0.028em currentcolor;
   font-size: 2.375rem;
   line-height: 1;
   letter-spacing: 0.06em;
