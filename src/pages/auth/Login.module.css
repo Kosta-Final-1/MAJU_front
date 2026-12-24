@@ -83,6 +83,14 @@
   outline-offset: 3px;
 }
 
+.recoveryLink,
+.recoveryLink:hover {
+  padding: 0.75rem 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .signupPrompt {
   color: rgba(222, 232, 255, 0.74);
   font-size: 0.9375rem;

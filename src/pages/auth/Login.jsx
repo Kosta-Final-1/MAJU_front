@@ -168,7 +168,7 @@ export default function Login() {
               <input type="checkbox" name="remember" className={styles.checkbox} />
               로그인 상태 유지
             </label>
-            <span className={styles.recoveryNotice}>비밀번호 찾기 준비 중</span>
+            <Link to="/password-reset" className={styles.recoveryLink}>비밀번호 찾기</Link>
           </div>
         </div>
         <div className={styles.footer}>
