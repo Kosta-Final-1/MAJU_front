@@ -1,5 +1,27 @@
-/* 시작·로그인 화면이 함께 쓰는 밤하늘 색과 버튼. 각 화면의 CSS에서 composes로 가져다 쓴다. */
+/* 시작·로그인 화면이 함께 쓰는 글꼴, 밤하늘 색과 버튼. 각 화면의 CSS에서 composes로 가져다 쓴다. */
+/* 다른 글꼴보다 글자가 커 보여서 size-adjust로 전체 크기를 함께 줄인다. */
+@font-face {
+  font-family: TmoneyRoundWind;
+  src: url("../../assets/fonts/TmoneyRoundWind-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 90%;
+}
+
+@font-face {
+  font-family: TmoneyRoundWind;
+  src: url("../../assets/fonts/TmoneyRoundWind-ExtraBold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 90%;
+}
+
+.font {
+  font-family: TmoneyRoundWind, sans-serif;
+}
+
 .night {
+  composes: font;
   box-sizing: border-box;
   color: #eef3ff;
   word-break: keep-all;

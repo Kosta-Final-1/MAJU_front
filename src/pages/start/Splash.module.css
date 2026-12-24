@@ -1,4 +1,5 @@
 .screen {
+  composes: font from "../../components/scene/night.module.css";
   position: relative;
   width: 100%;
   height: 100%;

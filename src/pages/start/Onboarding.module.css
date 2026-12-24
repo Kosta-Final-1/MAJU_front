@@ -7,14 +7,15 @@
   overflow: hidden;
 }
 
-.chatScreen {
+/* 공통 배경(night)보다 앞서야 해서 .screen을 붙인다. */
+.screen.chatScreen {
   background:
     radial-gradient(95% 48% at 8% 6%, #123a86 0, rgba(18, 58, 134, 0) 100%),
     radial-gradient(80% 40% at 100% 44%, rgba(150, 66, 74, 0.34), rgba(150, 66, 74, 0)),
     #000d24;
 }
 
-.alertScreen {
+.screen.alertScreen {
   background: linear-gradient(180deg, #00071a 0, #000d24 30%, #0a2562 68%, #0b1f52 100%);
 }
 

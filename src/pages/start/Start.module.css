@@ -63,6 +63,7 @@
   color: rgba(222, 232, 255, 0.76);
   font-size: 0.875rem;
   line-height: 1.55;
+  text-wrap: balance;
 }
 
 .footer {
