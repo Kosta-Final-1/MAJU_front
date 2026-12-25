@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { authErrorMessage, signup } from "../../api/auth/authApi.js";
 import useEmailVerification from "../../hooks/auth/useEmailVerification.js";
+import { slideToPage } from "../../components/common/pageSlide.js";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import BubbleScene from "../../components/scene/BubbleScene.jsx";
 import styles from "./Signup.module.css";
 
@@ -123,7 +125,9 @@ export default function Signup() {
     setError("");
     try {
       await signup({ email, password, nickname, verificationToken });
-      navigate("/signup-done", { replace: true, state: { signupCompleted: true, nickname } });
+      slideToPage(() => navigate("/signup-done", {
+        replace: true, state: { signupCompleted: true, nickname },
+      }));
     } catch (error) {
       const reason = error.response?.data?.code;
       if (["INVALID_VERIFICATION_TOKEN", "VERIFICATION_TOKEN_EXPIRED", "DUPLICATE_EMAIL"].includes(reason)) {
@@ -145,7 +149,8 @@ export default function Signup() {
     <div className={`phone ${styles.signupPhone}`}>
       <form className={styles.screen} onSubmit={handleSubmit} onInvalid={handleInvalid}>
         <div className={styles.header}>
-          <Link
+          <SlideLink
+            isBack
             to="/signup/terms"
             state={{ signupConsents: consents }}
             aria-label="뒤로"
@@ -164,7 +169,7 @@ export default function Signup() {
             >
               <path d="M15 18l-6-6 6-6"></path>
             </svg>
-          </Link>
+          </SlideLink>
           <div className={styles.headerTitle}>회원가입</div>
         </div>
         <BubbleScene who={1} size={0.92} />
@@ -301,9 +306,9 @@ export default function Signup() {
         </div>
         <div className={styles.footer}>
           <div className={styles.actions}>
-            <Link to="/signup/terms" state={{ signupConsents: consents }} className={styles.cancelButton}>
+            <SlideLink isBack to="/signup/terms" state={{ signupConsents: consents }} className={styles.cancelButton}>
               취소
-            </Link>
+            </SlideLink>
             <button type="submit" disabled={busy || !isVerified} className={styles.signupButton}>
               {isSubmitting ? "가입 중…" : "가입하기"}
             </button>

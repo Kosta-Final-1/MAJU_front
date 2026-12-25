@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { authErrorMessage, hasActiveSession } from "../../api/auth/authApi.js";
 import { requestPasswordResetCode, resetPassword } from "../../api/auth/passwordResetApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
 import {
   emptySession, expireSession, issuedSession, rememberDeadline, resetSession, retryDeadline,
 } from "../../hooks/auth/emailVerificationState.js";
-import useGoBack from "../../hooks/common/useGoBack.js";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import form from "./Signup.module.css";
 import notice from "./SessionExpired.module.css";
 import styles from "./PasswordReset.module.css";
@@ -39,7 +39,12 @@ function isResultUnknown(error) {
 // MAJU PasswordReset 화면
 export default function PasswordReset() {
   const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
-  const { handleBackLinkClick } = useGoBack("/login");
+  const navigate = useNavigate();
+  // 로그인에서 왔으면 그 화면으로 돌아가고, 주소를 직접 열었으면 로그인으로 간다
+  const goBack = () => {
+    if (history.state?.idx > 0) navigate(-1);
+    else navigate("/login", { replace: true, state: { fromApp: true } });
+  };
   const [session, setSession] = useState(emptySession);
   const [now, setNow] = useState(Date.now);
   const [pending, setPending] = useState("");
@@ -172,7 +177,7 @@ export default function PasswordReset() {
       <main className={notice.page}>
         <h1>비밀번호를 바꿨어요</h1>
         <p>모든 기기에서 로그아웃됐어요. 새 비밀번호로 로그인해 주세요.</p>
-        <Link to="/login" state={{ fromApp: true }} replace className={notice.link}>로그인</Link>
+        <SlideLink to="/login" state={{ fromApp: true }} replace className={notice.link}>로그인</SlideLink>
       </main>
     );
   }
@@ -190,13 +195,13 @@ export default function PasswordReset() {
     <div className="phone">
       <form className={form.screen} onSubmit={handleSubmit} onInvalid={handleInvalid}>
         <div className={form.header}>
-          <Link to="/login" state={{ fromApp: true }} replace onClick={handleBackLinkClick}
+          <SlideLink to="/login" state={{ fromApp: true }} replace isBack onSlide={goBack}
             aria-label="뒤로" className={form.backLink}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M15 18l-6-6 6-6"></path>
             </svg>
-          </Link>
+          </SlideLink>
           <div className={form.headerTitle}>비밀번호 찾기</div>
         </div>
         <div className={`${form.content} ${styles.content}`}>
@@ -259,10 +264,10 @@ export default function PasswordReset() {
         </div>
         <div className={`${form.footer} ${styles.footer}`}>
           <div className={form.actions}>
-            <Link to="/login" state={{ fromApp: true }} replace onClick={handleBackLinkClick}
+            <SlideLink to="/login" state={{ fromApp: true }} replace isBack onSlide={goBack}
               className={form.cancelButton}>
               취소
-            </Link>
+            </SlideLink>
             <button type="submit" disabled={Boolean(pending) || !hasCode} className={form.signupButton}>
               {pending === "reset" ? "변경 중…" : "비밀번호 변경"}
             </button>

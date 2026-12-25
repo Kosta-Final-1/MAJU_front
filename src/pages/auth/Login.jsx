@@ -1,5 +1,5 @@
 import { useRef, useState, useSyncExternalStore } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import useGoBack from "../../hooks/common/useGoBack.js";
 import {
   authErrorMessage,
@@ -8,6 +8,7 @@ import {
   LoginSessionChangedError,
 } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import BubbleScene from "../../components/scene/BubbleScene.jsx";
 import styles from "./Login.module.css";
 
@@ -18,7 +19,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [hasSessionConflict, setHasSessionConflict] = useState(false);
   const [emailError, setEmailError] = useState("");
-  const { handleBackLinkClick } = useGoBack("/start");
+  const { goBack } = useGoBack("/start");
   const [passwordError, setPasswordError] = useState("");
   const { state } = useLocation();
   const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
@@ -96,7 +97,7 @@ export default function Login() {
     <div className="phone">
       <form className={styles.screen} onSubmit={handleSubmit} onInvalid={handleInvalid}>
         <div className={styles.header}>
-          <Link to="/start" replace onClick={handleBackLinkClick} aria-label="뒤로" className={styles.backLink}>
+          <SlideLink to="/start" replace isBack onSlide={goBack} aria-label="뒤로" className={styles.backLink}>
             <svg
               width="22"
               height="22"
@@ -110,7 +111,7 @@ export default function Login() {
             >
               <path d="M15 18l-6-6 6-6"></path>
             </svg>
-          </Link>
+          </SlideLink>
           <div className={styles.headerTitle}>로그인</div>
         </div>
         <BubbleScene who={-1} size={1.05} />
@@ -168,7 +169,7 @@ export default function Login() {
               <input type="checkbox" name="remember" className={styles.checkbox} />
               로그인 상태 유지
             </label>
-            <Link to="/password-reset" className={styles.recoveryLink}>비밀번호 찾기</Link>
+            <SlideLink to="/password-reset" className={styles.recoveryLink}>비밀번호 찾기</SlideLink>
           </div>
         </div>
         <div className={styles.footer}>
@@ -194,9 +195,9 @@ export default function Login() {
           </button>
           <div className={styles.signupPrompt}>
             처음이세요?{" "}
-            <Link to="/signup/terms" className={styles.signupLink}>
+            <SlideLink to="/signup/terms" className={styles.signupLink}>
               회원가입
-            </Link>
+            </SlideLink>
           </div>
         </div>
       </form>

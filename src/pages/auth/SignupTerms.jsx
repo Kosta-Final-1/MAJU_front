@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { slideToPage } from "../../components/common/pageSlide.js";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import policyText from "./signupPolicyText.json";
 import styles from "./SignupTerms.module.css";
 
@@ -55,7 +57,7 @@ export default function SignupTerms() {
     event.preventDefault();
     if (remaining > 0) return;
 
-    navigate("/signup", { state: { signupConsents: accepted } });
+    slideToPage(() => navigate("/signup", { state: { signupConsents: accepted } }));
   }
 
   // 약관 전문은 화살표를 눌렀을 때 대화상자로 연다
@@ -77,9 +79,9 @@ export default function SignupTerms() {
   return (
     <main className={`phone ${styles.page}`}>
       <header className={styles.header}>
-        <Link to="/login" state={{ fromApp: true }} aria-label="뒤로 가기" className={styles.back}>
+        <SlideLink isBack to="/login" state={{ fromApp: true }} aria-label="뒤로 가기" className={styles.back}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
-        </Link>
+        </SlideLink>
         <h1>약관 동의</h1>
       </header>
       <form className={styles.form} onSubmit={handleSubmit}>
