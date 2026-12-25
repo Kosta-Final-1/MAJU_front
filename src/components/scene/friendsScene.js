@@ -29,7 +29,7 @@ vec4 bubble(vec2 s,int i){
   float face=clamp(dot(n,normalize(vec3(.86,-.30,.42))),0.,1.);c=mix(c,warm,pow(face,2.2)*(i==0?.74:.52)*(.2+.6*uPair));
   c+=lit*f*(.16+.62*smoothstep(.2,-.9,n.x));c+=lit*pow(clamp(dot(n,normalize(vec3(-.62,.42,.66))),0.,1.),7.)*.20;
   float lid=i==0?uLid.x:uLid.y;vec3 g=normalize(q/BODY);g.xz=vec2(cos(r.z)*g.x-sin(r.z)*g.z,sin(r.z)*g.x+cos(r.z)*g.z);
-  if(g.z>0.){vec2 e=vec2((abs(g.x)-.265)*48.,(g.y-r.w)*43.);float w=oval(e,vec2(5.2,9.*mix(.10,1.,lid)));c=mix(c,vec3(.018,.022,.05),1.-smoothstep(-.35,.55+px*.5,w));}
+  if(g.z>0.){vec2 e=vec2((abs(g.x)-.265)*48.,(g.y-r.w)*43.);float w=oval(e,vec2(4.4,8.*mix(.10,1.,lid)));vec2 k=(e-vec2(-1.2*sign(g.x),3.6))/vec2(1.1,1.5);vec3 dark=mix(vec3(.018,.022,.05),i==0?vec3(.24,.20,.24):vec3(.10,.11,.17),smoothstep(-3.6,0.,w)*smoothstep(-1.,4.,e.x*sign(g.x)));dark+=.42*exp(-dot(k,k))*lid;c=mix(c*(1.-.16*exp(-max(w,0.)*.5)),dark,1.-smoothstep(-.35,.55,w));}
   return vec4(c,cov);}
 void main(){vec2 s=(gl_FragCoord.xy-.5*uRes)/uRes.y*2.;vec4 a=bubble(s,0),b=bubble(s,1);a.rgb=clamp(a.rgb,0.,1.)*a.a;b.rgb=clamp(b.rgb,0.,1.)*b.a;gl_FragColor=a+b*(1.-a.a);}`;
 
