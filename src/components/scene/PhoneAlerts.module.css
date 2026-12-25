@@ -28,7 +28,7 @@
 }
 
 .tilt,
-.buzz {
+.nudge {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
@@ -38,8 +38,8 @@
   animation: tilt 8s ease-in-out infinite alternate;
 }
 
-.buzz {
-  animation: buzz 10s linear infinite both;
+.nudge {
+  animation: nudge 10s ease-in-out infinite both;
 }
 
 /* 옆으로 겹친 그림자로 휴대폰 두께를 만든다. */
@@ -142,6 +142,25 @@
   color: #0b1b3f;
 }
 
+/* 알림이 내려앉을 때 테두리에서 빛이 한 번 번진다. */
+.alert::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1.5px rgba(196, 219, 255, 0.9), 0 0 22px 2px rgba(130, 176, 255, 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.first::before {
+  animation: first-ripple 10s infinite both;
+}
+
+.second::before {
+  animation: second-ripple 10s infinite both;
+}
+
 .first {
   animation: first-alert 10s infinite both;
 }
@@ -225,11 +244,23 @@
   97%, 100% { opacity: 0.6; }
 }
 
-@keyframes buzz {
-  0%, 8%, 12%, 35%, 39%, 100% { transform: none; }
-  8.5%, 9.7%, 35.5%, 36.7% { transform: translateX(-2px) rotate(-0.45deg); }
-  9.1%, 10.3%, 36.1%, 37.3% { transform: translateX(2px) rotate(0.45deg); }
-  11%, 38% { transform: translateX(-1px); }
+/* 떨지 않고, 알림이 닿는 순간 휴대폰이 살짝 눌렸다가 천천히 떠오른다. */
+@keyframes nudge {
+  0%, 9.5%, 21%, 36.5%, 48%, 100% { transform: none; }
+  12%, 39% { transform: translateY(6px) rotateX(-1.6deg); }
+  16.5%, 43.5% { transform: translateY(-2px) rotateX(0.5deg); }
+}
+
+@keyframes first-ripple {
+  0%, 10.5% { opacity: 0; transform: none; animation-timing-function: ease-out; }
+  12% { opacity: 0.8; transform: scale(1.01, 1.04); animation-timing-function: ease-out; }
+  21%, 100% { opacity: 0; transform: scale(1.09, 1.42); }
+}
+
+@keyframes second-ripple {
+  0%, 37.5% { opacity: 0; transform: none; animation-timing-function: ease-out; }
+  39% { opacity: 0.8; transform: scale(1.01, 1.04); animation-timing-function: ease-out; }
+  48%, 100% { opacity: 0; transform: scale(1.09, 1.42); }
 }
 
 /* 위에서 톡 떨어져 살짝 튕긴다. 두 번째 알림이 오면 첫 번째는 한 칸 내려간다. */
@@ -251,10 +282,11 @@
 @media (prefers-reduced-motion: reduce) {
   .glow,
   .tilt,
-  .buzz,
+  .nudge,
   .dark,
   .first,
-  .second {
+  .second,
+  .alert::before {
     animation: none;
   }
 
