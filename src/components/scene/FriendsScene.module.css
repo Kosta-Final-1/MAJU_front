@@ -1,0 +1,20 @@
+/* 남는 세로 자리를 차지하고 말풍선은 그 아래쪽에 둔다. */
+.room {
+  container-type: size;
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  min-height: 5.25rem;
+}
+
+/* 주황 말풍선이 화면 밖에서 뛰어오므로 가로는 화면 전체를 쓴다. */
+.host {
+  width: 100%;
+  height: min(9.375rem, 96cqh);
+}
+
+.host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
