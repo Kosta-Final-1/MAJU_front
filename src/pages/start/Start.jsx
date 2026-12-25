@@ -41,7 +41,7 @@ export default function Start() {
     <div className="phone">
       <div className={styles.screen}>
         <BubbleScene look={0.2} cast={CAST} size={1.1} fit={170} />
-        <h1 className={styles.title}>페르소나는 누구인가요?</h1>
+        <h1 className={styles.title}>페르소나란 무엇인가요?</h1>
         <ul className={styles.features}>
           {FEATURES.map(({ title, text, icon }) => (
             <li key={title} className={styles.feature}>
