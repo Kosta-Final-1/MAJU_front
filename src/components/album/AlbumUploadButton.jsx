@@ -8,7 +8,7 @@ import styles from "./Album.module.css";
 const MAX_FILES = 10;
 
 /**
- * "+ 사진 추가" 버튼. 여러 장을 고르면 한 장씩 올려서 앨범에 넣고, 넣을 때마다 onAdded(사진)를 부른다.
+ * "사진 넣기" 버튼. 여러 장을 고르면 한 장씩 올려서 앨범에 넣고, 넣을 때마다 onAdded(사진)를 부른다.
  * 실패한 사진은 건너뛰고 끝나면 몇 장이 안 됐는지 알려 준다.
  */
 export default function AlbumUploadButton({ personaId, onAdded }) {
@@ -56,7 +56,7 @@ export default function AlbumUploadButton({ personaId, onAdded }) {
   return (
     <div className={styles.upload}>
       <label htmlFor={inputId} className={isUploading ? styles.addBusy : styles.add}>
-        {isUploading ? `올리는 중… (${progress.done + 1}/${progress.total})` : "+ 사진 추가"}
+        {isUploading ? `올리는 중… (${progress.done + 1}/${progress.total})` : "사진 넣기"}
       </label>
       <input id={inputId} type="file" accept={IMAGE_ACCEPT} multiple className={styles.input}
         onChange={handleChange} disabled={isUploading} />
