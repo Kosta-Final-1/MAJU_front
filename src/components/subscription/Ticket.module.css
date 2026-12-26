@@ -1,0 +1,191 @@
+/* 구독 티켓. 왼쪽과 오른쪽 조각을 따로 그려서, 누르면 점선을 따라 오른쪽이 뜯어진다. */
+.ticket {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 7.375rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+}
+
+.paid {
+  composes: ticket;
+  --paint: linear-gradient(118deg, #f09a7c, #d9694f 52%, #a8463c);
+  --dash: rgb(255 235 226 / 50%);
+}
+
+.free {
+  composes: ticket;
+  --paint: linear-gradient(118deg, #2b4a80, #1d3769 55%, #172e5a);
+  --dash: rgb(200 220 255 / 30%);
+  color: #e6eeff;
+}
+
+/* 두 조각이 만나는 쪽 끝(1.25rem)은 물결 모양으로 판다. 색은 티켓 전체 너비로 깔아 이어져 보이게 한다. */
+.stay,
+.tear {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--paint) no-repeat;
+  background-size: 100cqw 100%;
+}
+
+.stay {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem 0.75rem 0.875rem 1.375rem;
+  border-radius: 1.375rem 0 0 1.375rem;
+  mask:
+    linear-gradient(#000 0 0) left / calc(100% - 1.21875rem) 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 118' preserveAspectRatio='none'%3E%3Cpath d='M0 0C11 0 12 8 20 8V110C12 110 11 118 0 118Z'/%3E%3C/svg%3E") right / 1.25rem 100% no-repeat;
+}
+
+.stay b {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.stay span {
+  margin-top: 0.3125rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  opacity: 0.88;
+}
+
+.stay small {
+  margin-top: auto;
+  font-size: 0.8125rem;
+  opacity: 0.78;
+}
+
+.tear {
+  position: relative;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  width: 37.5%;
+  max-width: 8.1875rem;
+  margin-left: -1px;
+  border-radius: 0 1.375rem 1.375rem 0;
+  background-position: right;
+  font-size: 0.90625rem;
+  font-weight: 700;
+  transform-origin: 0 100%;
+  mask:
+    linear-gradient(#000 0 0) right / calc(100% - 1.21875rem) 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 118' preserveAspectRatio='none'%3E%3Cpath d='M20 0C9 0 8 8 0 8V110C8 110 9 118 20 118Z'/%3E%3C/svg%3E") left / 1.25rem 100% no-repeat;
+}
+
+.tear::before {
+  content: "";
+  position: absolute;
+  inset: 1rem auto 1rem 0;
+  border-left: 2px dashed var(--dash);
+}
+
+/* 오른쪽 조각 안에 놓이는 것들 */
+.go,
+.check {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 2.375rem;
+  height: 2.375rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.using {
+  padding: 0.375rem 0.875rem;
+  border-radius: 0.875rem;
+  background: rgb(255 255 255 / 18%);
+  font-size: 0.8125rem;
+}
+
+.basic {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.press {
+  cursor: pointer;
+}
+
+.press:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 하나를 고르는 티켓(label). 진짜 라디오는 숨기고, 안 고른 티켓은 어둡게 둔다. */
+.choice {
+  cursor: pointer;
+  filter: saturate(0.45) brightness(0.62);
+}
+
+.choice:has(input:checked) {
+  filter: none;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid #cfe3ff;
+  outline-offset: 0.1875rem;
+  border-radius: 1.375rem;
+}
+
+.check {
+  width: 2rem;
+  height: 2rem;
+}
+
+.check svg {
+  opacity: 0;
+}
+
+.choice input:checked ~ .tear .check {
+  background: #fff;
+  color: #b04f3f;
+}
+
+.choice input:checked ~ .tear .check svg {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press,
+  .choice {
+    transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), filter 0.25s ease;
+  }
+
+  .press:not(:disabled):active,
+  .choice:active {
+    transform: scale(0.98);
+  }
+
+  .torn .tear {
+    animation: tearOff 0.7s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+  }
+}
+
+@keyframes tearOff {
+  35% {
+    transform: rotate(7deg) translate(5px, 1px);
+  }
+  to {
+    transform: rotate(17deg) translate(26px, 14px);
+    opacity: 0;
+  }
+}

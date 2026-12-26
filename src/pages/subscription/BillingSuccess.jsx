@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import { createSubscription, isNoResponse, subscriptionErrorCode } from "../../api/subscription/subscriptionApi.js";
+import useMySubscription from "../../hooks/subscription/useMySubscription.js";
 import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
+import PaymentDone from "./PaymentDone.jsx";
 import SubscriptionLayout from "./SubscriptionLayout.jsx";
 import styles from "./Subscription.module.css";
 
 // 한 번 쓴 authKey를 기억해 두는 곳. 새로고침해도 같은 결제 요청을 다시 보내지 않게 한다.
 const USED_AUTH_KEY = "maju.billing.usedAuthKey";
 
-// 화면 상태별 제목과 안내
+// 화면 상태별 제목과 안내. 결제 완료(done)는 PaymentDone이 따로 보여준다.
 const RESULTS = {
   paying: { title: "결제하고 있어요", message: "잠시만 기다려 주세요. 이 화면을 닫거나 새로고침하지 마세요." },
-  done: { title: "결제가 끝났어요", message: "이제 페르소나를 더 만들 수 있어요." },
   unknown: {
     title: "결제 결과를 확인하지 못했어요",
     message: "결제가 되었을 수 있어요. 다시 결제하지 말고 구독 관리에서 상태를 확인해 주세요. 결제되지 않았는데 금액이 빠졌다면 문의해 주세요.",
@@ -72,6 +74,8 @@ export default function BillingSuccess() {
   const [returned] = useState(() => readReturnParams(params));
   const [result, setResult] = useState(returned.initial);
   const requested = useRef(false);
+  // 결제가 끝나면 티켓에 적을 상품 이름과 이용 기한을 받는다. 못 받아도 완료 화면은 보여준다.
+  const { subscription, isPaid, loadError } = useMySubscription(result === "done");
 
   useEffect(() => {
     if (!returned.request || requested.current) return;
@@ -84,26 +88,30 @@ export default function BillingSuccess() {
       .catch((error) => setResult(failureResult(error)));
   }, [returned]);
 
-  const { title, message } = RESULTS[result];
-  const isPaying = result === "paying";
+  const isLoadingTicket = result === "done" && !subscription && !loadError;
+  if (result === "done" && !isLoadingTicket) return <PaymentDone subscription={isPaid ? subscription : null} />;
+
+  const isPaying = result === "paying" || isLoadingTicket;
+  const { title, message } = RESULTS[isPaying ? "paying" : result];
 
   return (
     <SubscriptionLayout
       title="결제"
       backTo={SUBSCRIPTION_PATH}
-      breadcrumb="마이 › 구독·결제 관리 › 결제"
       footer={
         !isPaying && (
-          <Link to={SUBSCRIPTION_PATH} replace className={styles.primaryButton}>
+          <SlideLink to={SUBSCRIPTION_PATH} replace isBack className={styles.primaryButton}>
             구독 관리로
-          </Link>
+          </SlideLink>
         )
       }
     >
-      <p role="status" className={styles.status}>
-        {title}
-      </p>
-      <p className={styles.noticeBox}>{message}</p>
+      <div className={styles.result}>
+        <p role="status" className={styles.resultTitle}>
+          {title}
+        </p>
+        <p>{message}</p>
+      </div>
     </SubscriptionLayout>
   );
 }
