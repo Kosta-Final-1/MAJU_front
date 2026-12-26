@@ -1,6 +1,7 @@
 import { flushSync } from "react-dom";
 
 const PHONE_QUERY = "(max-width: 500px) and (prefers-reduced-motion: no-preference)";
+let isSliding = false;
 const MAX_WAIT = 600; // 새 화면이 뜨기를 기다리는 가장 긴 시간(ms)
 
 // 폰에서만 밀어서 넘긴다. PC이거나 지원하지 않는 브라우저이면 바로 바꾼다.
@@ -11,7 +12,15 @@ function slide(update, isBack) {
     return;
   }
   document.documentElement.dataset.slide = isBack ? "back" : "forward";
-  document.startViewTransition(update);
+  isSliding = true;
+  document.startViewTransition(update).finished.finally(() => {
+    isSliding = false;
+  });
+}
+
+/** 지금 화면을 밀어서 넘기는 중인지. 새 화면이 따로 들어오는 움직임을 겹쳐 쓰지 않으려고 본다. */
+export function isPageSliding() {
+  return isSliding;
 }
 
 // 라우터는 새 화면을 조금 뒤에 그리므로, 지금 화면이 빠질 때까지 기다린다

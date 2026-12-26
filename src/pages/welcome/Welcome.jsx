@@ -8,6 +8,7 @@ import FriendsScene from "../../components/scene/FriendsScene.jsx";
 import ThirdPartyConsentSheet from "../../components/welcome/ThirdPartyConsentSheet.jsx";
 import useWelcomeStatus from "../../hooks/member/useWelcomeStatus.js";
 import { clearMyInfoDraft, readMyInfoDraft } from "../../utils/member/myInfoDraft.js";
+import sheetStyles from "../../components/common/GlassSheet.module.css";
 import styles from "./Welcome.module.css";
 
 const MY_INFO_PATH = "/welcome/my-info";
@@ -156,11 +157,13 @@ export default function Welcome() {
     else setDialog("consent");
   };
 
+  const isConsentOpen = dialog === "consent";
+
   return (
-    <main className="phone">
-      <div className={styles.screen}>
+    <main className={`phone ${sheetStyles.root}`}>
+      <div className={`${styles.screen} ${isConsentOpen ? sheetStyles.behind : sheetStyles.layer}`} inert={isConsentOpen}>
         <div className={styles.glow}></div>
-        <FriendsScene isPaired={isInfoDone} />
+        <FriendsScene isJoyful={isInfoDone && !hasPersona} isPaired={isReady} />
         <FadingLines lines={getGreetingLines(profile.nickname, isInfoDone, isReady)} />
         <section className={styles.steps} aria-label="시작 준비">
           <div className={styles.progress}>
@@ -216,9 +219,7 @@ export default function Welcome() {
           onConfirm={startFresh}
         />
       )}
-      {dialog === "consent" && (
-        <ThirdPartyConsentSheet onClose={closeDialog} onAgree={() => goTo(NEW_PERSONA_PATH)} />
-      )}
+      <ThirdPartyConsentSheet isOpen={isConsentOpen} onClose={closeDialog} onAgree={() => goTo(NEW_PERSONA_PATH)} />
       {dialog === "notice" && (
         <PopupDialog
           title="마주하기 전에 알아 두세요"

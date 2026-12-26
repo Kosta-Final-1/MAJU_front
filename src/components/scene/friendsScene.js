@@ -1,10 +1,11 @@
 /**
  * 환영 화면의 두 말풍선을 WebGL로 그린다. 물음표만 2D로 그려 위에 얹는다.
- * isPaired가 false이면 파란 말풍선이 혼자 물음표를 띄우고 고개를 갸웃거린다.
- * isPaired가 true이면 주황 말풍선이 통통 뛰어와 옆에 서고, 둘이 번갈아 통통 튄다.
+ * 기본: 파란 말풍선이 혼자 물음표를 띄우고 고개를 갸웃거린다.
+ * isJoyful: 파란 말풍선이 혼자 눈웃음을 지으며 방방 뛰고, 크게 뛰어올라 한 바퀴 돈다.
+ * isPaired: 주황 말풍선이 통통 뛰어와 옆에 서고, 둘이 번갈아 통통 튄다.
  * 말풍선 모양과 색은 bubbleScene.js와 같다.
  */
-const FRAG = `precision highp float;uniform vec2 uRes,uSquash;uniform float uPair;uniform vec3 uPos[2];uniform vec4 uRot[2];uniform vec2 uLid;
+const FRAG = `precision highp float;uniform vec2 uRes,uSquash;uniform float uPair,uJoy;uniform vec3 uPos[2];uniform vec4 uRot[2];uniform vec2 uLid;
 const vec3 BODY=vec3(48.5,43.,44.);
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float ellipsoid(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/max(b,1e-4);}
@@ -29,7 +30,7 @@ vec4 bubble(vec2 s,int i){
   float face=clamp(dot(n,normalize(vec3(.86,-.30,.42))),0.,1.);c=mix(c,warm,pow(face,2.2)*(i==0?.74:.52)*(.2+.6*uPair));
   c+=lit*f*(.16+.62*smoothstep(.2,-.9,n.x));c+=lit*pow(clamp(dot(n,normalize(vec3(-.62,.42,.66))),0.,1.),7.)*.20;
   float lid=i==0?uLid.x:uLid.y;vec3 g=normalize(q/BODY);g.xz=vec2(cos(r.z)*g.x-sin(r.z)*g.z,sin(r.z)*g.x+cos(r.z)*g.z);
-  if(g.z>0.){vec2 e=vec2((abs(g.x)-.265)*48.,(g.y-r.w)*43.);float w=oval(e,vec2(4.4,8.*mix(.10,1.,lid)));vec2 k=(e-vec2(-1.2*sign(g.x),3.6))/vec2(1.1,1.5);vec3 dark=mix(vec3(.018,.022,.05),i==0?vec3(.24,.20,.24):vec3(.10,.11,.17),smoothstep(-3.6,0.,w)*smoothstep(-1.,4.,e.x*sign(g.x)));dark+=.42*exp(-dot(k,k))*lid;c=mix(c*(1.-.16*exp(-max(w,0.)*.5)),dark,1.-smoothstep(-.35,.55,w));}
+  if(g.z>0.){vec2 e=vec2((abs(g.x)-.265)*48.,(g.y-r.w)*43.);float w=oval(e,vec2(4.4,8.*mix(.10,1.,lid)));vec2 a=vec2(e.x,e.y+3.);float grin=i==0?uJoy:0.;w=mix(w,max(abs(length(a)-5.6)-1.7,-a.y),grin);vec2 k=(e-vec2(-1.2*sign(g.x),3.6))/vec2(1.1,1.5);vec3 dark=mix(vec3(.018,.022,.05),i==0?vec3(.24,.20,.24):vec3(.10,.11,.17),smoothstep(-3.6,0.,w)*smoothstep(-1.,4.,e.x*sign(g.x))*(1.-grin));dark+=.42*exp(-dot(k,k))*lid*(1.-grin);c=mix(c*(1.-.16*exp(-max(w,0.)*.5)),dark,1.-smoothstep(-.35,.55,w));}
   return vec4(c,cov);}
 void main(){vec2 s=(gl_FragCoord.xy-.5*uRes)/uRes.y*2.;vec4 a=bubble(s,0),b=bubble(s,1);a.rgb=clamp(a.rgb,0.,1.)*a.a;b.rgb=clamp(b.rgb,0.,1.)*b.a;gl_FragColor=a+b*(1.-a.a);}`;
 
@@ -47,7 +48,7 @@ const WAIT = 0.7, ARRIVE = 2.6, LOOP = 5.4; // 출발하기 전 기다리는 시
 // 물음표: 머리 기준 가로, 세로, 크기, 기울기, 나타나는 때
 const MARKS = [[0.60, 0.42, 0.46, 0.22, 0.3], [0.92, 0.10, 0.29, 0.38, 0.75], [-0.62, 0.50, 0.33, -0.28, 2.7]];
 
-export default function startFriendsScene(host, isPaired) {
+export default function startFriendsScene(host, { isPaired = false, isJoyful = false } = {}) {
   const canvas = host.appendChild(document.createElement("canvas")), pen = canvas.getContext("2d");
   const paper = document.createElement("canvas"), gl = paper.getContext("webgl", { antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
   if (!gl) { canvas.remove(); return { stop() {} }; }
@@ -63,11 +64,11 @@ export default function startFriendsScene(host, isPaired) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(["uRes", "uSquash", "uPair", "uPos", "uRot", "uLid"].map((name) => [name, gl.getUniformLocation(program, name)]));
+  const U = Object.fromEntries(["uRes", "uSquash", "uPair", "uJoy", "uPos", "uRot", "uLid"].map((name) => [name, gl.getUniformLocation(program, name)]));
 
-  // t: 혼자 두리번거린 시간, met: 주황이 출발한 뒤 지난 시간. 화면이 다 넘어온 뒤에 출발한다
+  // t: 혼자 두리번거린 시간, met: 주황이 출발한 뒤 지난 시간, glad: 기뻐한 시간. 화면이 다 넘어온 뒤에 움직인다
   // 움직임을 줄인 기기에서는 물음표가 뜬 모습이나 둘이 나란히 있는 모습으로 멈춰 있다
-  let t = calm ? 1 : 0, met = calm ? ARRIVE + 3.6 : -WAIT, last = 0, frame = 0;
+  let t = calm ? 1 : 0, met = calm ? ARRIVE + 3.6 : -WAIT, glad = calm ? 0 : -WAIT, last = 0, frame = 0;
   const draw = () => {
     const k = Math.min(devicePixelRatio || 1, 2), w = Math.round(host.clientWidth * k), h = Math.round(host.clientHeight * k);
     if (!w || !h) return;
@@ -84,14 +85,23 @@ export default function startFriendsScene(host, isPaired) {
     let blue = hop(c, isPaired ? [0.4] : [], 0.26), orange = hop(c, steps, 0.34);
     if (d >= 0) { blue = hop(d, [0.35, 1.45, 3.0], 0.30); orange = hop(d, [0.9, 2.0, 3.0], 0.30); }
     const greet = ramp(c, 0.3, 0.7), smile = d >= 0 ? ramp(d, 3.7, 4.1) * (1 - ramp(d, 5.0, 5.4)) : 0, facing = 1 - smile; // 함께 튄 뒤 이쪽을 본다
+    // 기쁨: 좌우로 방방 세 번 뛰고, 크게 뛰어올라 한 바퀴 돈 뒤 잠깐 쉰다
+    const j = isJoyful ? Math.max(0, glad) % 5.2 : -1; let sway = 0, spin = 0, lean = 0, grin = 0;
+    if (j >= 0) {
+      const [y1, q1] = hop(j, [0.2, 0.66, 1.12, 3.5, 3.96], 0.32), [y2, q2] = hop(j, [1.85], 0.5, 0.64);
+      blue = [y1 + y2, q1 * q2]; spin = 2 * Math.PI * ramp(j, 1.88, 2.5);
+      const side = (a, b) => ramp(j, a, a + 0.42) * (1 - ramp(j, b, b + 0.42));
+      sway = 0.26 * (side(0.2, 0.66) * -1 + side(0.66, 1.12)) + 0.2 * (side(3.5, 3.96) * -1); lean = sway * 0.55;
+      grin = calm ? 1 : ramp(j, 0.1, 0.3) * (1 - ramp(j, 2.9, 3.1)) + ramp(j, 3.4, 3.6) * (1 - ramp(j, 4.6, 4.8));
+    }
     const base = -0.22, breath = Math.sin(t * 1.7) * 0.012;
-    const pos = [mix(0, -0.62, room), base + blue[0], size, mix(edge, 0.62, walk), base + orange[0], 0.0106];
+    const pos = [mix(0, -0.62, room) + sway, base + blue[0], size, mix(edge, 0.62, walk), base + orange[0], 0.0106];
     const turn = [0.24, 0.04, 0.42, 0.03].map((v) => v * facing);
-    const rot = [...alone.map((v, i) => mix(v, turn[i], greet)), ...turn];
+    const rot = [...(isJoyful ? [spin, lean, 0, 0.03] : alone.map((v, i) => mix(v, turn[i], greet))), ...turn];
 
-    gl.uniform2f(U.uRes, w, h); gl.uniform1f(U.uPair, walk); gl.uniform3fv(U.uPos, pos); gl.uniform4fv(U.uRot, rot);
+    gl.uniform2f(U.uRes, w, h); gl.uniform1f(U.uPair, walk); gl.uniform1f(U.uJoy, grin); gl.uniform3fv(U.uPos, pos); gl.uniform4fv(U.uRot, rot);
     gl.uniform2f(U.uSquash, blue[1] + breath, orange[1] - breath);
-    gl.uniform2f(U.uLid, d >= 0 ? blink(d, 2.7, 4.5) : blink(s, 1.5, 3.9, 5.5, 5.85), blink(d, 0.5, 4.7));
+    gl.uniform2f(U.uLid, isJoyful ? blink(j, 3.25, 5.0) : d >= 0 ? blink(d, 2.7, 4.5) : blink(s, 1.5, 3.9, 5.5, 5.85), blink(d, 0.5, 4.7));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, w, h);
@@ -104,7 +114,7 @@ export default function startFriendsScene(host, isPaired) {
       pen.fillStyle = dark; pen.fillRect(-wide, -wide, wide * 2, wide * 2);
     }
     pen.setTransform(1, 0, 0, 1, 0, 0); pen.drawImage(paper, 0, 0);
-    const gone = 1 - ramp(c, 0.25, 0.6);
+    const gone = isJoyful ? 0 : 1 - ramp(c, 0.25, 0.6);
     pen.textAlign = "center"; pen.textBaseline = "middle"; pen.fillStyle = "#cfe3ff";
     for (const [x, y, big, lean, at] of MARKS) {
       const q = (s - at), show = ramp(q, 0, 0.28) * (1 - ramp(q, 1.9, 2.4)) * gone; if (show <= 0.01) continue;
@@ -117,7 +127,7 @@ export default function startFriendsScene(host, isPaired) {
   const tick = (ms) => {
     frame = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (ms - (last || ms)) / 1000); last = ms;
-    t += dt; met += dt; draw();
+    t += dt; met += dt; glad += dt; draw();
   };
   const watch = new ResizeObserver(draw);
   watch.observe(host); draw();
