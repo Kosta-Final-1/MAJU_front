@@ -1,6 +1,8 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ExportGuide, ExpressionList, FileCard, PickStep } from "../../../components/persona/KakaoImportSteps.jsx";
 import PersonaSummaryCard from "../../../components/persona/PersonaSummaryCard.jsx";
+import { slideToPage } from "../../../components/common/pageSlide.js";
+import screenStyles from "../../../components/common/settingsScreen.module.css";
 import SettingsHeader from "../../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../../components/persona/StatusMessage.jsx";
 import useKakaoImport from "../../../hooks/persona/useKakaoImport.js";
@@ -9,7 +11,6 @@ import useSavePersonaSettings from "../../../hooks/persona/useSavePersonaSetting
 import { CHIP_SEPARATOR } from "../../../utils/persona/toPersonaRequest.js";
 import { joinSpeechStyle, splitSpeechStyle } from "../../../utils/persona/speechStyleText.js";
 import styles from "../../../components/persona/KakaoImport.module.css";
-import pageStyles from "../PersonaBasicInfo.module.css";
 import settingsStyles from "./PersonaSettings.module.css";
 
 // 단계마다 바뀌는 제목과 설명이다.
@@ -51,12 +52,13 @@ function ResultStep({ persona, result, onBackToPick }) {
  */
 export default function PersonaSettingsKakao() {
   const navigate = useNavigate();
+  const { state } = useLocation(); // 마이페이지에서 왔는지를 설정 홈에 그대로 돌려준다
   const { personaId } = useParams();
   const detail = usePersonaDetail(personaId);
   const importState = useKakaoImport();
   const saveState = useSavePersonaSettings(personaId);
   const { step, jobId, result, error, isBusy } = importState;
-  const goSettings = () => navigate(`/personas/${personaId}/settings`, { replace: true });
+  const goSettings = () => slideToPage(() => navigate(`/personas/${personaId}/settings`, { replace: true, state }), true);
   // 뒤로가기는 한 단계씩 돌아가고, 첫 단계에서만 설정 홈으로 간다.
   const handleBack = () => {
     if (step === "result") importState.backToPick();
@@ -79,7 +81,7 @@ export default function PersonaSettingsKakao() {
   const shownError = error || saveState.submitError;
 
   return (
-    <main className={pageStyles.page}>
+    <main className={screenStyles.screen}>
       <SettingsHeader title="카톡 대화 첨부" onBack={handleBack} />
       <div>
         <h2 className={styles.heading}>{title}</h2>

@@ -1,6 +1,8 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import AvoidTopicSection from "../../../components/persona/AvoidTopicSection.jsx";
 import BackgroundField from "../../../components/persona/BackgroundField.jsx";
+import { slideToPage } from "../../../components/common/pageSlide.js";
+import screenStyles from "../../../components/common/settingsScreen.module.css";
 import SettingsHeader from "../../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../../components/persona/StatusMessage.jsx";
 import StepFooter from "../../../components/persona/StepFooter.jsx";
@@ -14,11 +16,12 @@ import moreStyles from "../../../components/persona/MoreInfo.module.css";
 /** 페르소나 설정 › 더 알려 주기(P_Set_More). 만들기 3단계와 같은 칸으로 어떤 사람인지 고친다. */
 export default function PersonaSettingsMore() {
   const navigate = useNavigate();
+  const { state } = useLocation(); // 마이페이지에서 왔는지를 설정 홈에 그대로 돌려준다
   const { personaId } = useParams();
   const formState = useMoreInfoForm();
   const detail = usePersonaDetail(personaId, (data) => formState.fillBackground(data.backgroundRules ?? ""));
   const saveState = useSavePersonaSettings(personaId);
-  const goBack = () => navigate(`/personas/${personaId}/settings`, { replace: true });
+  const goBack = () => slideToPage(() => navigate(`/personas/${personaId}/settings`, { replace: true, state }), true);
   const name = detail.persona?.name ?? "그 사람";
 
   // 꺼내지 않을 이야기는 보낼 칸이 없어서 배경 글만 저장한다(만들기 3단계와 같다).
@@ -29,7 +32,7 @@ export default function PersonaSettingsMore() {
   };
 
   return (
-    <main className={styles.page}>
+    <main className={screenStyles.screen}>
       <SettingsHeader title="더 알려 주기" onBack={goBack} />
       <h2 className={styles.heading}>{name}에 대해 더 알려 주세요.</h2>
       {detail.loadError ? (

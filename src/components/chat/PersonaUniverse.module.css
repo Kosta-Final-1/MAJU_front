@@ -46,6 +46,7 @@
 
 .labels li {
   position: absolute;
+  z-index: 1;
   left: calc(50% + 126 * 100cqh / 844 * var(--x));
   top: calc((410 + 126 * var(--y)) * 100cqh / 844);
   animation: fadeIn 0.52s ease-out calc(var(--wait) + var(--order) * 0.07s) backwards;
@@ -53,6 +54,17 @@
 
 .returned {
   --wait: 0.1s;
+}
+
+/* 이름을 누르면 그 페르소나 앞으로 간다. */
+.labels button.label {
+  padding: 0.25rem;
+  margin: -0.25rem;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* 만들기·잠긴 칸은 3D의 "+"와 자물쇠만 보이고, 이름은 화면 낭독기에만 들려준다. */

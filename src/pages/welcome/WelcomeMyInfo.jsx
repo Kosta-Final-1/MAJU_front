@@ -7,6 +7,7 @@ import SlideLink from "../../components/common/SlideLink.jsx";
 import { slideToPage } from "../../components/common/pageSlide.js";
 import StatusMessage from "../../components/persona/StatusMessage.jsx";
 import BubbleScene from "../../components/scene/BubbleScene.jsx";
+import { startOnboarding } from "../../components/welcome/onboardingFlag.js";
 import { clearMyInfoDraft, readMyInfoDraft, saveMyInfoDraft } from "../../utils/member/myInfoDraft.js";
 import styles from "./WelcomeMyInfo.module.css";
 
@@ -100,6 +101,7 @@ function MyInfoForm({ profile }) {
     try {
       if (Object.keys(changes).length) await updateProfile(changes);
       clearMyInfoDraft(profile.id);
+      startOnboarding(profile.id);
       slideToPage(() => navigate(WELCOME_PATH, { replace: true }), true);
     } catch (cause) {
       // 401은 세션 만료 화면으로 이미 옮겨 가므로 문구를 띄우지 않는다.

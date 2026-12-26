@@ -71,17 +71,6 @@
   background: rgba(180, 208, 255, 0.15);
 }
 
-.talkIcon {
-  composes: icon;
-  background: #fee500;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0.3125rem rgba(199, 154, 0, 0.35), 0 0.25rem 0.625rem rgba(0, 8, 28, 0.4);
-}
-
-.talkIcon svg {
-  width: 100%;
-  height: 100%;
-}
-
 /* 진짜 input은 숨기고 label을 누르게 한다. 키보드로 초점이 가면 카드에 표시한다. */
 .fileInput {
   position: absolute;

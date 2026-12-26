@@ -9,11 +9,12 @@ import { preloadUniverse } from "../../components/scene/universeScene.js";
 import usePersonaDetail from "../../hooks/persona/usePersonaDetail.js";
 import { andParticle, subjectParticle } from "../../utils/persona/koreanParticle.js";
 import paneStyles from "../../components/scene/GlassPane.module.css";
+import { isOnboarding } from "../../components/welcome/onboardingFlag.js";
 import styles from "./PersonaCreated.module.css";
 
 // 다 만들면 마주하기 홈으로 가서 바로 대화할 수 있게 한다.
 const NEXT_PATH = "/maju";
-// 첫 페르소나였다면 환영 화면(2/2)으로 돌아가 시작 안내를 보게 한다.
+// 환영 순서를 밟는 중에 첫 페르소나를 만들었다면 환영 화면(2/2)으로 돌아가 시작 안내를 보게 한다.
 const WELCOME_PATH = "/welcome";
 // 반투명 창이 화면을 다 덮고 지금 화면이 사라질 때까지 걸리는 시간(ms). CSS와 맞춘다.
 const COVER_TIME = 900;
@@ -48,7 +49,7 @@ export default function PersonaCreated() {
     try {
       const personas = await getPersonas();
       const activeCount = personas.filter((item) => item.status === "ACTIVE").length;
-      if (activeCount === 1) {
+      if (activeCount === 1 && isOnboarding()) {
         slideToPage(() => navigate(WELCOME_PATH, { replace: true, state: { afterCreate: true } }));
         return;
       }

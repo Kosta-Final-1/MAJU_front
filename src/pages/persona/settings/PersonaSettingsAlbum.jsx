@@ -1,94 +1,95 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { deleteAlbumPhoto } from "../../../api/persona/albumApi.js";
+import AlbumCards from "../../../components/album/AlbumCards.jsx";
 import AlbumPhoto from "../../../components/album/AlbumPhoto.jsx";
 import AlbumPhotoDialog from "../../../components/album/AlbumPhotoDialog.jsx";
+import AlbumShare from "../../../components/album/AlbumShare.jsx";
 import AlbumUploadButton from "../../../components/album/AlbumUploadButton.jsx";
 import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
 import DraftLoadError from "../../../components/persona/DraftLoadError.jsx";
+import { slideInPage, slideToPage } from "../../../components/common/pageSlide.js";
+import screenStyles from "../../../components/common/settingsScreen.module.css";
 import SettingsHeader from "../../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../../components/persona/StatusMessage.jsx";
-import StepFooter from "../../../components/persona/StepFooter.jsx";
 import usePersonaAlbum from "../../../hooks/album/usePersonaAlbum.js";
 import usePersonaName from "../../../hooks/persona/usePersonaName.js";
 import { andParticle, subjectParticle } from "../../../utils/persona/koreanParticle.js";
-import styles from "../PersonaBasicInfo.module.css";
 import memoryStyles from "../../../components/memory/Memory.module.css";
-import albumStyles from "../../../components/album/Album.module.css";
+import styles from "../../../components/album/AlbumBook.module.css";
 
-// 자세히 보기에서 쓰는 날짜 모양이다.
-const addedDate = (createdAt) => new Date(createdAt).toLocaleDateString("ko-KR");
+const TITLES = { cards: "추억 앨범", all: "모든 사진", share: "공유" };
 
-/** 앨범 사진 목록 자리다. 모아 보기(격자)와 자세히 보기(사진 이야기 함께)를 나눠 그린다. */
-function AlbumList({ album, isDetail, name, onOpen }) {
-  const { photos, hasError, retry } = album;
-  if (hasError) {
-    return <StatusMessage message="추억 앨범을 불러오지 못했어요." isError actionLabel="다시 시도" onAction={retry} />;
-  }
-  if (!photos) return <StatusMessage message="추억 앨범을 불러오는 중이에요." />;
-  if (photos.length === 0) {
-    return (
-      <div className={memoryStyles.empty}>
-        <p className={memoryStyles.emptyTitle}>아직 추억 사진이 없어요</p>
-        <p className={memoryStyles.emptyText}>
-          {name}{andParticle(name)} 함께한 사진을 넣고 사진 이야기를 남겨 보세요.
-          <br />
-          대화방에서 사진을 보내면 {name}{subjectParticle(name)} 그때를 떠올려요.
-        </p>
-      </div>
-    );
-  }
-  if (!isDetail) {
-    return (
-      <ul className={albumStyles.grid}>
-        {photos.map((photo) => (
-          <li key={photo.imageId}>
-            <button type="button" className={albumStyles.gridItem} onClick={() => onOpen(photo)}>
-              <AlbumPhoto imageId={photo.imageId} alt={photo.caption ?? "추억 사진"} />
-            </button>
-          </li>
-        ))}
-      </ul>
-    );
-  }
+/** 지금 보는 사진을 흐리게 깐 배경이다. 넘길 때 바로 이어지도록 양옆 사진도 미리 깔아 둔다. */
+function Backdrop({ photos, index }) {
   return (
-    <ul className={albumStyles.list}>
-      {photos.map((photo) => (
-        <li key={photo.imageId}>
-          <button type="button" className={albumStyles.listItem} onClick={() => onOpen(photo)}>
-            <AlbumPhoto imageId={photo.imageId} className={albumStyles.listThumb} />
-            <span className={albumStyles.listText}>
-              {photo.caption ? photo.caption : <span className={albumStyles.noCaption}>사진 이야기를 남겨 주세요</span>}
-              <small>{addedDate(photo.createdAt)}</small>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className={styles.backdrop} aria-hidden="true">
+      {photos.map((photo, position) =>
+        Math.abs(position - index) > 1 ? null : (
+          <div key={photo.imageId} className={position === index ? styles.backOn : styles.back}>
+            <AlbumPhoto imageId={photo.imageId} />
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+
+/** 사진을 보여줄 수 없을 때의 안내다: 실패, 불러오는 중, 아직 사진 없음. */
+function AlbumNotice({ album, name }) {
+  if (album.hasError) {
+    return <StatusMessage message="추억 앨범을 불러오지 못했어요." isError actionLabel="다시 시도" onAction={album.retry} />;
+  }
+  if (!album.photos) return <StatusMessage message="추억 앨범을 불러오는 중이에요." />;
+  return (
+    <div className={memoryStyles.empty}>
+      <p className={memoryStyles.emptyTitle}>아직 추억 사진이 없어요</p>
+      <p className={memoryStyles.emptyText}>
+        {name}{andParticle(name)} 함께한 사진을 넣고 사진 이야기를 남겨 보세요.
+        <br />
+        대화방에서 사진을 보내면 {name}{subjectParticle(name)} 그때를 떠올려요.
+      </p>
+    </div>
   );
 }
 
 /**
- * 페르소나 설정 › 추억 앨범(P_Set_Album). 사진은 넣을 때마다 바로 저장되어 아래에는 "완료" 버튼만 둔다.
- * 사진을 누르면 크게 보기 팝업에서 사진 이야기를 고치거나 사진을 지운다.
+ * 페르소나 설정 › 추억 앨범(P_Set_Album). 사진을 한 장씩 넘겨 보고, "모든 사진 보기"와 "공유"는 이 화면 안에서 바뀐다.
+ * 사진을 누르면 크게 보기 팝업에서 사진 이야기를 고치거나 사진을 지운다. 사진은 넣을 때마다 바로 저장된다.
  */
 export default function PersonaSettingsAlbum() {
   const navigate = useNavigate();
+  const { state } = useLocation(); // 마이페이지에서 왔는지를 설정 홈에 그대로 돌려준다
   const { personaId } = useParams();
   const { name: loadedName, source } = usePersonaName(personaId, true);
   const album = usePersonaAlbum(personaId);
-  const [isDetail, setIsDetail] = useState(false);
+  const [view, setView] = useState("cards"); // cards(한 장씩) · all(모든 사진) · share(공유)
+  const [pickedIndex, setPickedIndex] = useState(0);
   const [openedPhoto, setOpenedPhoto] = useState(null);
   const [deletingPhoto, setDeletingPhoto] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const name = loadedName ?? "그 사람";
   const settingsUrl = `/personas/${personaId}/settings`;
-  const handleBack = () => navigate(settingsUrl, { replace: true });
+  const photos = album.photos ?? [];
+  const index = Math.max(0, Math.min(pickedIndex, photos.length - 1)); // 마지막 사진을 지우면 그 앞 사진을 본다
+  const handleBack = () => {
+    if (view === "all") slideInPage(() => setView("cards"), true);
+    else if (view === "share") setView("cards");
+    else slideToPage(() => navigate(settingsUrl, { replace: true, state }), true);
+  };
+  const openFromAll = (position) =>
+    slideInPage(() => {
+      setPickedIndex(position);
+      setView("cards");
+    }, true);
 
   const replacePhoto = (saved) =>
     album.setPhotos((photos) => photos.map((photo) => (photo.imageId === saved.imageId ? saved : photo)));
-  const handleAdded = (added) => album.setPhotos((photos) => [added, ...(photos ?? [])]);
+  const handleAdded = (added) => {
+    album.setPhotos((photos) => [added, ...(photos ?? [])]);
+    setPickedIndex(0);
+  };
   const handleAskDelete = (photo) => {
     setOpenedPhoto(null);
     setDeleteError("");
@@ -109,26 +110,54 @@ export default function PersonaSettingsAlbum() {
   };
 
   return (
-    <main className={styles.page}>
-      <SettingsHeader title="추억 앨범" onBack={handleBack} />
-      <p className={memoryStyles.hint}>사진 이야기는 {name}{andParticle(name)} 대화할 때 참고해요.</p>
+    <main className={`${screenStyles.screen} ${styles.page}`}>
+      {photos.length > 0 && <Backdrop photos={photos} index={index} />}
+      <SettingsHeader title={TITLES[view]} onBack={handleBack} />
       {source.loadError ? (
         <DraftLoadError draft={source} />
-      ) : (
-        <form className={styles.form} onSubmit={(event) => { event.preventDefault(); handleBack(); }}>
-          {album.photos?.length > 0 && (
-            <div className={albumStyles.toolbar}>
-              <span className={albumStyles.count}>사진 {album.photos.length}장</span>
-              <div className={albumStyles.toggle} role="group" aria-label="보기 방식">
-                <button type="button" aria-pressed={!isDetail} onClick={() => setIsDetail(false)}>모아 보기</button>
-                <button type="button" aria-pressed={isDetail} onClick={() => setIsDetail(true)}>자세히 보기</button>
-              </div>
+      ) : photos.length === 0 ? (
+        <>
+          <div className={styles.message}><AlbumNotice album={album} name={name} /></div>
+          {album.photos && (
+            <div className={styles.bottom}>
+              <div><AlbumUploadButton personaId={personaId} onAdded={handleAdded} /></div>
             </div>
           )}
-          <AlbumList album={album} isDetail={isDetail} name={name} onOpen={setOpenedPhoto} />
-          {album.photos && <AlbumUploadButton personaId={personaId} onAdded={handleAdded} />}
-          <StepFooter submitError="" isSubmitting={false} onBack={handleBack} backLabel="닫기" nextLabel="완료" />
-        </form>
+        </>
+      ) : view === "all" ? (
+        <ul className={styles.all}>
+          {photos.map((photo, position) => (
+            <li key={photo.imageId}>
+              <button type="button" aria-label={photo.caption || "추억 사진"} onClick={() => openFromAll(position)}>
+                <AlbumPhoto imageId={photo.imageId} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          {view === "cards" && (
+            <button type="button" className={styles.seeAll} onClick={() => slideInPage(() => setView("all"))}>
+              모든 사진 보기
+            </button>
+          )}
+          {/* 사진을 넣으면 새 사진이 맨 앞에 오므로, 줄을 새로 그려 처음 사진부터 보여준다. */}
+          <AlbumCards key={photos[0].imageId} photos={photos} index={index} startIndex={index}
+            isLocked={view === "share"} onChange={setPickedIndex} onOpen={setOpenedPhoto} />
+          <div className={styles.bottom}>
+            {view === "share" ? (
+              <AlbumShare imageId={photos[index].imageId} />
+            ) : (
+              <>
+                <p className={styles.count}><b>{index + 1}</b> / {photos.length}</p>
+                <div className={styles.actions}>
+                  <AlbumUploadButton personaId={personaId} onAdded={handleAdded} />
+                  <button type="button" className={styles.shareButton} onClick={() => setView("share")}>공유</button>
+                </div>
+              </>
+            )}
+          </div>
+        </>
       )}
       {openedPhoto && (
         <AlbumPhotoDialog personaId={personaId} photo={openedPhoto} personaName={name}

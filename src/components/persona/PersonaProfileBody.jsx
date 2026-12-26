@@ -5,7 +5,7 @@ import PersonaSummaryCard from "./PersonaSummaryCard.jsx";
 import StatusMessage from "./StatusMessage.jsx";
 import PersonaPortrait from "../image/PersonaPortrait.jsx";
 import cardStyles from "./PersonaSummaryCard.module.css";
-import memoryStyles from "../memory/Memory.module.css";
+import memoryStyles from "../memory/MemoryDays.module.css";
 import previewStyles from "../../pages/persona/PersonaProfilePreview.module.css";
 
 const NOT_WRITTEN = "적지 않았어요";

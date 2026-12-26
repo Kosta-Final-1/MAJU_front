@@ -155,7 +155,7 @@ export default function MajuHome({ isPreview = false }) {
           <button type="button" className={styles.primary} onClick={() => {
             setError(""); setHasLoadError(false); setIsLoading(true); setAttempt((v) => v + 1);
           }}>다시 불러오기</button>
-          <SlideLink to="/my" className={styles.secondary}>마이페이지</SlideLink>
+          <SlideLink to="/my/settings" className={styles.secondary}>마이페이지</SlideLink>
         </div>
       </main>
     );

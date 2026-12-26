@@ -169,6 +169,8 @@ export async function startUniverse(host, { slots, onFrame, signal }) {
         options.greet = isGreeting;
         engine.setScene(6, false, isCalm);
       },
+      /** position번째 칸 앞까지 걸어간다. 첫 번째 칸이 처음 서 있는 자리다. isCalm이면 걷는 모습 없이 바로 옮긴다. */
+      goTo: (position, isCalm) => engine.go(position, isCalm),
       leave: (isCalm) => engine.setScene(0, true, isCalm),
       /** 행성이 시계 방향으로 한 바퀴 돌고 제자리에 멈춘다. 0.5초 뒤부터 2.4초 동안. */
       spinOnce() {

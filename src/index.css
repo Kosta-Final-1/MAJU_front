@@ -88,6 +88,25 @@ html[data-slide="back"]::view-transition-new(root) {
   animation-direction: reverse;
   animation-timing-function: cubic-bezier(1, 0, 0.68, 0.28);
 }
+/* 사진이 다음 화면의 사진 자리로 날아가 이어지고, 나머지는 겹치며 바뀐다. */
+html[data-slide="photo"] [data-slide-photo] {
+  view-transition-name: slide-photo;
+}
+html[data-slide="photo"]::view-transition-old(root) {
+  animation: 0.18s ease both slide-fade reverse;
+}
+html[data-slide="photo"]::view-transition-new(root) {
+  animation: 0.26s 0.04s ease both slide-fade;
+}
+html[data-slide="photo"]::view-transition-group(slide-photo) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes slide-fade {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes slide-over {
   from {
     transform: translateX(100%);

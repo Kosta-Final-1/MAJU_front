@@ -1,15 +1,16 @@
 /**
  * 두 말풍선이 거울을 사이에 두고 마주보는 장면을 WebGL로 그린다.
  * single을 주면 거울 없이 말풍선 하나만 정면을 본다.
+ * cast의 prop: 0 안경, 1 귀, 2 별 머리핀, 3 고깔모자, 4 케이크 크림과 촛불, 5 리본
  * single: { who: -1 파랑 / 1 주황, look: 고개를 돌린 정도, cast: 번갈아 변할 모습 [{ tint, prop }],
- *           size: 가장 큰 크기, fit: 크기 1일 때 필요한 높이(px), room: 장면이 놓일 빈 자리, isResting(): 쉬어도 되는지 }
+ *           size: 가장 큰 크기, fit: 크기 1일 때 필요한 높이(px), lift: 가운데보다 올린 정도, room: 장면이 놓일 빈 자리, isResting(): 쉬어도 되는지 }
  */
 export default function startBubbleScene(host, { single, onOpen, onDone } = {}) {
   // 좌표는 화면 가운데가 (0,0), 위가 +, 390px 너비 기준이다
   const MIRROR = [50, 8], TALL = 118, TILT = Math.asin(48/118); // 거울: 위치, 반지름, 비스듬한 각도
   const FRAG = `
   precision highp float;
-  uniform vec2 uRes, uMid; uniform float uScale, uTime, uZoom, uAngle, uGlow, uMeet, uOpen, uSeen, uFront, uCast; uniform vec3 uTint, uProp; // uProp: 안경, 귀, 별 머리핀이 나온 정도
+  uniform vec2 uRes, uMid; uniform float uScale, uTime, uZoom, uAngle, uGlow, uMeet, uOpen, uSeen, uFront, uCast; uniform vec3 uTint, uProp, uDay; // uProp: 안경, 귀, 별 머리핀이 나온 정도, uDay: 고깔모자, 촛불, 리본이 나온 정도
   uniform vec3 uPos[2]; uniform vec4 uRot[2]; uniform vec2 uLid; // 회전: 몸 돌기, 갸웃, 눈 좌우, 눈 위아래
   const float CAM = 620.; const vec2 MC = vec2(${MIRROR.map(v => v.toFixed(1))}); const float TALL = ${TALL}.;
 
@@ -50,18 +51,30 @@ export default function startBubbleScene(host, { single, onOpen, onDone } = {}) 
       vec2 e = vec2(star(vec2(dot(p,u),dot(p,cross(w,u))), 12.*uProp.z), abs(dot(p,w)-1.)-1.4);
       d = min(d, min(max(e.x,e.y),0.)+length(max(e,0.))-1.3*uProp.z);
     }
+    if(uDay.x>.01) d = min(d, min(cone(p, vec3(5.,38.,-1.), vec3(13.,75.,-3.), 18., 1.5)*.8, length(p-vec3(14.,80.,-3.))-6.5));
+    if(uDay.y>.01){
+      vec3 q = p-vec3(.8*sin(uTime*5.),76.,0.); q.x += .14*(q.y+6.)*sin(uTime*3.7);
+      d = min(d, min(cone(p, vec3(0.,38.,0.), vec3(0.,63.,0.), 4.6, 4.6), ellipsoid(q, vec3(4.4,8.+.6*sin(uTime*7.),4.4))*.8));
+    }
+    if(uDay.z>.01){
+      vec3 q = vec3(abs(p.x),p.yz)-vec3(15.5,52.,4.); q.xy = turn(q.xy,.42);
+      d = min(d, min(ellipsoid(q, vec3(14.5,9.5+q.x*.28,6.5))*.7, ellipsoid(p-vec3(0.,47.,6.), vec3(6.4,6.8,6.4))));
+    }
     return d; }
+  // 케이크 크림: 머리 위에 물결 모양으로 덮인 정도
+  float icing(vec3 p){ vec3 g = normalize(p/BODY); return uDay.y*smoothstep(-.035,.035, g.y-.50-.085*sin(atan(g.x,g.z)*6.+.6)); }
   float turned; // 얼굴이 돌아간 각도
   vec3 toFace(vec3 p){ float s = sin(turned), c = cos(turned); return vec3(c*p.x-s*p.z, p.y, s*p.x+c*p.z); }
   float whole(vec3 p){
     float d = map(p); if(uCast<.5) return d;
     vec3 f = toFace(p); if(uProp.y>.01) d = smin(d, ears(f), 4.);
+    if(uDay.y>.01) d -= 2.2*icing(f);
     return min(d, extra(f)); }
 
   vec4 bubble(vec3 ro, vec3 rd, int i){
     vec3 lo = ro-(i==0 ? uPos[0] : uPos[1]), ld = rd; vec4 r = i==0 ? uRot[0] : uRot[1];
     if(i==1){ lo *= mix(1.09,1.,uFront); lo.x = -lo.x; ld.x = -ld.x; } // 오른쪽은 좌우가 뒤집힌다. 거울 속은 조금 작다
-    float b = dot(lo,ld), h = b*b-dot(lo,lo)+mix(4096.,5476.,uCast); turned = r.z;
+    float b = dot(lo,ld), h = b*b-dot(lo,lo)+mix(4096.,uDay.x+uDay.y+uDay.z>.01 ? 8100. : 5476.,uCast); turned = r.z;
     if(h<0.) return vec4(0.);
     vec3 v = -ld;
     lo.xy = turn(lo.xy, r.y); lo.zx = turn(lo.zx, r.x); ld.xy = turn(ld.xy, r.y); ld.zx = turn(ld.zx, r.x);
@@ -80,6 +93,16 @@ export default function startBubbleScene(host, { single, onOpen, onDone } = {}) 
       vec3 f3 = toFace(q); base = uTint; lit = mix(uTint, vec3(1.), .58); warm = mix(uTint, vec3(1.,.93,.86), .62);
       if(uProp.y>.01) { vec3 k = inEar(f3)-vec3(0.,1.5,0.); base = mix(base, vec3(.93,.50,.46), .7*uProp.y*smoothstep(1.,.72,length(k.xy/vec2(11.,16.)))*smoothstep(3.,6.,k.z)*smoothstep(-1.,5.,ellipsoid(q,BODY))); }
       if(extra(f3)<.35){ isProp = true; base = uProp.z>.5 ? vec3(.98,.76,.36) : vec3(.86,.68,.44); lit = vec3(1.,.93,.78); warm = lit; }
+      if(uDay.x+uDay.y+uDay.z>.5){
+        vec3 cream = vec3(.99,.93,.86), coral = vec3(.93,.45,.37);
+        if(isProp){
+          lit = vec3(1.,.95,.90); warm = vec3(1.,.88,.80);
+          if(uDay.y>.5 && f3.y>67.8) return vec4(mix(vec3(1.,.62,.22), vec3(1.,.95,.72), smoothstep(84.,71.,f3.y)*nv), cov); // 불꽃
+          if(uDay.x>.5){ float k = dot(f3-vec3(5.,38.,-1.), normalize(vec3(8.,37.,-2.))); base = f3.y>74. ? cream : mix(coral, cream, smoothstep(.46,.5,abs(fract(k/13.)-.5)*1.6)); }
+          else if(uDay.y>.5) base = mix(coral, cream, smoothstep(-.05,.05,sin((f3.y+f3.x*.9)*.62)));
+          else base = coral*(length(f3-vec3(0.,47.,6.))<7.2 ? .86 : 1.);
+        } else if(uDay.y>.5){ float k = icing(f3); base = mix(base, cream, k); lit = mix(lit, vec3(1.), k); }
+      }
     }
     float key = clamp(dot(n,normalize(vec3(-.42,.78,.46)))*.55+.45,0.,1.);
     vec3 c = base*mix(.46,1.04,key);
@@ -117,6 +140,7 @@ export default function startBubbleScene(host, { single, onOpen, onDone } = {}) 
     bg += vec3(.44,.21,.16)*(blob(p,vec2(MC.x+4.,-113.),vec2(30.,11.))*.75+blob(p,vec2(MC.x+8.,-122.),vec2(66.,34.))*.42)*ground*uGlow*(.35+.65*uMeet)*(1.-uFront);
     bg += mix(vec3(.30,.13,.10), uTint*.28, uCast)*blob(p,vec2(uPos[1].x+6.,-112.+low),vec2(92.,26.))*ground*uFront;
     bg += vec3(.30,.13,.09)*blob(p,vec2(MC.x+46.,-4.),vec2(34.,70.))*.36*uMeet*(1.-uFront);
+    bg += vec3(.75,.38,.14)*(.34+.04*sin(uTime*6.))*uDay.y*blob(p,vec2(uPos[1].x,74.),vec2(34.,34.)); // 촛불 빛
     // 거울
     float rx = TALL*sin(uAngle), thick = 5.*cos(uAngle), px = 1./(uScale*uZoom);
     vec2 m = p-MC; float d = oval(m, vec2(max(rx,.6),TALL)), d2 = oval(m-vec2(thick,-.6), vec2(max(rx,.6),TALL-.8));
@@ -162,11 +186,11 @@ export default function startBubbleScene(host, { single, onOpen, onDone } = {}) 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
-  const U = {}; for (const n of ["uRes","uMid","uScale","uTime","uZoom","uAngle","uGlow","uMeet","uOpen","uSeen","uFront","uCast","uTint","uProp","uPos","uRot","uLid"]) U[n] = gl.getUniformLocation(pr, n);
+  const U = {}; for (const n of ["uRes","uMid","uScale","uTime","uZoom","uAngle","uGlow","uMeet","uOpen","uSeen","uFront","uCast","uTint","uProp","uDay","uPos","uRot","uLid"]) U[n] = gl.getUniformLocation(pr, n);
 
   let W, H, scale, mid;
   const fit = () => {
-    const k = Math.min(devicePixelRatio || 1, 2); W = host.clientWidth || 1; H = host.clientHeight || 1; const size = single && Math.max(.4, Math.min(single.size, single.room.offsetHeight/single.fit)); scale = single ? Math.min(W/390, 1.35)*size : Math.min(W/390, H/700, 1.35); mid = single ? single.room.offsetTop+single.room.offsetHeight/2-18*size : H/2;
+    const k = Math.min(devicePixelRatio || 1, 2); W = host.clientWidth || 1; H = host.clientHeight || 1; const size = single && Math.max(.4, Math.min(single.size, single.room.offsetHeight/single.fit)); scale = single ? Math.min(W/390, 1.35)*size : Math.min(W/390, H/700, 1.35); mid = single ? single.room.offsetTop+single.room.offsetHeight/2-(single.lift ?? 18)*size : H/2;
     for (const c of [cv, dust]) { c.width = W*k; c.height = H*k; }
     gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uMid, cv.width/2, cv.height-mid*k); gl.uniform1f(U.uScale, k*scale); g2.setTransform(k, 0, 0, k, 0, 0);
   };
@@ -176,8 +200,8 @@ export default function startBubbleScene(host, { single, onOpen, onDone } = {}) 
   const bump = (t, a, b, c, d) => ease(span(t, a, b))-ease(span(t, c, d)); // a~b 올라가고 c~d 내려온다
   const MEET = 3.1;
 
-  // 한 모습으로 1.9초 있다가 1.1초 동안 한 바퀴 돌며, 등을 보일 때 다음 모습으로 바뀐다
-  const turnAt = t => { const k = Math.max(0, t-MEET)/3, n = Math.floor(k); return { n, x: span((k-n)*3, 1.9, 3) }; };
+  // 모습이 하나면 돌지 않는다. 여럿이면 한 모습으로 1.9초 있다가 1.1초 동안 한 바퀴 돌며, 등을 보일 때 다음 모습으로 바뀐다
+  const turnAt = t => { if (single?.cast?.length === 1) return { n: 0, x: 0 }; const k = Math.max(0, t-MEET)/3, n = Math.floor(k); return { n, x: span((k-n)*3, 1.9, 3) }; };
 
   // 거울에서 d만큼 떨어진 말풍선. 뒤쪽 멀리서 크게 돌아 들어와 상대를 향해 멈춘다
   const place = (t, side) => {
@@ -229,7 +253,8 @@ export default function startBubbleScene(host, { single, onOpen, onDone } = {}) 
       const { n, x } = turnAt(t), of = i => single.cast[i % single.cast.length], a = of(n), b = of(n+1), m = ease(span(x, .36, .64));
       const off = 1-ease(span(x, .34, .5)), on = ease(span(x, .5, .66));
       gl.uniform1f(U.uCast, 1); gl.uniform3fv(U.uTint, a.tint.map((v, i) => v+(b.tint[i]-v)*m));
-      gl.uniform3fv(U.uProp, [0, 1, 2].map(i => (a.prop === i ? off : 0)+(b.prop === i ? on : 0)));
+      const shown = [0, 1, 2, 3, 4, 5].map(i => (a.prop === i ? off : 0)+(b.prop === i ? on : 0));
+      gl.uniform3fv(U.uProp, shown.slice(0, 3)); gl.uniform3fv(U.uDay, shown.slice(3));
     }
     gl.uniform1f(U.uOpen, ease(span(d, .65, 1.4)));
     gl.uniform3fv(U.uPos, [...l.pos, ...r.pos]); gl.uniform4fv(U.uRot, [...l.rot, ...r.rot]); gl.uniform2f(U.uLid, l.lid, r.lid);

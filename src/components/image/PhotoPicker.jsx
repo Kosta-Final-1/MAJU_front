@@ -44,7 +44,7 @@ export default function PhotoPicker({ imageId, name, label = "사진 등록", on
   const isBlocked = disabled || isUploading;
   return (
     <div className={styles.picker}>
-      <label htmlFor={inputId} className={isBlocked ? styles.circleBusy : styles.circle}>
+      <label htmlFor={inputId} data-slide-photo className={isBlocked ? styles.circleBusy : styles.circle}>
         {/* 사진이 없으면 이름 첫 글자를 보여준다. 이름을 아직 안 적었을 때만 카메라 표시다. */}
         {empty && imageId == null ? (
           empty

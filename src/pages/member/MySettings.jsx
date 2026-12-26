@@ -1,27 +1,27 @@
 import { useEffect, useState } from "react";
-import { Link, useMatch } from "react-router-dom";
+import { useLocation, useMatch } from "react-router-dom";
 import { getProfile } from "../../api/member/memberApi.js";
-import { getPersonaCount } from "../../api/persona/personaApi.js";
-import ProfileDetails from "../../components/member/ProfileDetails.jsx";
+import SettingIcon from "../../components/common/SettingIcon.jsx";
+import screenStyles from "../../components/common/settingsScreen.module.css";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import useGoBack from "../../hooks/common/useGoBack.js";
 import ProfileEdit from "./ProfileEdit.jsx";
 import SettingsMenu from "./SettingsMenu.jsx";
 import styles from "./Member.module.css";
+import profileStyles from "./ProfileEdit.module.css";
 
 export default function MySettings() {
   const [profile, setProfile] = useState(null);
-  const [personaCount, setPersonaCount] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSettingsHome = Boolean(useMatch("/my/settings"));
-  const isProfile = Boolean(useMatch("/my/profile"));
-  const isEditing = Boolean(useMatch("/my/profile/edit"));
-  const title = isEditing ? "회원정보 수정" : isProfile ? "나의 정보" : "마이 설정";
-  // 마이 설정은 마이 홈(/my)으로, 나의 정보는 마이 설정으로 돌아간다.
+  const { pathname } = useLocation();
+  // 나의 정보에서 바로 고친다. 예전 수정 주소(/my/profile/edit)로 들어와도 같은 화면이다.
+  const isProfile = Boolean(useMatch("/my/profile/*"));
+  // 마이페이지는 마주하기로, 나의 정보는 마이페이지로 돌아간다.
   // 주소로 바로 열어 직전 화면이 없을 때만 쓰고, 보통은 들어온 화면으로 돌아간다.
-  const backTo = isEditing ? "/my/profile" : isProfile ? "/my/settings" : "/my";
-  const { handleBackLinkClick } = useGoBack(backTo);
+  const backTo = isProfile ? "/my/settings" : "/maju";
+  const { goBack } = useGoBack(backTo);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,61 +38,46 @@ export default function MySettings() {
     return () => controller.abort();
   }, [attempt]);
 
-  useEffect(() => {
-    if (!isSettingsHome) return;
-    const controller = new AbortController();
-
-    getPersonaCount(controller.signal)
-      .then((count) => {
-        if (!controller.signal.aborted) setPersonaCount(count);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setPersonaCount(null);
-      });
-
-    return () => controller.abort();
-  }, [isSettingsHome]);
-
+  // 주소가 바뀌면 새로 그려야 화면이 옆으로 밀리며 넘어간다.
   return (
-    <main className={`phone ${styles.page}`}>
-      <header className={styles.header}>
-        {isEditing && isSubmitting ? (
-          <span aria-label="뒤로 가기" aria-disabled="true">‹</span>
+    <main key={pathname} className={isProfile ? profileStyles.screen : screenStyles.screen}>
+      <header className={isProfile ? profileStyles.header : undefined}>
+        {isSubmitting ? (
+          <span aria-label="뒤로 가기" aria-disabled="true"><SettingIcon name="back" /></span>
         ) : (
-          <Link to={backTo} replace onClick={handleBackLinkClick} aria-label="뒤로 가기">‹</Link>
+          <SlideLink to={backTo} replace isBack onSlide={isProfile ? goBack : undefined}
+            aria-label={isProfile ? "뒤로 가기" : "닫고 마주하기로"}>
+            <SettingIcon name={isProfile ? "back" : "close"} />
+          </SlideLink>
         )}
-        <h1>{title}</h1>
+        <h1>{isProfile ? "나의 정보" : "마이페이지"}</h1>
       </header>
-      <div className={styles.scrollContent}>
-        {error ? (
-          <>
-            <p role="alert">회원정보를 불러오지 못했어요.</p>
-            <button
-              className={styles.action}
-              type="button"
-              onClick={() => {
-                setError("");
-                setAttempt((value) => value + 1);
-              }}
-            >
-              다시 시도
-            </button>
-          </>
-        ) : profile && isEditing ? (
-          <ProfileEdit
-            profile={profile}
-            onUpdate={setProfile}
-            isSubmitting={isSubmitting}
-            onSubmittingChange={setIsSubmitting}
-          />
-        ) : profile && isProfile ? (
-          <ProfileDetails profile={profile} />
-        ) : profile ? (
-          <SettingsMenu profile={{ ...profile, personaCount }} />
-        ) : (
-          <p role="status">회원정보를 불러오는 중이에요.</p>
-        )}
-      </div>
+      {error ? (
+        <>
+          <p role="alert">회원정보를 불러오지 못했어요.</p>
+          <button
+            className={styles.action}
+            type="button"
+            onClick={() => {
+              setError("");
+              setAttempt((value) => value + 1);
+            }}
+          >
+            다시 시도
+          </button>
+        </>
+      ) : profile && isProfile ? (
+        <ProfileEdit
+          profile={profile}
+          onUpdate={setProfile}
+          isSubmitting={isSubmitting}
+          onSubmittingChange={setIsSubmitting}
+        />
+      ) : profile ? (
+        <SettingsMenu profile={profile} />
+      ) : (
+        <p role="status">회원정보를 불러오는 중이에요.</p>
+      )}
     </main>
   );
 }
