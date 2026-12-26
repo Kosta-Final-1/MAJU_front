@@ -1,0 +1,186 @@
+import modelUrl from "../../assets/universe/character.glb?url";
+import splashUrl from "../../assets/universe/splash.png";
+import { getImageBlob } from "../../api/image/imageApi.js";
+
+const FACE_SIZE = 256;
+const FACE_COLORS = ["#E7A9C8", "#8FB7E8", "#E8C79A", "#B9A8E6", "#9FD3C0"];
+
+let assets = null;
+
+/** 3D 코드와 모델(약 2.7MB)을 미리 받아 둔다. 여러 번 불러도 한 번만 받고, 실패하면 다음에 다시 받는다. */
+export function preloadUniverse() {
+  assets ??= Promise.all([
+    import("./universe3d.js"),
+    fetch(modelUrl).then((response) => {
+      if (!response.ok) throw new Error("3D 모델을 받지 못했어요.");
+      return response.arrayBuffer();
+    }),
+  ]).catch((error) => {
+    assets = null;
+    throw error;
+  });
+  return assets;
+}
+
+// 밤하늘 배경. 별은 드문드문 38개만, 늘 같은 자리에 찍는다.
+function drawNight() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 780;
+  canvas.height = 1688;
+  const pen = canvas.getContext("2d");
+  pen.scale(2, 2);
+  pen.fillStyle = "#000d24";
+  pen.fillRect(0, 0, 390, 844);
+  const glow = (x, y, width, height, color, strength) => {
+    pen.save();
+    pen.translate(x, y);
+    pen.scale(width, height);
+    const light = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
+    light.addColorStop(0, `rgba(${color}, ${strength})`);
+    light.addColorStop(1, `rgba(${color}, 0)`);
+    pen.fillStyle = light;
+    pen.fillRect(-1, -1, 2, 2);
+    pen.restore();
+  };
+  glow(195, 330, 420, 470, "6, 42, 104", 0.95);
+  glow(395, 470, 250, 320, "58, 48, 122", 0.5);
+  glow(10, 600, 280, 300, "20, 74, 160", 0.5);
+
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  random();
+  for (let i = 0; i < 38; i += 1) {
+    const x = random() * 390;
+    const y = random() * 844;
+    const isBig = i % 9 === 0;
+    pen.fillStyle = `rgba(205, 224, 255, ${isBig ? 0.8 : 0.25 + random() * 0.3})`;
+    pen.beginPath();
+    pen.arc(x, y, isBig ? 0.95 : 0.4 + random() * 0.3, 0, 7);
+    pen.fill();
+  }
+  return canvas.toDataURL();
+}
+
+// 사진이 없는 칸의 그림: 이름 첫 글자, "+", 자물쇠
+function drawFace(slot, index) {
+  const canvas = document.createElement("canvas");
+  canvas.width = FACE_SIZE;
+  canvas.height = FACE_SIZE;
+  const pen = canvas.getContext("2d");
+  const isPersona = slot.kind === "persona";
+  pen.fillStyle = isPersona ? FACE_COLORS[index] : "#08214d";
+  pen.fillRect(0, 0, FACE_SIZE, FACE_SIZE);
+  if (isPersona) {
+    pen.fillStyle = "#06163a";
+    pen.font = "700 112px TmoneyRoundWind, sans-serif";
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    pen.fillText(Array.from(slot.name)[0] ?? "", 128, 134);
+    return canvas.toDataURL();
+  }
+  pen.strokeStyle = slot.kind === "create" ? "#a9c8f0" : "#86a3d0";
+  pen.lineWidth = slot.kind === "create" ? 20 : 14;
+  pen.lineCap = "round";
+  pen.lineJoin = "round";
+  pen.stroke(new Path2D(slot.kind === "create"
+    ? "M128 78v100M78 128h100"
+    : "M96 122h64v46H96zM108 122v-14a20 20 0 0 1 40 0v14"));
+  return canvas.toDataURL();
+}
+
+async function loadFace(slot, index, blobUrls) {
+  if (slot.image) return slot.image;
+  if (slot.imageId != null) {
+    try {
+      const url = URL.createObjectURL(await getImageBlob(String(slot.imageId)));
+      blobUrls.push(url);
+      return url;
+    } catch {
+      // 사진을 못 받으면 이름 첫 글자를 그린다.
+    }
+  }
+  return drawFace(slot, index);
+}
+
+/**
+ * host 안에 우주 화면을 그린다. slots는 { kind, name, deg, image, imageId } 다섯 칸이다.
+ * onFrame(scene, seconds, info)은 매 프레임 불리고, info는 다가간 화면에서만 { idx, near, moving }이다.
+ * 준비되면 조작 함수를 돌려준다. 그 전에 signal이 끊기면 null이다.
+ */
+export async function startUniverse(host, { slots, onFrame, signal }) {
+  const blobUrls = [];
+  try {
+    const [[{ start }, glb], photos] = await Promise.all([
+      preloadUniverse(),
+      document.fonts.load("700 112px TmoneyRoundWind", "가").catch(() => {})
+        .then(() => Promise.all(slots.map((slot, index) => loadFace(slot, index, blobUrls)))),
+    ]);
+    if (signal.aborted) return null;
+
+    const canvas = document.createElement("canvas");
+    host.append(canvas);
+    const options = {
+      glb,
+      photos,
+      memories: slots.map(() => []),
+      keepMat: true,
+      plainWhite: "#F4F4F2",
+      splashSheet: splashUrl,
+      mirror: "polySurface35",
+      reflA: 0.07,
+      reflB: 0.16,
+      bg: { w: 390, h: 844, base: "#000d24", dim: 1, layers: [{ src: drawNight(), x: 0, y: 0, w: 390, h: 844 }] },
+      scene: 0,
+      width: host.clientWidth,
+      height: host.clientHeight,
+      regions: slots.map(({ kind, deg }) => ({ deg, lock: kind !== "persona" })),
+      onFrame,
+    };
+    let engine;
+    try {
+      engine = await start(canvas, options);
+    } catch (error) {
+      canvas.remove();
+      throw error;
+    }
+    const watcher = new ResizeObserver(() => {
+      if (host.clientWidth && host.clientHeight) engine.resize(host.clientWidth, host.clientHeight);
+    });
+    const stop = () => {
+      watcher.disconnect();
+      engine.dispose();
+      canvas.remove();
+    };
+    if (signal.aborted) {
+      stop();
+      return null;
+    }
+    watcher.observe(host);
+    engine.setScene(0, true);
+    return {
+      walk: engine.walk,
+      hold: engine.hold,
+      run: engine.run,
+      halt: engine.stop,
+      isRunning: engine.isRunning,
+      stop,
+      /** 우주인에게 다가간다. isGreeting이면 이쪽을 보며 손을 흔든다. */
+      approach({ isGreeting, isCalm }) {
+        options.greet = isGreeting;
+        engine.setScene(6, false, isCalm);
+      },
+      leave: (isCalm) => engine.setScene(0, true, isCalm),
+      /** 행성이 시계 방향으로 한 바퀴 돌고 제자리에 멈춘다. 0.5초 뒤부터 2.4초 동안. */
+      spinOnce() {
+        const from = performance.now();
+        options.spin = () => {
+          const t = Math.min(1, Math.max(0, (performance.now() - from - 500) / 2400));
+          if (t === 1) options.spin = null;
+          return Math.PI * 2 * (t < 0.5 ? 1 - 4 * t ** 3 : 4 * (1 - t) ** 3);
+        };
+      },
+    };
+  } finally {
+    blobUrls.forEach((url) => URL.revokeObjectURL(url));
+  }
+}
