@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
-import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate } from "react-router-dom";
+import { useBeforeUnload, useBlocker, useLocation, useNavigate } from "react-router-dom";
 import useGoBack from "../../hooks/common/useGoBack.js";
 import { changePassword, getProfile, updateProfile } from "../../api/member/memberApi.js";
+import { slideToPage } from "../../components/common/pageSlide.js";
 import BirthdayPicker from "../../components/birthday/BirthdayPicker.jsx";
-import styles from "./Member.module.css";
+import styles from "./ProfileEdit.module.css";
 
 const PASSWORD_PATTERN = "[A-Za-z0-9]{4,30}";
 const PASSWORD_REGEX = new RegExp(`^${PASSWORD_PATTERN}$`);
@@ -14,6 +15,13 @@ const PASSWORD_FIELDS = [
   ["newPassword", "새 비밀번호를 입력해 주세요."],
   ["passwordConfirmation", "새 비밀번호를 한 번 더 입력해 주세요."],
 ];
+// [칸 이름, 제목, 자동 완성, 안내 글]
+const PASSWORD_INPUTS = [
+  ["currentPassword", "현재 비밀번호", "current-password", "지금 쓰는 비밀번호"],
+  ["newPassword", "새 비밀번호", "new-password", "영문 또는 숫자 4~30자"],
+  ["passwordConfirmation", "새 비밀번호 확인", "new-password", "새 비밀번호 다시 입력"],
+];
+const PROFILE_FORM_ID = "profile-form";
 const PASSWORD_FORMAT_MESSAGE = "비밀번호는 영문 또는 숫자 4~30자로 입력해 주세요.";
 
 // 비밀번호 칸 세 개를 순서대로 검사해 첫 번째 문제의 안내 문구를 돌려준다. 문제가 없으면 "".
@@ -51,7 +59,8 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
   const [passwordError, setPasswordError] = useState("");
   const [passwordChanged, setPasswordChanged] = useState(false);
   const navigate = useNavigate();
-  const { goBack, handleBackLinkClick } = useGoBack("/my/profile");
+  const { goBack: leave } = useGoBack("/my/settings");
+  const goBack = () => slideToPage(leave, true);
   useEffect(() => {
     isActive.current = true;
     return () => {
@@ -192,38 +201,32 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
 
   return (
     <>
-      {isSubmitting && <p role="status">변경사항을 저장하는 중이에요.</p>}
+      <div className={styles.copy}>
+        <h2>나를 이렇게 기억해요.</h2>
+        <p>닉네임과 생일을 바꿀 수 있어요.</p>
+      </div>
       {/* 브라우저 기본 말풍선 대신 아래 오류 문구로 안내한다. 닉네임 길이는 handleSubmit에서 검사한다. */}
-      <form onSubmit={handleSubmit} noValidate>
+      <form id={PROFILE_FORM_ID} className={styles.content} onSubmit={handleSubmit} noValidate>
         <fieldset className={styles.fields} disabled={isSubmitting}>
-          <div>
-            <strong>이메일</strong>
-            <div>{profile.email}</div>
-          </div>
-          <label>
-            닉네임
-            <input name="nickname" defaultValue={profile.nickname} required />
+          <label className={styles.field}>
+            <span className={styles.fieldHeading}>이메일</span>
+            <input className={styles.input} value={profile.email ?? ""} readOnly />
           </label>
-          <BirthdayPicker
-            label="내 생일"
-            hint="생일은 등록 후 수정할 수 있지만 삭제할 수 없어요."
-            defaultValue={profile.birthday}
-            allowEmpty={!profile.birthday}
-            disabled={isSubmitting}
-            onChange={setBirthdaySelection}
-          />
+          <label className={styles.field}>
+            <span className={styles.fieldHeading}>닉네임</span>
+            <input className={styles.input} name="nickname" autoComplete="nickname" defaultValue={profile.nickname} required />
+          </label>
+          <div className={styles.birthday}>
+            <BirthdayPicker
+              label="내 생일"
+              hint="생일은 등록 후 수정할 수 있지만 삭제할 수 없어요."
+              defaultValue={profile.birthday}
+              allowEmpty={!profile.birthday}
+              disabled={isSubmitting}
+              onChange={setBirthdaySelection}
+            />
+          </div>
         </fieldset>
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
-        <div className={styles.actions}>
-          {!isSubmitting && <Link to="/my/profile" replace onClick={handleBackLinkClick}>취소</Link>}
-          <button className={styles.action} type="submit" disabled={isSubmitting}>
-            프로필 저장
-          </button>
-        </div>
       </form>
       <label className={styles.toggle}>
         <input
@@ -239,49 +242,39 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
         비밀번호 변경
       </label>
       {isChangingPassword && (
-        <form onSubmit={handlePasswordSubmit} noValidate>
+        <form className={styles.password} onSubmit={handlePasswordSubmit} noValidate>
           <fieldset className={styles.fields} disabled={isSubmitting}>
-            <p>비밀번호는 영문 또는 숫자 4~30자로 입력해 주세요.</p>
-            <label>
-              현재 비밀번호
-              <input
-                name="currentPassword"
-                type="password"
-                autoComplete="current-password"
-                pattern={PASSWORD_PATTERN}
-                required
-              />
-            </label>
-            <label>
-              새 비밀번호
-              <input
-                name="newPassword"
-                type="password"
-                autoComplete="new-password"
-                pattern={PASSWORD_PATTERN}
-                required
-              />
-            </label>
-            <label>
-              새 비밀번호 확인
-              <input
-                name="passwordConfirmation"
-                type="password"
-                autoComplete="new-password"
-                pattern={PASSWORD_PATTERN}
-                required
-              />
-            </label>
+            {PASSWORD_INPUTS.map(([name, label, autoComplete, placeholder]) => (
+              <label key={name} className={styles.field}>
+                <span className={styles.fieldHeading}>{label}</span>
+                <input
+                  className={styles.input}
+                  name={name}
+                  type="password"
+                  autoComplete={autoComplete}
+                  placeholder={placeholder}
+                  pattern={PASSWORD_PATTERN}
+                  required
+                />
+              </label>
+            ))}
           </fieldset>
-          {passwordError && <p role="alert" className={styles.error}>{passwordError}</p>}
-          <div className={styles.actions}>
-            <button className={styles.action} type="submit" disabled={isSubmitting}>
-              비밀번호 변경
-            </button>
-          </div>
+          {passwordError && <p role="alert" className={styles.formError}>{passwordError}</p>}
+          <button className={styles.passwordButton} type="submit" disabled={isSubmitting}>
+            비밀번호 바꾸기
+          </button>
         </form>
       )}
-      {passwordChanged && <p role="status">비밀번호를 변경했어요.</p>}
+      {passwordChanged && <p role="status" className={styles.done}>비밀번호를 변경했어요.</p>}
+      <div className={styles.footer}>
+        {error && <p role="alert" className={styles.formError}>{error}</p>}
+        <div className={styles.actions}>
+          <button type="button" className={styles.cancel} disabled={isSubmitting} onClick={goBack}>취소</button>
+          <button type="submit" form={PROFILE_FORM_ID} className={styles.submit} disabled={isSubmitting}>
+            {isSubmitting ? "저장 중…" : "저장하기"}
+          </button>
+        </div>
+      </div>
       <dialog
         ref={savedDialogRef}
         className={styles.savedDialog}
@@ -290,7 +283,7 @@ export default function ProfileEdit({ profile, onUpdate, isSubmitting, onSubmitt
       >
         <h2 id="profile-saved-title">프로필을 저장했어요.</h2>
         <button
-          className={styles.action}
+          className={styles.confirm}
           type="button"
           onClick={() => {
             savedDialogRef.current.close();

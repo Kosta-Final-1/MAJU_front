@@ -1,4 +1,5 @@
 import { useId } from "react";
+import TalkIcon from "./TalkIcon.jsx";
 import styles from "./KakaoImport.module.css";
 
 /**
@@ -28,10 +29,7 @@ export function FileCard({ isBusy, onChoose }) {
   return (
     <>
       <label htmlFor={inputId} className={isBusy ? styles.fileCardBusy : styles.fileCard}>
-        <span className={styles.fileIcon} aria-hidden="true">
-          <span>TXT</span>
-          <span>CSV</span>
-        </span>
+        <TalkIcon />
         <span className={styles.fileText}>
           <b>{isBusy ? "파일을 읽는 중이에요…" : "네, 있어요"}</b>
           <span>카톡 대화 내보내기 파일(.txt·.csv)을 올리면 말투와 성격을 찾아 채워 드려요</span>

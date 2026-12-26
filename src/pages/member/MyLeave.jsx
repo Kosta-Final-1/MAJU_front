@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { withdraw } from "../../api/member/memberApi.js";
 import { clearPushTokenSafely } from "../../utils/push/pushToken.js";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
+import { slideToPage } from "../../components/common/pageSlide.js";
+import screenStyles from "../../components/common/settingsScreen.module.css";
 import SettingsHeader from "../../components/persona/SettingsHeader.jsx";
 import styles from "../persona/PersonaBasicInfo.module.css";
 import leaveStyles from "./MyLeave.module.css";
@@ -24,7 +26,7 @@ export default function MyLeave() {
   // 두 번 눌러도 한 번만 탈퇴 요청이 가도록 막는다.
   const busyRef = useRef(false);
   const canRequest = isChecked && password.length > 0;
-  const goBack = () => navigate("/my/settings", { replace: true });
+  const goBack = () => slideToPage(() => navigate("/my/settings", { replace: true }), true);
 
   const handleRequest = (event) => {
     event.preventDefault();
@@ -56,7 +58,7 @@ export default function MyLeave() {
   };
 
   return (
-    <main className={styles.page}>
+    <main className={screenStyles.screen}>
       <SettingsHeader title="MAJU를 떠나시겠어요?" onBack={goBack} />
       <form className={styles.form} onSubmit={handleRequest} noValidate>
         <ul className={leaveStyles.notice}>

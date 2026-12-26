@@ -57,6 +57,7 @@ function CustomField({ initialValue, otherNames, placeholder, onAdd }) {
 /**
  * 선택지를 여러 개 고르는 시트다. pick은 지금 고르는 묶음이다.
  * { title, hint, options, selected, onToggle, onAdd, placeholder, single }
+ * onAdd가 없으면 직접 입력을 막는다(다 골랐을 때).
  * single({ name, isOn, onToggle })은 직접 입력을 하나만 둘 수 있는 묶음(관계)에서 쓴다. onAdd는 그 이름을 바꾼다.
  */
 export default function PickSheet({ isOpen, pick, onClose }) {
@@ -94,13 +95,13 @@ export default function PickSheet({ isOpen, pick, onClose }) {
           />
         ))}
         {single?.name && <Chip name={single.name} isSelected={single.isOn} onClick={single.onToggle} />}
-        {!isAdding && (
+        {!isAdding && pick.onAdd && (
           <button type="button" className={styles.addChip} onClick={() => setIsAdding(true)}>
             {single?.name ? "직접 입력 바꾸기" : "+ 직접 입력"}
           </button>
         )}
       </div>
-      {isAdding && (
+      {isAdding && pick.onAdd && (
         <CustomField
           initialValue={single?.name ?? ""}
           otherNames={names}

@@ -2,7 +2,7 @@ import { isAxiosError } from "axios";
 import apiClient from "../apiClient.js";
 
 // 파일을 올리는 요청은 기본 10초보다 오래 걸릴 수 있어서 넉넉히 둔다.
-const UPLOAD_TIMEOUT_MS = 30000;
+const UPLOAD_TIMEOUT_MS = 180000;
 
 // 카톡 파일 하나를 multipart 본문으로 만든다. 서버는 "file" 이름으로 받는다.
 const toFileForm = (file, extra = {}) => {
