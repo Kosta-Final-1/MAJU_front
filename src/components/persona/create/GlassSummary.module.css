@@ -1,0 +1,54 @@
+.card {
+  composes: glass from "../../scene/glass.module.css";
+}
+
+/* 가져온 모양보다 앞서도록 두 번 적는다. */
+.card.card {
+  margin-bottom: 0.75rem;
+  padding: 1.125rem 1.25rem;
+  border-radius: 1.75rem;
+  font-size: 0.90625rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  color: rgba(222, 232, 255, 0.76);
+  font-size: 0.84375rem;
+}
+
+.top b {
+  color: #ffffff;
+  font-size: 1.0625rem;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0.4375rem 0;
+}
+
+.label {
+  flex: none;
+  min-width: 1.75rem;
+  color: rgba(222, 232, 255, 0.62);
+  line-height: 1.5625rem;
+}
+
+.empty {
+  color: rgba(222, 232, 255, 0.58);
+  line-height: 1.5625rem;
+}
+
+/* 키가 작은 휴대폰 */
+@media (max-height: 640px) {
+  .card.card {
+    padding: 1rem 1.25rem;
+  }
+}

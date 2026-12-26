@@ -1,0 +1,179 @@
+/* 시트를 쓰는 화면의 바깥 틀. --p는 시트가 올라온 정도(0~1)이고 GlassSheet.jsx가 바꾼다. */
+.root {
+  --p: 0;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  position: relative;
+  background: #00040d;
+}
+
+/* 닫힌 시트가 화면 아래에 있어서, 폰에서 스크롤이 생기지 않게 막는다. */
+.root.root {
+  overflow: hidden;
+}
+
+/* 시트 뒤 화면. 시트가 올라오면 흐려지며 살짝 물러난다. */
+.layer {
+  transition: transform 0.5s var(--ease), filter 0.5s var(--ease), border-radius 0.5s var(--ease);
+}
+
+.behind {
+  composes: layer;
+  border-radius: calc(var(--p) * 1.875rem);
+  transform: translateY(calc(var(--p) * 0.625rem)) scale(calc(1 - var(--p) * 0.055));
+  filter: blur(calc(var(--p) * 0.5625rem)) brightness(calc(1 - var(--p) * 0.32));
+}
+
+/* 손가락으로 시트를 끄는 동안에는 바로 따라가야 한다. */
+.root:has([data-dragging]) .behind {
+  transition: none;
+}
+
+/* 시트 바깥. 누르면 닫힌다. 어두워지고 흐려지는 것은 뒤 화면(.behind)이 맡는다. */
+.outside {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.sheet {
+  composes: font from "../scene/night.module.css";
+  position: absolute;
+  z-index: 6;
+  left: 0.625rem;
+  right: 0.625rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 35%;
+  max-height: calc(100% - 4.75rem);
+  border: 1px solid rgba(214, 230, 255, 0.3);
+  border-radius: 2.125rem;
+  background: linear-gradient(165deg, rgba(210, 228, 255, 0.24), rgba(140, 180, 255, 0.08) 38%, rgba(140, 180, 255, 0.15)), rgba(10, 28, 70, 0.5);
+  -webkit-backdrop-filter: blur(1.75rem) saturate(1.7);
+  backdrop-filter: blur(1.75rem) saturate(1.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 2.125rem rgba(160, 200, 255, 0.14),
+    0 -0.5rem 2.75rem rgba(0, 4, 15, 0.5);
+  color: #eef3ff;
+  word-break: keep-all;
+  touch-action: none;
+  visibility: hidden;
+  transform: translateY(calc((1 - var(--p)) * (100% + 2.5rem)));
+  transition: transform 0.5s var(--ease), visibility 0s 0.5s;
+}
+
+.sheet,
+.sheet :where(*) {
+  box-sizing: border-box;
+}
+
+.openSheet {
+  composes: sheet;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.sheet[data-dragging] {
+  transition: none;
+}
+
+.grab {
+  flex: none;
+  padding-top: 0.625rem;
+  cursor: grab;
+}
+
+.grab::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 0.3125rem;
+  margin: auto;
+  border-radius: 0.1875rem;
+  background: rgba(222, 232, 255, 0.38);
+}
+
+.head {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 3.125rem;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 1.03125rem;
+  font-weight: 700;
+}
+
+.closeButton {
+  position: absolute;
+  left: 0.875rem;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid rgba(196, 220, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(196, 220, 255, 0.12);
+  cursor: pointer;
+  transition: transform 0.14s;
+}
+
+.closeButton:active {
+  transform: scale(0.92);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow: hidden auto;
+  padding: 1.125rem 1.125rem 0.875rem;
+  touch-action: pan-y;
+}
+
+.body > * {
+  flex: none;
+}
+
+.footer {
+  flex: none;
+  padding: 1.25rem 1.125rem 1.125rem;
+}
+
+.footer button {
+  width: 100%;
+}
+
+/* 시트 안내 문구 */
+.hint {
+  margin: 0 0 1.25rem;
+  color: rgba(222, 232, 255, 0.76);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.sheet :focus-visible {
+  outline: 2px solid #cfe3ff;
+  outline-offset: 0.1875rem;
+}
+
+.sheet input:not([type="checkbox"]):focus-visible {
+  outline: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .sheet,
+  .closeButton {
+    transition: none;
+  }
+}

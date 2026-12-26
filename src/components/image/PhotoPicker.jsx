@@ -2,13 +2,14 @@ import { useId, useRef, useState } from "react";
 import { IMAGE_ACCEPT, imageErrorMessage, imageFileError, uploadImage } from "../../api/image/imageApi.js";
 import { rememberImageFile } from "../../hooks/image/useImageUrl.js";
 import PersonaPortrait from "./PersonaPortrait.jsx";
-import styles from "./PhotoPicker.module.css";
+import defaultLook from "./PhotoPicker.module.css";
 
 /**
  * 동그란 사진 고르기. 사진을 고르면 바로 서버에 올리고 받은 사진 번호를 onChange로 넘긴다.
+ * look은 같은 이름의 클래스를 가진 다른 모양(CSS 모듈)이고, empty는 사진이 없을 때 원 안에 둘 그림이다.
  * 페르소나에 연결하는 일(언제 저장할지)은 부르는 화면이 정한다. "사진 지우기"는 onChange(null)이다.
  */
-export default function PhotoPicker({ imageId, name, label = "사진 등록", onChange, disabled = false }) {
+export default function PhotoPicker({ imageId, name, label = "사진 등록", onChange, disabled = false, look: styles = defaultLook, empty }) {
   const inputId = useId();
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
@@ -45,7 +46,9 @@ export default function PhotoPicker({ imageId, name, label = "사진 등록", on
     <div className={styles.picker}>
       <label htmlFor={inputId} className={isBlocked ? styles.circleBusy : styles.circle}>
         {/* 사진이 없으면 이름 첫 글자를 보여준다. 이름을 아직 안 적었을 때만 카메라 표시다. */}
-        {imageId != null || name?.trim() ? (
+        {empty && imageId == null ? (
+          empty
+        ) : imageId != null || name?.trim() ? (
           <PersonaPortrait imageId={imageId} name={(name ?? "").trim()} />
         ) : (
           <span className={styles.camera} aria-hidden="true">

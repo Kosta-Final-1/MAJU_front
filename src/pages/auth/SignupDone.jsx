@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import startHeartScene from "../../components/scene/heartScene.js";
 import styles from "./SignupDone.module.css";
 
@@ -62,7 +63,7 @@ export default function SignupDone() {
             마주하는 시간을 시작해 볼까요?
           </p>
         </div>
-        <Link
+        <SlideLink
           to="/login"
           state={{ fromApp: true }}
           replace
@@ -70,7 +71,7 @@ export default function SignupDone() {
           className={styles.confirmButton}
         >
           확인
-        </Link>
+        </SlideLink>
       </main>
     </div>
   );

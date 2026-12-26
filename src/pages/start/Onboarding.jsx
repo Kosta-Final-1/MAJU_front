@@ -1,7 +1,9 @@
 import { useState, useSyncExternalStore } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { hasActiveSession } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
+import { slideInPage } from "../../components/common/pageSlide.js";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import ChatFlow from "../../components/scene/ChatFlow.jsx";
 import PhoneAlerts from "../../components/scene/PhoneAlerts.jsx";
 import styles from "./Onboarding.module.css";
@@ -13,7 +15,10 @@ export default function Onboarding() {
   const [x0, setX0] = useState(null);
   const isLoggedIn = useSyncExternalStore(subscribeToSession, hasActiveSession);
 
-  const go = (step) => setI(Math.max(0, Math.min(1, i + step)));
+  const go = (step) => {
+    const next = Math.max(0, Math.min(1, i + step));
+    if (next !== i) slideInPage(() => setI(next), step < 0);
+  };
 
   // 좌우로 밀어서 넘기기
   const onDown = (e) => setX0(e.clientX);
@@ -32,9 +37,9 @@ export default function Onboarding() {
     <div className="phone">
       <div className={i === 0 ? `${styles.screen} ${styles.chatScreen}` : `${styles.screen} ${styles.alertScreen}`}>
         <div className={styles.topBar}>
-          <Link to="/start" className={styles.skipLink}>
+          <SlideLink to="/start" className={styles.skipLink}>
             건너뛰기
-          </Link>
+          </SlideLink>
         </div>
         <div onPointerDown={onDown} onPointerUp={onUp} className={styles.swipeArea}>
           {i === 0 ? (
@@ -75,7 +80,7 @@ export default function Onboarding() {
               </button>
             )}
             {i === 1 ? (
-              <Link to="/start" className={styles.startLink}>시작하기</Link>
+              <SlideLink to="/start" className={styles.startLink}>시작하기</SlideLink>
             ) : (
               <button type="button" onClick={() => go(1)} className={styles.nextButton}>
                 다음

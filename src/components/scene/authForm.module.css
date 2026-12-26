@@ -79,19 +79,18 @@
 }
 
 .input {
+  composes: glass from "./glass.module.css";
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   height: 50px;
   padding: 0 1.25rem;
-  border: 1px solid rgba(178, 205, 255, 0.22);
   border-radius: 25px;
   outline: 0;
-  background: rgba(140, 180, 255, 0.12);
   color: #eef3ff;
   caret-color: #ff9a80;
   font-size: 1rem;
-  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .input::placeholder {
@@ -101,8 +100,10 @@
 
 .input:focus {
   border-color: rgba(178, 212, 255, 0.85);
-  background: rgba(140, 180, 255, 0.19);
-  box-shadow: 0 0 0 4px rgba(120, 176, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 18px rgba(160, 200, 255, 0.18),
+    0 0 0 4px rgba(120, 176, 255, 0.18);
 }
 
 .input[aria-invalid="true"] {
@@ -131,7 +132,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
-  padding: 0.875rem 1.25rem 1.75rem;
+  /* 화면이 낮으면 입력칸과 버튼 사이를 조금 좁힌다. */
+  padding: clamp(0.875rem, 10vh - 2.625rem, 2.75rem) 1.25rem 1.75rem;
 }
 
 .submit {

@@ -1,66 +1,41 @@
-.page {
-  width: var(--screen-w);
-  min-height: var(--screen-h);
-  box-sizing: border-box;
+.waiting {
+  display: grid;
+  place-items: center;
+}
+
+.notice {
+  composes: notice from "../../components/persona/create/CreateScreen.module.css";
+}
+
+/* 두 말풍선이 화면 밖에서 뛰어오므로 가로는 화면 전체를 쓴다. */
+.friends {
   display: flex;
-  flex-direction: column;
-  padding: 1.5rem 1.25rem 2.125rem;
-  background: #f6f4f0;
-  color: #2a364f;
+  height: 10.625rem;
+  margin: 1.875rem -1.75rem 0;
 }
 
-/* 사진·제목·설명을 화면 가운데에 모은다. */
-.center {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.875rem;
-  text-align: center;
+.copy {
+  composes: copy from "../../components/persona/create/CreateScreen.module.css";
 }
 
-.avatar {
-  width: 11.25rem;
-  height: 11.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #ebe7df;
-  color: #45627f;
-  font-size: 3.5rem;
-  font-weight: 700;
-}
-
-.title {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.text {
-  margin: 0;
-  color: #45627f;
-  font-size: 0.75rem;
-  line-height: 1.6;
+.copy.copy {
+  padding-top: 2.125rem;
 }
 
 .nextButton {
-  height: 3.25rem;
-  border: 0;
-  border-radius: 1rem;
-  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
-  color: #2a364f;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
+  composes: primary from "../../components/persona/create/CreateScreen.module.css";
+  width: 100%;
 }
 
-/* 프로필 사진이 있으면 원을 꽉 채운다. */
-.avatar img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
+/* 반투명 창이 올라오는 동안 그 너머에서 사라진다. */
+.leaving.leaving {
+  opacity: 0;
+  transition: opacity 0.42s ease-in-out 0.48s;
+}
+
+/* 키가 작은 휴대폰 */
+@media (max-height: 640px) {
+  .friends {
+    margin-top: 0;
+  }
 }

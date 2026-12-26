@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { hasActiveSession } from "../../api/auth/authApi.js";
 import { subscribeToSession } from "../../api/authInterceptor.js";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import BubbleScene from "../../components/scene/BubbleScene.jsx";
 import styles from "./Start.module.css";
 
@@ -40,7 +41,7 @@ export default function Start() {
     <div className="phone">
       <div className={styles.screen}>
         <BubbleScene look={0.2} cast={CAST} size={1.1} fit={170} />
-        <h1 className={styles.title}>페르소나는 누구인가요?</h1>
+        <h1 className={styles.title}>페르소나란 무엇인가요?</h1>
         <ul className={styles.features}>
           {FEATURES.map(({ title, text, icon }) => (
             <li key={title} className={styles.feature}>
@@ -58,9 +59,9 @@ export default function Start() {
           <div className={styles.disclaimer}>
             페르소나의 말은 AI가 만든 것으로, 실제 그 사람의 말이 아니에요.
           </div>
-          <Link to="/login" state={{ fromApp: true }} className={styles.startLink}>
+          <SlideLink to="/login" state={{ fromApp: true }} className={styles.startLink}>
             시작하기
-          </Link>
+          </SlideLink>
         </div>
       </div>
     </div>

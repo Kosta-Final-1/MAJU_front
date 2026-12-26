@@ -6,6 +6,7 @@ vec2 mark(vec2 p){vec2 a=vec2(-16.,1.),b=vec2(-5.,-11.),c=vec2(18.,14.);float k=
   return vec2(uDraw>0.?seg(p,a,mix(a,b,k)):1e3,m>0.?seg(p,b,mix(b,c,m)):1e3);}
 float heart(vec3 p){p=(p-vec3(0.,-6.,0.))/47.;float w=p.x*p.x+.1125*p.z*p.z+.004,r=pow(w,.3333),k=p.y*r/w/3.;
   vec3 g=vec3(2.*p.x-k*2.*p.x,2.*p.y-r,4.5*p.z-k*.225*p.z);return(p.x*p.x+2.25*p.z*p.z+p.y*p.y-1.-r*p.y)/max(length(g),.6)*47.*.8;}
+vec3 slope(vec3 q){vec2 e=vec2(.25,-.25);return normalize(e.xyy*heart(q+e.xyy)+e.yyx*heart(q+e.yyx)+e.yxy*heart(q+e.yxy)+e.xxx*heart(q+e.xxx));}
 vec4 C;// 회전은 한 번만 계산해 몸 좌표에서 광선을 따라간다
 vec3 back(vec3 p){p.yz=vec2(C.x*p.y-C.y*p.z,C.y*p.y+C.x*p.z);p.xz=vec2(C.z*p.x-C.w*p.z,C.w*p.x+C.z*p.z);return p;}
 vec3 fore(vec3 p){p.xz=vec2(C.z*p.x+C.w*p.z,-C.w*p.x+C.z*p.z);p.yz=vec2(C.x*p.y+C.y*p.z,-C.y*p.y+C.x*p.z);return p;}
@@ -14,20 +15,26 @@ void main(){vec2 s=(gl_FragCoord.xy/uPx-.5)*200.;float px=200./uPx,t=0.,near=1e3
   for(int i=0;i<48;i++){float d=heart(o+r*t);if(d<near){near=d;at=t;}if(d<.08){hit=true;break;}t+=d*.95;if(t>92.)break;}
   if(!hit&&near>px*1.3){gl_FragColor=vec4(0.);return;}
   float cover=hit?1.:clamp(1.-near/(px*1.3),0.,1.);
-  vec3 q=o+r*at;vec2 e=vec2(.25,-.25);vec3 nl=normalize(e.xyy*heart(q+e.xyy)+e.yyx*heart(q+e.yyx)+e.yxy*heart(q+e.yxy)+e.xxx*heart(q+e.xxx)),n=fore(nl);
-  vec3 blue=vec3(.30,.54,.88),coral=vec3(.92,.41,.35),c;float gloss=.22;
-  c=mix(blue,coral,smoothstep(-34.,30.,q.x+q.y*.25));vec2 k=mark((q.xy-vec2(-1.,-1.))*.95);if(q.z>0.)c=mix(vec3(1.,.97,.95),c,smoothstep(3.2,4.3,min(k.x,k.y)));
-  float key=clamp(dot(n,normalize(vec3(-.45,.75,.6))),0.,1.),fill=.5+.5*n.y,rim=pow(1.-clamp(n.z,0.,1.),2.6);
-  float occ=clamp(.45+heart(q+nl*7.)/13.,0.,1.);
-  vec3 col=c*(.34+.30*fill+.62*key)*mix(.62,1.,occ);col+=mix(c,vec3(.75,.87,1.),.6)*rim*.42*(.4+.6*fill);
-  col+=vec3(1.,.97,.94)*pow(clamp(dot(n,normalize(vec3(-.32,.52,1.))),0.,1.),38.)*gloss;
-  gl_FragColor=vec4(min(col,1.)*cover,cover);}`;
+  vec3 q=o+r*at,nl=slope(q),n=fore(nl);
+  // 유리 속을 지나 뒷면까지 간다. 지나온 두께와 뒷면의 방향으로 속빛을 만든다
+  vec3 g=refract(r,nl,.8),b=q-nl*.8;float deep=0.;
+  for(int i=0;i<18;i++){float d=-heart(b);if(d<.15&&deep>2.)break;d=max(d*.95,.5);b+=g*d;deep+=d;}
+  vec3 m=fore(slope(b));float thick=clamp(deep/62.,0.,1.);
+  float side=smoothstep(-34.,30.,mix(q.x,b.x,.5)+q.y*.25),edge=pow(1.-clamp(n.z,0.,1.),2.);
+  vec3 c=mix(vec3(.34,.60,1.),vec3(1.,.42,.38),side),pale=mix(c,vec3(.93,.96,1.),.6);
+  float glow=pow(clamp(dot(m,normalize(vec3(.4,-.8,-.35))),0.,1.),4.5),top=clamp(dot(n,normalize(vec3(-.4,.8,.45))),0.,1.);
+  vec3 col=c*(.10+.13*thick+.16*top+.55*edge)+mix(c,pale,.3)*glow*.9+pale*edge*edge*(.55+.45*top);
+  col+=vec3(.96,.98,1.)*(pow(clamp(dot(n,normalize(vec3(-.36,.56,1.))),0.,1.),110.)*.6+pow(clamp(dot(n,normalize(vec3(-.36,.56,1.))),0.,1.),9.)*.10);
+  float a=clamp(.10+.10*thick+.25*glow+.5*edge,0.,.9);
+  vec2 k=mark((q.xy-vec2(-1.,-1.))*.95);float ink=q.z>0.?1.-smoothstep(3.2,4.3,min(k.x,k.y)):0.;
+  col=mix(col,vec3(1.,.98,.97)*(.80+.20*top),ink);a=mix(a,1.,ink);
+  gl_FragColor=vec4(min(col,1.)*cover,max(a,0.)*cover);}`;
 
 const COLORS = ["rgba(140,190,255,", "rgba(255,150,134,", "rgba(255,150,134,"];
 const smooth = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 
 /**
- * 가입 완료 하트를 그린다. 하트가 팡 튀는 순간(CSS의 pop 애니메이션) 방울이 퍼지고, 체크가 그려진 뒤 점 물결이 퍼진다.
+ * 가입 완료 화면의 유리 하트를 그린다. 하트가 팡 튀는 순간(CSS의 pop 애니메이션) 방울이 퍼지고, 체크가 그려진 뒤 점 물결이 퍼진다.
  * icon: 하트가 놓일 상자, field: 방울과 물결을 그릴 화면 전체
  */
 export default function startHeartScene(icon, field) {

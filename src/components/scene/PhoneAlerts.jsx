@@ -30,7 +30,7 @@ export default function PhoneAlerts() {
       <div className={styles.glow}></div>
       <div ref={phoneRef} className={styles.phone}>
         <div className={styles.tilt}>
-          <div className={styles.buzz}>
+          <div className={styles.nudge}>
             <div className={styles.body}>
               <div className={styles.glass}>
                 <div className={styles.statusBar}>

@@ -1,160 +1,211 @@
-.page {
-  min-height: 844px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  background: #f6f4f0;
-  color: #2a364f;
+.screen {
+  composes: screen from "../../components/scene/authForm.module.css";
 }
 
-.center {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.75rem;
-  padding: 0 1.5rem;
+.glow {
+  composes: glow from "../../components/scene/glass.module.css";
+}
+
+/* 불러오는 중·실패 문구. 밝은 화면용 색과 구분선을 밤하늘에 맞춘다. */
+.notice {
+  margin: auto;
+}
+
+.notice > div {
+  align-items: center;
+  border: 0;
+  color: rgba(222, 232, 255, 0.74);
+}
+
+.notice button {
+  align-self: center;
 }
 
 .greeting {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
+  position: relative;
+  flex: none;
+  height: 4rem;
+  margin: 1.375rem 0 0;
+  padding: 0 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5;
   text-align: center;
+  text-wrap: balance;
 }
 
-.greeting h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.4;
+.line {
+  display: block;
+  animation: showLine 4.5s ease both;
 }
 
-.greeting p {
-  margin: 0;
-  color: #45627f;
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-
-.logo {
-  width: 3rem;
-  height: 3.75rem;
-  object-fit: contain;
+/* 0.6초 동안 나타나고, 3초쯤 머물다가 사라진 뒤 잠깐 쉰다. */
+@keyframes showLine {
+  0%,
+  6%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
 }
 
 .steps {
+  position: relative;
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
+  padding: 1.375rem 1.25rem 0;
 }
 
 .progress {
   display: flex;
-  justify-content: space-between;
-  padding: 0 0.25rem;
-  color: #45627f;
-  font-size: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-bottom: 0.125rem;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.8125rem;
 }
 
-/* 카드 공통. 끝낸 카드는 테두리 없이 흰 바탕만 둔다. */
+.bar {
+  width: 1.625rem;
+  height: 0.3125rem;
+  border-radius: 0.1875rem;
+  background: rgba(180, 208, 255, 0.2);
+}
+
+.filledBar {
+  composes: bar;
+  background: #b7d5fb;
+}
+
+/* 카드 공통. 지금 할 차례인 카드만 테두리를 밝힌다. */
 .card {
+  composes: glass from "../../components/scene/glass.module.css";
   display: flex;
   align-items: center;
   gap: 0.875rem;
   box-sizing: border-box; /* 잠긴 카드는 div라서 지정하지 않으면 안쪽 여백만큼 오른쪽으로 넘친다 */
   width: 100%;
-  padding: 1.125rem 1rem;
-  border: 1.5px solid transparent;
-  border-radius: 1rem;
-  background: #ffffff;
-  color: #2a364f;
+  padding: 1.0625rem 1.125rem;
+  border-radius: 1.5rem;
+  color: #eef3ff;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+button.card:active {
+  transform: scale(0.98);
 }
 
 .activeCard {
-  border-color: #c8bfe7;
-  box-shadow: 0 0.5rem 1.25rem rgb(42 54 79 / 8%);
+  border-color: rgba(178, 212, 255, 0.6);
 }
 
 .lockedCard {
-  border: 1.5px dashed #d3ccbf;
-  background: #f1eee8;
-  opacity: 0.7;
+  opacity: 0.5;
   cursor: default;
 }
 
 .mark {
   flex-shrink: 0;
-  width: 1.875rem;
-  height: 1.875rem;
-  box-sizing: border-box;
+  width: 2.125rem;
+  height: 2.125rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid #c8bfe7;
   border-radius: 50%;
-  background: #ffffff;
-  font-size: 0.875rem;
+  background: rgba(180, 208, 255, 0.15);
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
 .doneMark {
-  border: 0;
-  background: linear-gradient(90deg, #a7c7e7 0%, #b9c2e9 45%, #c8bfe7 75%, #d6c4e4 100%);
-}
-
-.lockedMark {
-  border: 0;
-  background: #ebe7df;
+  background: #b7d5fb;
 }
 
 .cardText {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: 0.1875rem;
 }
 
 .cardText strong {
-  font-size: 1rem;
+  font-size: 1.03125rem;
 }
 
 .cardText small {
-  color: #45627f;
-  font-size: 0.75rem;
-  line-height: 1.6;
+  color: rgba(222, 232, 255, 0.76);
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
 .editLabel {
   flex-shrink: 0;
   margin-left: auto;
-  color: #45627f;
-  font-size: 0.6875rem;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.8125rem;
 }
 
 .arrow {
   flex-shrink: 0;
   margin-left: auto;
-  font-size: 1.375rem;
+  color: rgba(222, 232, 255, 0.74);
 }
 
-.bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem 2.125rem;
+/* 카드와 시작하기 버튼 사이. 남는 세로 자리를 말풍선과 나눠 갖는다. */
+.gap {
+  flex: 0.5 1 0;
+  min-height: 1.25rem;
 }
 
-.bottom p {
-  margin: 0;
-  color: #45627f;
-  font-size: 0.75rem;
-  text-align: center;
+.footer {
+  composes: footer from "../../components/scene/authForm.module.css";
 }
 
 .startButton {
+  composes: submit from "../../components/scene/authForm.module.css";
+}
+
+.startButton:disabled {
+  opacity: 0.4;
+}
+
+/* 키가 작은 휴대폰 */
+@media (max-height: 640px) {
+  .greeting {
+    height: 3.25rem;
+    margin-top: 0.75rem;
+  }
+
+  .steps {
+    padding-top: 0.75rem;
+  }
+
+  .card {
+    padding: 0.8125rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+  }
+
+  .card {
+    transition: none;
+  }
+}
+
+/* 시작 안내 팝업의 확인 버튼 */
+.noticeButton {
   width: 100%;
   height: 3.25rem;
   border: 0;
@@ -165,12 +216,6 @@
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
-}
-
-.startButton:disabled {
-  background: #e3ded5;
-  color: #9aa3af;
-  cursor: not-allowed;
 }
 
 /* 시작 안내 팝업의 세 줄 */

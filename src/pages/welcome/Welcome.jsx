@@ -2,10 +2,13 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
 import PopupDialog from "../../components/common/PopupDialog.jsx";
+import { slideToPage } from "../../components/common/pageSlide.js";
 import StatusMessage from "../../components/persona/StatusMessage.jsx";
+import FriendsScene from "../../components/scene/FriendsScene.jsx";
 import ThirdPartyConsentSheet from "../../components/welcome/ThirdPartyConsentSheet.jsx";
 import useWelcomeStatus from "../../hooks/member/useWelcomeStatus.js";
 import { clearMyInfoDraft, readMyInfoDraft } from "../../utils/member/myInfoDraft.js";
+import sheetStyles from "../../components/common/GlassSheet.module.css";
 import styles from "./Welcome.module.css";
 
 const MY_INFO_PATH = "/welcome/my-info";
@@ -29,11 +32,32 @@ const START_NOTES = [
   },
 ];
 
+/** 화면 위쪽 문장. 지금 단계에 맞는 말이 하나씩 나타났다 사라진다. */
+function getGreetingLines(nickname, isInfoDone, isReady) {
+  if (isReady) return ["모든 준비가 끝났어요", "이제 마주하러 가 볼까요?"];
+  if (isInfoDone) {
+    return [`고마워요, ${nickname}님`, "이제 누구를 마주할까요?", "보고 싶은 그 사람을 만들어 주세요"];
+  }
+  return [`반가워요, ${nickname}님`, "마주하기 전에, 두 가지만 준비해 주세요", "먼저 나를 알려 주세요"];
+}
+
+/** 문장을 하나씩 보여준다. 화면 낭독기에는 한 번에 모두 들려준다. */
+function FadingLines({ lines }) {
+  const [index, setIndex] = useState(0);
+  return (
+    <h1 className={styles.greeting} aria-label={lines.join(". ")}>
+      <span key={index} className={styles.line} aria-hidden="true" onAnimationEnd={() => setIndex(index + 1)}>
+        {lines[index % lines.length]}
+      </span>
+    </h1>
+  );
+}
+
 /** 체크 표시 원. 끝낸 단계 카드 왼쪽에 둔다. */
 function DoneMark() {
   return (
     <span className={`${styles.mark} ${styles.doneMark}`} aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2A364F" strokeWidth="3"
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06163a" strokeWidth="3"
         strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 12l5 5 9-10" />
       </svg>
@@ -51,7 +75,7 @@ function StepCard({ number, state, title, text, onClick }) {
   if (state === "locked") {
     return (
       <div className={`${styles.card} ${styles.lockedCard}`} aria-disabled="true">
-        <span className={`${styles.mark} ${styles.lockedMark}`} aria-hidden="true">{number}</span>
+        <span className={styles.mark} aria-hidden="true">{number}</span>
         <span className={styles.cardText}>
           <strong>{title}</strong>
           <small>{text}</small>
@@ -87,15 +111,23 @@ export default function Welcome() {
 
   if (loadError) {
     return (
-      <main className={`phone ${styles.page}`}>
-        <StatusMessage message={loadError} isError actionLabel="다시 시도" onAction={retry} />
+      <main className="phone">
+        <div className={styles.screen}>
+          <div className={styles.notice}>
+            <StatusMessage message={loadError} isError actionLabel="다시 시도" onAction={retry} />
+          </div>
+        </div>
       </main>
     );
   }
   if (!status) {
     return (
-      <main className={`phone ${styles.page}`}>
-        <StatusMessage message="불러오는 중이에요." />
+      <main className="phone">
+        <div className={styles.screen}>
+          <div className={styles.notice}>
+            <StatusMessage message="불러오는 중이에요." />
+          </div>
+        </div>
       </main>
     );
   }
@@ -109,31 +141,34 @@ export default function Welcome() {
   const doneCount = Number(isInfoDone) + Number(hasPersona);
   const isReady = doneCount === 2;
 
+  const goTo = (path, options) => slideToPage(() => navigate(path, options));
+
   // 나의 정보 카드: 임시 저장한 초안이 있으면 E17로 먼저 묻는다.
   const handleInfoClick = () => {
     if (!isInfoDone && readMyInfoDraft(profile.id)) setDialog("resume");
-    else navigate(MY_INFO_PATH);
+    else goTo(MY_INFO_PATH);
   };
   const startFresh = () => {
     clearMyInfoDraft(profile.id);
-    navigate(MY_INFO_PATH);
+    goTo(MY_INFO_PATH);
   };
   const handlePersonaClick = () => {
-    if (hasPersona) navigate(`/personas/${activePersonas[0].personaId}/settings`);
+    if (hasPersona) goTo(`/personas/${activePersonas[0].personaId}/settings`);
     else setDialog("consent");
   };
 
+  const isConsentOpen = dialog === "consent";
+
   return (
-    <main className={`phone ${styles.page}`}>
-      <div className={styles.center}>
-        <div className={styles.greeting}>
-          <img src="/img/logo_color.svg" alt="MAJU" className={styles.logo} />
-          <h1>반가워요, {profile.nickname}님</h1>
-          <p>마주하기 전에, 두 가지만 준비해 주세요.</p>
-        </div>
+    <main className={`phone ${sheetStyles.root}`}>
+      <div className={`${styles.screen} ${isConsentOpen ? sheetStyles.behind : sheetStyles.layer}`} inert={isConsentOpen}>
+        <div className={styles.glow}></div>
+        <FriendsScene isJoyful={isInfoDone && !hasPersona} isPaired={isReady} />
+        <FadingLines lines={getGreetingLines(profile.nickname, isInfoDone, isReady)} />
         <section className={styles.steps} aria-label="시작 준비">
           <div className={styles.progress}>
-            <span>시작 준비</span>
+            <span className={doneCount > 0 ? styles.filledBar : styles.bar}></span>
+            <span className={isReady ? styles.filledBar : styles.bar}></span>
             <span>{doneCount} / 2</span>
           </div>
           <StepCard
@@ -157,12 +192,12 @@ export default function Welcome() {
             onClick={handlePersonaClick}
           />
         </section>
-      </div>
-      <div className={styles.bottom}>
-        <p>{isReady ? "모든 준비가 끝났어요" : "두 가지를 모두 마치면 시작할 수 있어요"}</p>
-        <button type="button" className={styles.startButton} disabled={!isReady} onClick={() => setDialog("notice")}>
-          시작하기
-        </button>
+        <div className={styles.gap}></div>
+        <div className={styles.footer}>
+          <button type="button" className={styles.startButton} disabled={!isReady} onClick={() => setDialog("notice")}>
+            시작하기
+          </button>
+        </div>
       </div>
 
       {dialog === "resume" && (
@@ -172,7 +207,7 @@ export default function Welcome() {
           cancelLabel="처음부터"
           confirmLabel="이어서 쓰기"
           onCancel={() => setDialog("fresh")}
-          onConfirm={() => navigate(MY_INFO_PATH)}
+          onConfirm={() => goTo(MY_INFO_PATH)}
         />
       )}
       {dialog === "fresh" && (
@@ -184,15 +219,13 @@ export default function Welcome() {
           onConfirm={startFresh}
         />
       )}
-      {dialog === "consent" && (
-        <ThirdPartyConsentSheet onClose={closeDialog} onAgree={() => navigate(NEW_PERSONA_PATH)} />
-      )}
+      <ThirdPartyConsentSheet isOpen={isConsentOpen} onClose={closeDialog} onAgree={() => goTo(NEW_PERSONA_PATH)} />
       {dialog === "notice" && (
         <PopupDialog
           title="마주하기 전에 알아 두세요"
           onClose={closeDialog}
           footer={
-            <button type="button" className={styles.startButton} onClick={() => navigate(HOME_PATH, { replace: true })}>
+            <button type="button" className={styles.noticeButton} onClick={() => goTo(HOME_PATH, { replace: true })}>
               확인
             </button>
           }

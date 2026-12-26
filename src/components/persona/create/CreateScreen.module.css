@@ -1,0 +1,298 @@
+.stage {
+  composes: font from "../../scene/night.module.css";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* 본문이 옆에서 밀려 들어올 때 화면 폭이 늘어나지 않게 자른다. */
+  overflow: hidden;
+  overflow: clip;
+  background: radial-gradient(120% 60% at 50% 34%, #02163a, #000d24 72%);
+  color: #eef3ff;
+  word-break: keep-all;
+}
+
+.stage :where(*) {
+  box-sizing: border-box;
+}
+
+.glow {
+  composes: glow from "../../scene/glass.module.css";
+}
+
+.header {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 3.75rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.backButton {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.progress {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: 0.3125rem;
+  padding: 2px 1.75rem 0;
+}
+
+.bar {
+  flex: 1;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(180, 208, 255, 0.17);
+}
+
+.filledBar,
+.currentBar {
+  composes: bar;
+}
+
+.filledBar::before,
+.currentBar::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: #b7d5fb;
+}
+
+.currentBar::before {
+  transform-origin: left;
+  animation: fillBar 0.7s 0.3s var(--ease) backwards;
+}
+
+@keyframes fillBar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* 위아래 끝은 흐려지며 사라진다. */
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 0 1.75rem 1.75rem;
+  mask: linear-gradient(transparent, #000 0.875rem calc(100% - 1.5rem), transparent);
+}
+
+.footer {
+  position: relative;
+  flex: none;
+  padding: 0.875rem 1.75rem 1.75rem;
+}
+
+/* 아래는 본문에서 함께 쓰는 조각들이다. */
+.copy {
+  padding: 0.875rem 0 1.75rem;
+  text-align: center;
+}
+
+.copy h1 {
+  margin: 0;
+  font-size: 1.4375rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.copy p {
+  margin: 0.375rem 0 0;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.90625rem;
+  line-height: 1.55;
+}
+
+.subTitle {
+  margin: 0 0.375rem 0.75rem;
+  font-size: 0.96875rem;
+  font-weight: 700;
+}
+
+/* 어둡게 파인 적는 칸 */
+.well {
+  border: 1px solid rgba(196, 220, 255, 0.14);
+  background: rgba(0, 8, 25, 0.65);
+  box-shadow: inset 0 2px 0.4375rem rgba(0, 0, 0, 0.65), 0 1px 0 rgba(196, 220, 255, 0.12);
+}
+
+.input {
+  composes: well;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 1.625rem;
+  outline: 0;
+  color: inherit;
+  caret-color: #ff9a80;
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color 0.22s, box-shadow 0.22s;
+}
+
+.input::placeholder {
+  color: rgba(222, 232, 255, 0.58);
+  opacity: 1;
+}
+
+.input:focus {
+  border-color: rgba(178, 212, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 1.125rem rgba(160, 200, 255, 0.18), 0 0 0 0.25rem rgba(120, 176, 255, 0.18);
+}
+
+/* 자동 완성된 칸이 하얗게 바뀌지 않게 한다. */
+.input:-webkit-autofill {
+  -webkit-text-fill-color: #eef3ff;
+  transition: background-color 99999s;
+}
+
+.primary,
+.secondary {
+  height: 3.25rem;
+  border-radius: 1.625rem;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.14s, opacity 0.3s;
+}
+
+.primary {
+  border: 0;
+  background: #b7d5fb;
+  color: #06163a;
+  font-weight: 700;
+}
+
+.secondary {
+  border: 1px solid rgba(178, 212, 255, 0.45);
+  background: none;
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+.link {
+  display: block;
+  min-height: 2.75rem;
+  margin: 0.875rem auto 0;
+  border: 0;
+  background: none;
+  color: rgba(207, 224, 255, 0.84);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  color: #ffb3c1;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.error a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* 불러오는 중·실패 문구(StatusMessage). 밝은 화면용 색과 구분선을 밤하늘에 맞춘다. */
+.notice {
+  padding: 1.5rem 0;
+  text-align: center;
+}
+
+.notice > div {
+  align-items: center;
+  border: 0;
+  color: rgba(222, 232, 255, 0.74);
+}
+
+.notice button {
+  align-self: center;
+}
+
+.stage :focus-visible {
+  outline: 2px solid #cfe3ff;
+  outline-offset: 0.1875rem;
+}
+
+.stage :is(input, textarea):focus-visible {
+  outline: 0;
+}
+
+/* 저장한 뒤 넘어온 화면. 폰에서만 본문이 옆에서 밀려 들어온다. */
+@media (max-width: 500px) and (prefers-reduced-motion: no-preference) {
+  .arriving {
+    animation: arrive 0.38s var(--ease) backwards;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(60%);
+  }
+}
+
+/* 키가 작은 휴대폰 */
+@media (max-height: 640px) {
+  .header {
+    height: 3.25rem;
+  }
+
+  .copy {
+    padding: 0.5rem 0 1.125rem;
+  }
+
+  .copy h1 {
+    font-size: 1.25rem;
+  }
+
+  .footer {
+    padding: 0.625rem 1.25rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .primary,
+  .secondary {
+    transition: none;
+  }
+
+  .currentBar::before {
+    animation: none;
+  }
+}
