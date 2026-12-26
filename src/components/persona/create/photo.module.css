@@ -1,0 +1,122 @@
+/* 만들기 화면의 사진 원. PhotoPicker에 look으로 넘긴다. */
+.picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin: 2.5rem 0 1.375rem;
+}
+
+.frame {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  border: 1px solid rgba(196, 220, 255, 0.28);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 1.625rem rgba(160, 200, 255, 0.14);
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.circle,
+.circleBusy {
+  composes: frame;
+  display: block;
+  cursor: pointer;
+  transition: transform 0.14s;
+}
+
+.circle:active {
+  transform: scale(0.96);
+}
+
+.circleBusy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* 키보드로 숨은 input에 초점이 가면 원에 표시한다. */
+.circle:has(+ .input:focus-visible) {
+  outline: 2px solid #cfe3ff;
+  outline-offset: 0.1875rem;
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  bottom: -0.6875rem;
+  transform: translateX(-50%);
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid rgba(196, 220, 255, 0.3);
+  border-radius: 0.8125rem;
+  background: #1b3563;
+  font-size: 0.78125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.remove {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: rgba(207, 224, 255, 0.84);
+  font: inherit;
+  font-size: 0.78125rem;
+  text-decoration: underline;
+  text-underline-offset: 0.1875rem;
+  cursor: pointer;
+}
+
+.error {
+  composes: error from "./CreateScreen.module.css";
+  text-align: center;
+}
+
+/* 확인 화면의 사진 원 */
+.preview {
+  composes: frame;
+  margin: 2.875rem auto 0.375rem;
+}
+
+/* 고르는 화면보다 크게 보여 준다. */
+.preview.preview {
+  width: 7rem;
+  height: 7rem;
+}
+
+/* 키가 작은 휴대폰 */
+@media (max-height: 640px) {
+  .picker {
+    margin-top: 1.75rem;
+  }
+
+  .frame {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .preview.preview {
+    width: 6rem;
+    height: 6rem;
+    margin-top: 1.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle {
+    transition: none;
+  }
+}
