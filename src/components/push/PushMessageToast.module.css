@@ -9,15 +9,18 @@
   transform: translateX(-50%);
 }
 
-/* 색과 모양은 기존 토스트(.toast)와 맞춘다. 누를 수 있는 버튼이라 기본 테두리를 없애고 왼쪽 정렬한다. */
+/* 색과 모양은 앱의 팝업과 맞춘다. 누를 수 있는 버튼이라 기본 테두리를 없애고 왼쪽 정렬한다. */
 .toast {
+  composes: font from "../scene/night.module.css";
   display: block;
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 0;
-  border-radius: 0.875rem;
-  background: rgb(42 54 79 / 92%);
-  color: #ffffff;
+  border: 1px solid rgb(178 212 255 / 28%);
+  border-radius: 1.375rem;
+  background: rgb(21 43 87 / 96%);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 8 28 / 40%);
+  color: #eef3ff;
+  word-break: keep-all;
   text-align: left;
   cursor: pointer;
 }
@@ -30,5 +33,20 @@
 .body {
   display: block;
   margin-top: 0.25rem;
+  color: #b0c2e4;
   font-size: 0.8125rem;
+}
+
+/* 위에서 내려온다. */
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toastIn 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-120%);
+  }
 }

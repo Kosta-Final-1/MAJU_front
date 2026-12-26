@@ -122,3 +122,85 @@
 .fullscreen .preview {
   flex-shrink: 0;
 }
+
+/* 앱의 모든 팝업 모양. 밝은 모양은 개발용 팝업 모음(MajuPopup)에서만 쓴다. */
+.night {
+  composes: font from "../scene/night.module.css";
+}
+.dialog.night {
+  border: 1px solid rgb(178 212 255 / 28%);
+  width: min(calc(100vw - 3rem), 20rem);
+  background: #152b57;
+  color: #eef3ff;
+  text-align: center;
+  word-break: keep-all;
+}
+.night::backdrop {
+  background: rgb(3 10 28 / 50%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.night .content {
+  padding-top: 1.5rem;
+}
+.dialog.night h2 {
+  margin-bottom: 0.375rem;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+.night .symbol {
+  display: none;
+}
+.night .description {
+  margin-bottom: 0.25rem;
+  color: #9db0d6;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  text-wrap: balance;
+}
+.night .footer {
+  padding: 0.875rem 1.25rem 1.25rem;
+  background: none;
+}
+.dialog.night :focus-visible {
+  outline-color: #b7d5fb;
+}
+
+/* 아래에서 올라오는 창. 만들기 화면의 시트처럼 화면 끝에서 조금 떨어져 있다. */
+.dialog.sheet.night {
+  width: calc(min(100vw, var(--screen-w)) - 1.25rem);
+  margin: 0 auto 0.75rem;
+  border-radius: 2.125rem;
+  text-align: left;
+}
+.sheet.night > .handle {
+  height: 0.3125rem;
+  background: rgb(222 232 255 / 38%);
+}
+.sheet.night :is(h2, .description) {
+  text-align: center;
+}
+.sheet.night .description {
+  margin-bottom: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .night[open] {
+    animation: popIn 0.24s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .sheet.night[open] {
+    animation: sheetIn 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .night[open]::backdrop {
+    animation: backdropIn 0.24s ease;
+  }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.95); }
+}
+@keyframes sheetIn {
+  from { transform: translateY(calc(100% + 1rem)); }
+}
+@keyframes backdropIn {
+  from { opacity: 0; }
+}

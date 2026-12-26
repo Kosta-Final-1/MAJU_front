@@ -6,8 +6,6 @@ import styles from "./PersonaUniverse.module.css";
 
 const STEP_DEG = 72; // 다섯 칸 사이의 각도
 const FIRST_DEG = 10;
-const WALK_PER_PIXEL = 0.0011; // 3D 쪽에서 1만큼 걸을 때 도는 각도(라디안)
-const NEXT_WALK = (STEP_DEG * Math.PI) / 180 / WALK_PER_PIXEL;
 const HOLD_DELAY = 220;
 const DOUBLE_TAP = 320;
 const TAP_LIMIT = 350;
@@ -126,7 +124,7 @@ export default function PersonaUniverse({ slots, isBusy, error, onAction, onSett
           ))}
         </ul>
         {error && <p role="alert">{error}</p>}
-        <SlideLink to="/my" className={styles.myButton}><PersonIcon />마이페이지</SlideLink>
+        <SlideLink to="/my/settings" className={styles.myButton}><PersonIcon />마이페이지</SlideLink>
         {cover}
       </div>
     );
@@ -135,11 +133,15 @@ export default function PersonaUniverse({ slots, isBusy, error, onAction, onSett
   const selected = slots[index];
   const isPersona = selected.kind === "persona";
 
-  const approach = () => {
+  // 이름을 눌렀으면(data-position) 다가가면서 그 칸 앞까지 걸어간다.
+  const approach = (event) => {
+    const { position } = event.currentTarget.dataset;
     touch.current.openedAt = Date.now();
     touch.current.walked = 0;
     setIsHintDone(false);
-    universeRef.current.approach({ isGreeting: !hasGreeted.current, isCalm: isCalm() });
+    const isWalking = position !== undefined;
+    universeRef.current.approach({ isGreeting: !isWalking && !hasGreeted.current, isCalm: isCalm() });
+    if (isWalking) universeRef.current.goTo(Number(position), isCalm());
     hasGreeted.current = true;
     setIsClose(true);
   };
@@ -152,6 +154,12 @@ export default function PersonaUniverse({ slots, isBusy, error, onAction, onSett
   const walk = (distance) => {
     touch.current.walked += Math.abs(distance);
     universeRef.current?.walk(distance);
+  };
+
+  // 이전·다음 자리 버튼은 옆 칸 앞까지 걸어간다.
+  const step = (event) => {
+    const next = (index + Number(event.currentTarget.dataset.step) + slots.length) % slots.length;
+    universeRef.current.goTo(next, isCalm());
   };
 
   // 밀면 걷고, 누르고 있으면 계속 걷고, 두 번 누르면 달리고, 한 번 누르면 멈춘다.
@@ -227,9 +235,16 @@ export default function PersonaUniverse({ slots, isBusy, error, onAction, onSett
               <li key={slot.key} style={getLabelStyle(position)}
                 className={`${LABEL_SIDES[position]} ${slot.kind === "persona" ? "" : styles.hiddenLabel}`}>
                 <i className={styles.line} aria-hidden="true" />
-                <span className={styles.label}>
-                  <b>{slot.name}</b>{slot.label && <small>{slot.label}</small>}
-                </span>
+                {slot.kind === "persona" ? (
+                  <button type="button" className={styles.label} aria-label={`${slot.name} 앞으로 가기`}
+                    data-position={position} onClick={approach}>
+                    <b>{slot.name}</b>{slot.label && <small>{slot.label}</small>}
+                  </button>
+                ) : (
+                  <span className={styles.label}>
+                    <b>{slot.name}</b>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -247,8 +262,8 @@ export default function PersonaUniverse({ slots, isBusy, error, onAction, onSett
           <button type="button" className={styles.backButton} onClick={leave}>별자리로</button>
           {/* 화면 낭독기와 키보드로도 고를 수 있게 둔다. 키보드로 이동하면 보인다. */}
           <div className={styles.stepButtons}>
-            <button type="button" className={styles.fallbackAction} disabled={!isStanding} onClick={() => walk(-NEXT_WALK)}>이전 자리</button>
-            <button type="button" className={styles.fallbackAction} disabled={!isStanding} onClick={() => walk(NEXT_WALK)}>다음 자리</button>
+            <button type="button" className={styles.fallbackAction} disabled={!isStanding} data-step={-1} onClick={step}>이전 자리</button>
+            <button type="button" className={styles.fallbackAction} disabled={!isStanding} data-step={1} onClick={step}>다음 자리</button>
           </div>
           <div className={styles.bottom}>
             <div ref={infoRef} className={styles.info}>
@@ -276,7 +291,7 @@ export default function PersonaUniverse({ slots, isBusy, error, onAction, onSett
           </div>
         </div>
       )}
-      <SlideLink to="/my" className={styles.myButton}><PersonIcon />마이페이지</SlideLink>
+      <SlideLink to="/my/settings" className={styles.myButton}><PersonIcon />마이페이지</SlideLink>
       {cover}
     </div>
   );

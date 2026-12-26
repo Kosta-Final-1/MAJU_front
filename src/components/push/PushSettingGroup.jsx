@@ -13,15 +13,15 @@ import { isIosBrowserTab } from "../../utils/push/iosInstall.js";
 const STATUS_DETAIL = {
   [PUSH_STATUS.DEFAULT]: "눌러서 알림 켜기",
   [PUSH_STATUS.GRANTED]: "켜짐",
-  [PUSH_STATUS.DENIED]: "꺼짐 · 브라우저 설정에서 허용해 주세요",
-  [PUSH_STATUS.UNSUPPORTED]: "이 브라우저는 지원하지 않아요 · 크롬이나 사파리에서 열어 주세요",
+  [PUSH_STATUS.DENIED]: "꺼짐 · 브라우저에서 허용해 주세요",
+  [PUSH_STATUS.UNSUPPORTED]: "이 브라우저는 지원하지 않아요",
 };
 // 아이폰 사파리 탭은 홈 화면에 추가하면 알림을 쓸수 있어, 미지원과 다르게 안내한다.
-const IOS_TAB_DETAIL = "홈 화면에 추가하면 알림을 받을 수 있어요";
+const IOS_TAB_DETAIL = "홈 화면에 추가하면 받을 수 있어요";
 // 권한은 허용했는데 서버 등록이 실패한 경우다. 권한 창 없이 등록만 다시 할 수 있게 알려준다.
-const REGISTER_FAILED_DETAIL = "켜짐 · 기기 등록에 실패했어요. 눌러서 다시 시도";
+const REGISTER_FAILED_DETAIL = "등록 실패 · 눌러서 다시 시도";
 // 지원되는 브라우저도 잠깐 오류로 확인에 실패할 수 있어, 미지원으로 단정하지 않고 다시 확인하게 한다.
-const CHECK_FAILED_DETAIL = "알림 상태를 확인하지 못했어요 · 눌러서 다시 확인";
+const CHECK_FAILED_DETAIL = "확인 실패 · 눌러서 다시 확인";
 const CHECKING_DETAIL = "확인 중";
 
 /** 마이 설정의 "알림" 칸이다. 사용자가 눌렀을 때만 알림 권한을 묻는다. */
@@ -118,8 +118,9 @@ export default function PushSettingGroup() {
   };
 
   return (
-    <ShortcutGroup title="알림" caption="기념일에 페르소나가 먼저 연락해요" columns={1}>
+    <ShortcutGroup title="알림" caption="기념일에 페르소나가 먼저 연락해요">
       <ShortcutTile
+        icon="bell"
         title="푸시 알림"
         detail={getDetail()}
         onClick={handleClick}

@@ -6,6 +6,7 @@ import { slideToPage } from "../../components/common/pageSlide.js";
 import StatusMessage from "../../components/persona/StatusMessage.jsx";
 import FriendsScene from "../../components/scene/FriendsScene.jsx";
 import ThirdPartyConsentSheet from "../../components/welcome/ThirdPartyConsentSheet.jsx";
+import { endOnboarding, isOnboarding } from "../../components/welcome/onboardingFlag.js";
 import useWelcomeStatus from "../../hooks/member/useWelcomeStatus.js";
 import { clearMyInfoDraft, readMyInfoDraft } from "../../utils/member/myInfoDraft.js";
 import sheetStyles from "../../components/common/GlassSheet.module.css";
@@ -98,6 +99,7 @@ function StepCard({ number, state, title, text, onClick }) {
 
 /**
  * 처음 온 사람의 환영 화면(F2_Welcome ⓐⓑⓒ). 나의 정보 → 페르소나 만들기 두 가지를 마치면 시작할 수 있다.
+ * 예전에 나의 정보를 입력해 둔 사람에게는 보여주지 않고, 페르소나가 없으면 만들기로, 있으면 마주 홈으로 보낸다.
  * 완성된 페르소나가 이미 있으면 첫 사용자가 아니라서 마주 홈으로 보낸다.
  * 단, 첫 페르소나를 막 만들고 돌아온 경우(state.afterCreate)는 2/2 화면을 보여준다.
  */
@@ -134,10 +136,13 @@ export default function Welcome() {
 
   const { profile, activePersonas } = status;
   const hasPersona = activePersonas.length > 0;
-  if (hasPersona && state?.afterCreate !== true) return <Navigate to={HOME_PATH} replace />;
-
   // 생일은 나의 정보에서만 필수로 받는다. 생일이 있으면 나의 정보를 마친 것으로 본다.
   const isInfoDone = Boolean(profile.birthday);
+  if (isInfoDone && !isOnboarding(profile.id)) {
+    return <Navigate to={hasPersona ? HOME_PATH : NEW_PERSONA_PATH} replace />;
+  }
+  if (hasPersona && state?.afterCreate !== true) return <Navigate to={HOME_PATH} replace />;
+
   const doneCount = Number(isInfoDone) + Number(hasPersona);
   const isReady = doneCount === 2;
 
@@ -225,7 +230,10 @@ export default function Welcome() {
           title="마주하기 전에 알아 두세요"
           onClose={closeDialog}
           footer={
-            <button type="button" className={styles.noticeButton} onClick={() => goTo(HOME_PATH, { replace: true })}>
+            <button type="button" className={styles.noticeButton} onClick={() => {
+              endOnboarding();
+              goTo(HOME_PATH, { replace: true });
+            }}>
               확인
             </button>
           }
