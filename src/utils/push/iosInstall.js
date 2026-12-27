@@ -1,6 +1,6 @@
 // 아이폰·아이패드인지 확인한다.
 // 최신 아이패드는 자기를 맥(Macintosh)이라고 소개해서, 맥인데 터치가 되면 아이패드로 본다.
-const isIosDevice = () => {
+export const isIosDevice = () => {
   const { userAgent, maxTouchPoints } = navigator;
   return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 };
