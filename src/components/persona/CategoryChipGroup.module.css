@@ -20,9 +20,9 @@
   align-items: center;
   padding: 0.5rem 0;
   border: 0;
-  border-bottom: 1px solid #e5e1da;
+  border-bottom: 1px solid var(--tone-line, #e5e1da);
   background: none;
-  color: #2a364f;
+  color: var(--tone-ink, #2a364f);
   font-size: 0.8125rem;
   font-weight: 700;
   text-align: left;
@@ -30,11 +30,11 @@
 }
 
 .headerOpen {
-  border-bottom: 2px solid #9b8fd0;
+  border-bottom: 2px solid var(--tone-accent, #9b8fd0);
 }
 
 .hint {
-  color: #45627f;
+  color: var(--tone-sub, #45627f);
   font-weight: 400;
 }
 
@@ -55,29 +55,32 @@
 .chipSelected {
   padding: 0.375rem 0.875rem;
   border-radius: 999px;
-  color: #2a364f;
+  color: var(--tone-ink, #2a364f);
   font-size: 0.8125rem;
   cursor: pointer;
 }
 
 .chip {
-  border: 1px solid #bdc3c7;
-  background: #ffffff;
+  border: 1px solid var(--tone-line, #bdc3c7);
+  background: var(--tone-card, #ffffff);
 }
 
 .chipSelected {
-  border: 1px solid #d7d0ee;
-  background: #d7d0ee;
+  border: 1px solid var(--tone-line, #d7d0ee);
+  background: var(--tone-pick, #d7d0ee);
+  /* 페르소나 만들기의 칩처럼 눌려 들어간 모양이다. */
+  box-shadow: inset 0 0.1875rem 0.4375rem rgb(138 58 36 / 60%), inset 0 1px 2px rgb(107 42 24 / 55%);
+  color: var(--tone-pick-ink, #2a364f);
   font-weight: 700;
 }
 
 /* 아직 아무것도 고르지 않았을 때 누르면 펼쳐지는 점선 칩이다. */
 .placeholder {
   padding: 0.375rem 0.875rem;
-  border: 1px dashed #bdc3c7;
+  border: 1px dashed var(--tone-line, #bdc3c7);
   border-radius: 999px;
   background: none;
-  color: #45627f;
+  color: var(--tone-sub, #45627f);
   font-size: 0.75rem;
   cursor: pointer;
 }
@@ -85,10 +88,10 @@
 /* 목록 끝에서 직접 입력칸을 여는 칩이다. 고를 수 있는 칩과 구분되게 점선으로 그린다. */
 .addChip {
   padding: 0.375rem 0.875rem;
-  border: 1px dashed #9b8fd0;
+  border: 1px dashed var(--tone-line, #9b8fd0);
   border-radius: 999px;
-  background: #ffffff;
-  color: #2a364f;
+  background: var(--tone-card, #ffffff);
+  color: var(--tone-ink, #2a364f);
   font-size: 0.8125rem;
   cursor: pointer;
 }
@@ -109,17 +112,17 @@
   height: 2.5rem;
   box-sizing: border-box;
   padding: 0 0.875rem;
-  border: 1px solid #bdc3c7;
+  border: 1px solid var(--tone-line, #bdc3c7);
   border-radius: 0.75rem;
-  background: #ffffff;
-  color: #2a364f;
+  background: var(--tone-well, #ffffff);
+  color: var(--tone-ink, #2a364f);
   font-size: 0.875rem;
 }
 
 .customLabel {
   display: block;
   margin-bottom: 0.375rem;
-  color: #2a364f;
+  color: var(--tone-ink, #2a364f);
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -131,7 +134,7 @@
 
 .customHint {
   margin: 0.375rem 0 0;
-  color: #45627f;
+  color: var(--tone-sub, #45627f);
   font-size: 0.75rem;
 }
 
@@ -140,8 +143,8 @@
   padding: 0 1rem;
   border: 0;
   border-radius: 0.75rem;
-  background: #2a364f;
-  color: #ffffff;
+  background: var(--tone-main, #2a364f);
+  color: var(--tone-main-ink, #ffffff);
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
@@ -149,12 +152,12 @@
 
 .empty {
   margin: 0;
-  color: #45627f;
+  color: var(--tone-sub, #45627f);
   font-size: 0.8125rem;
 }
 
 .error {
   margin: 0.375rem 0 0;
-  color: #a03042;
+  color: var(--tone-error, #a03042);
   font-size: 0.75rem;
 }

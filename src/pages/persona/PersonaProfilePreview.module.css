@@ -1,14 +1,18 @@
 /* 사진 API가 생기기 전까지 빈 원만 보여준다. */
 .photo {
   align-self: center;
-  width: 8rem;
-  height: 8rem;
+  width: 6.25rem;
+  height: 6.25rem;
+  margin: 0.5rem 0;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #ebe7df;
+  background: var(--face);
+  box-shadow: var(--face-edge);
+  color: #fff;
   font-size: 2.25rem;
+  font-weight: 700;
 }
 
 .section {
@@ -19,7 +23,7 @@
 
 .sectionTitle {
   margin: 0;
-  color: #45627f;
+  color: #b0c2e4;
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -27,9 +31,9 @@
 .textBox {
   margin: 0;
   padding: 0.75rem 0.875rem;
-  border: 1px solid #e5e1da;
-  border-radius: 0.75rem;
-  background: #ffffff;
+  border-radius: 1.25rem;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
   font-size: 0.875rem;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -39,17 +43,17 @@
 
 /* 아직 적지 않은 칸은 흐린 글자로 보여준다. */
 .empty {
-  color: #b0b6c3;
+  color: #93a7d0;
 }
 
 /* 등록한 날이 없을 때 점선 상자로 안내한다. */
 .emptyDays {
   margin: 0;
   padding: 1.125rem 0.875rem;
-  border: 1px dashed #dcd6cc;
+  border: 1px dashed rgb(178 212 255 / 20%);
   border-radius: 0.875rem;
-  background: #ffffff;
-  color: #8c94aa;
+  background: rgb(178 212 255 / 10%);
+  color: #93a7d0;
   font-size: 0.8125rem;
   text-align: center;
 }

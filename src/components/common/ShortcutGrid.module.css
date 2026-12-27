@@ -1,86 +1,138 @@
-/* 설정 화면의 바로가기 칸 묶음이다. 페르소나 설정과 마이 설정에서 함께 쓴다. */
+/* 설정 화면의 바로가기 묶음이다. 페르소나 설정과 마이페이지에서 함께 쓴다. */
 .group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.groupHead {
+.head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 0.75rem;
+  padding: 0 0.25rem;
 }
 
-.groupTitle {
+.head h2 {
   margin: 0;
-  font-size: 0.8125rem;
+  color: rgb(222 232 255 / 74%);
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
-.groupCaption {
+.head span {
+  color: #b0c2e4;
   font-size: 0.6875rem;
-  color: #5f7a96;
 }
 
-.grid1,
-.grid2,
-.grid3 {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.grid3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.grid1 {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.grid2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-/* 흰 바로가기 칸이다. 글이 길면 한 줄에서 말줄임표로 자른다. */
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3125rem;
-  min-width: 0;
-  padding: 0.6875rem;
-  border: 0;
-  border-radius: 0.875rem;
-  background: #ffffff;
-  color: #2a364f;
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.tileTitle,
-.tileTitleDanger,
-.tileDetail {
+.rows {
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  border-radius: 1.5625rem;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
 }
 
-.tileTitle,
-.tileTitleDanger {
+.row,
+.rowDanger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.125rem;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  background: none;
+  color: #eef3ff;
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.rows > * + * {
+  border-top: 1px solid rgb(178 212 255 / 12%);
+}
+
+.row svg {
+  flex: none;
+  color: #b7d5fb;
+}
+
+.addRow {
+  display: flex;
+  align-items: center;
+}
+
+.add {
+  position: relative;
+  flex: none;
+  height: 2rem;
+  margin-right: 0.75rem;
+  padding: 0 0.8125rem;
+  border: 1px solid rgb(178 212 255 / 35%);
+  border-radius: 1rem;
+  background: none;
+  color: #eef3ff;
+  font: inherit;
   font-size: 0.8125rem;
-  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.tileTitleDanger {
-  color: #a23b52;
+.add:active {
+  transform: scale(0.95);
 }
 
-.tileDetail {
-  font-size: 0.6875rem;
-  color: #5f7a96;
+/* 누르는 자리는 보이는 것보다 넓게 둔다. */
+.add::after {
+  content: "";
+  position: absolute;
+  inset: -0.4375rem -0.5rem;
 }
 
-.tile:disabled {
+.rowDanger svg {
+  flex: none;
+}
+
+.rowDanger {
+  color: #ffb3c1;
+}
+
+.row:active,
+.rowDanger:active {
+  background: rgb(178 212 255 / 10%);
+  transition-duration: 0s; /* 누를 때는 바로, 뗄 때만 부드럽게 */
+}
+
+.title {
+  flex: none;
+}
+
+/* 값이 길면 두 줄까지 보여주고 말줄임표로 자른다. */
+.detail {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: #b0c2e4;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.row:disabled,
+.rowDanger:disabled {
   cursor: progress;
   opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .rowDanger,
+  .add {
+    transition: none;
+  }
 }

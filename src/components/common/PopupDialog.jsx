@@ -27,6 +27,7 @@ export default function PopupDialog({
   children,
   footer,
   previewLabel,
+  look = "night",
 }) {
   const dialogRef = useRef(null);
   const backdropPress = useRef(false);
@@ -77,7 +78,7 @@ export default function PopupDialog({
   return (
     <dialog
       ref={dialogRef}
-      className={`${styles.dialog} ${styles[variant]}`}
+      className={`${styles.dialog} ${styles[variant]} ${styles[look] ?? ""}`}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       aria-busy={isBusy}

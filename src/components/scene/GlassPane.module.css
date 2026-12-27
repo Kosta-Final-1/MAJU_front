@@ -1,0 +1,43 @@
+/* 완성 화면에서 마주하기로 넘어갈 때 화면을 덮는 반투명 창. 앞 화면에서 올라오고(rise) 새 화면에서 사라진다(cover → vanish). */
+.pane {
+  position: absolute;
+  inset: -17.5rem 0 0;
+  z-index: 10;
+  pointer-events: none;
+  background: linear-gradient(rgba(150, 192, 245, 0.34), rgba(96, 146, 220, 0.3));
+  backdrop-filter: blur(9px);
+  mask: linear-gradient(transparent, #000 17.5rem);
+}
+
+.rise {
+  composes: pane;
+  animation: riseUp 0.82s cubic-bezier(0.4, 0.05, 0.25, 1) backwards;
+}
+
+.cover {
+  composes: pane;
+}
+
+.vanish {
+  composes: pane;
+  animation: vanish 0.85s ease-in-out forwards;
+}
+
+@keyframes riseUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane {
+    display: none;
+  }
+}

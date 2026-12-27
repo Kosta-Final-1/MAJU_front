@@ -9,7 +9,7 @@ import {
 // 분석 결과를 다시 물어보는 간격과, 그만 기다리는 횟수다(2초 × 90번 = 3분).
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLLS = 90;
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const WAITING_STATUSES = ["PENDING", "PROCESSING"];
 
 /**
@@ -48,7 +48,7 @@ export default function useKakaoImport() {
   const chooseFile = (chosen) => {
     if (!chosen) return;
     if (chosen.size > MAX_FILE_BYTES) {
-      setError("대화 파일은 5MB까지 올릴 수 있어요.");
+      setError("대화 파일은 100MB까지 올릴 수 있어요.");
       return;
     }
     run(

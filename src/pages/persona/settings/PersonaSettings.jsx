@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ConfirmDialog from "../../../components/common/ConfirmDialog.jsx";
 import { ShortcutGroup, ShortcutTile } from "../../../components/common/ShortcutGrid.jsx";
+import { movePhotoToPage, slideToPage } from "../../../components/common/pageSlide.js";
 import SettingsHeader from "../../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../../components/persona/StatusMessage.jsx";
 import useGoBack from "../../../hooks/common/useGoBack.js";
@@ -9,20 +10,14 @@ import usePersonaAlbum from "../../../hooks/album/usePersonaAlbum.js";
 import usePersonaMemories from "../../../hooks/memory/usePersonaMemories.js";
 import useDeletePersona from "../../../hooks/persona/useDeletePersona.js";
 import usePersonaDetail from "../../../hooks/persona/usePersonaDetail.js";
-import { andParticle, quoteParticle, subjectParticle } from "../../../utils/persona/koreanParticle.js";
-import { splitChips } from "../../../utils/persona/splitChips.js";
-import { splitSpeechStyle } from "../../../utils/persona/speechStyleText.js";
+import { andParticle, subjectParticle } from "../../../utils/persona/koreanParticle.js";
 import PersonaPortrait from "../../../components/image/PersonaPortrait.jsx";
 import styles from "./PersonaSettings.module.css";
-import pageStyles from "../PersonaBasicInfo.module.css";
+import screenStyles from "../../../components/common/settingsScreen.module.css";
 
 const HOME_PATH = "/maju";
-const CHIP_JOINER = " · ";
 const NOT_SET = "아직 없어요";
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-// 칩 이름 몇 개를 " · "로 이어 바로가기 칸의 작은 글씨로 쓴다.
-const joinOrEmpty = (names) => (names.length > 0 ? names.join(CHIP_JOINER) : NOT_SET);
 
 // 만든 날을 1일째로 세서 "D+n"을 만든다. 날짜 경계는 사용자 기기 시간대 기준이다.
 const daysTogether = (createdAt) => {
@@ -35,24 +30,15 @@ const daysTogether = (createdAt) => {
 
 /** 불러온 페르소나로 그리는 설정 본문이다. */
 function SettingsBody({ persona, memoryCount, photoCount, onGo, onAskDelete }) {
-  const relationships = splitChips(persona.relationshipDescription);
-  const { speechStyles } = splitSpeechStyle(persona.speechStyle);
-  const background = persona.backgroundRules?.trim() ?? "";
-  const userCallName = persona.userCallName ?? "";
   const name = persona.name;
 
   return (
     <>
       <div className={styles.profile}>
-        <div className={styles.avatar} role="img" aria-label={`${name} 프로필 사진`}>
+        <div className={styles.avatar} data-slide-photo role="img" aria-label={`${name} 프로필 사진`}>
           <PersonaPortrait imageId={persona.imageId} name={name} />
         </div>
-        <div className={styles.profileText}>
-          <p className={styles.name}>{name}</p>
-          <p className={styles.profileSub}>
-            {relationships.join(CHIP_JOINER)} · 나를 &quot;{userCallName}&quot;{quoteParticle(userCallName)} 불러요
-          </p>
-        </div>
+        <p className={styles.name}>{name}</p>
       </div>
       {/* 와이어프레임의 "그 사람 생일 D-n"은 페르소나 생일 칸이 없어서 뺐다. */}
       <dl className={styles.stats}>
@@ -65,37 +51,29 @@ function SettingsBody({ persona, memoryCount, photoCount, onGo, onAskDelete }) {
           <dd>{memoryCount === null ? "…" : `${memoryCount}개`}</dd>
         </div>
       </dl>
-      <ShortcutGroup title="기본 정보" caption={`${name}${subjectParticle(name)} 누구인지`} columns={3}>
-        {/* 사진은 기본 정보 화면 맨 위에서 바꾼다. */}
-        <ShortcutTile title="프로필 사진" detail={persona.imageId ? "등록됨" : NOT_SET} onClick={() => onGo("basic")} />
-        <ShortcutTile title="이름·호칭" detail={`${name} · ${userCallName}`} onClick={() => onGo("basic")} />
-        <ShortcutTile title="관계" detail={joinOrEmpty(relationships)} onClick={() => onGo("basic")} />
+      <ShortcutGroup title="프로필" caption={`${name}${subjectParticle(name)} 누구인지`}>
+        {/* 사진·이름·호칭·관계·성격·말투를 한 화면에서 바꾼다. */}
+        <ShortcutTile icon="person" title="기본 정보" detail="이름·관계·성격·말투" onClick={() => onGo("basic")} />
+        <ShortcutTile icon="file" title="카톡 대화 첨부" onClick={() => onGo("kakao")} />
       </ShortcutGroup>
-      <ShortcutGroup title="성격·말투" caption={`AI가 ${name}답게 말하도록`} columns={3}>
+      <ShortcutGroup title="날·추억" caption="대화할 때 참고해요">
         <ShortcutTile
-          title="성격"
-          detail={joinOrEmpty(splitChips(persona.personalityDescription))}
-          onClick={() => onGo("basic")}
-        />
-        <ShortcutTile title="말투" detail={joinOrEmpty(speechStyles)} onClick={() => onGo("tone")} />
-        <ShortcutTile title="카톡 대화 첨부" detail="대화 TXT·CSV" onClick={() => onGo("kakao")} />
-      </ShortcutGroup>
-      <ShortcutGroup title="날·추억·더 알려 주기" caption="대화할 때 참고해요" columns={3}>
-        <ShortcutTile
+          icon="day"
           title={`${name}의 날`}
           detail={memoryCount === null ? "불러오는 중" : `기억일 ${memoryCount}개`}
           onClick={() => onGo("days")}
         />
         <ShortcutTile
+          icon="photo"
           title="추억 앨범"
           detail={photoCount === null ? "불러오는 중" : photoCount > 0 ? `사진 ${photoCount}장` : NOT_SET}
           onClick={() => onGo("album")}
         />
-        <ShortcutTile title="어떤 사람인지" detail={background || NOT_SET} onClick={() => onGo("more")} />
+        <ShortcutTile icon="note" title="어떤 사람인지" onClick={() => onGo("more")} />
       </ShortcutGroup>
-      <ShortcutGroup title="그 밖의 설정" columns={2}>
-        <ShortcutTile title="페르소나 삭제" detail="대화와 기억도 함께 지워져요" onClick={onAskDelete} isDanger />
-        <ShortcutTile title="전체 미리보기" detail="설정 한눈에 보기" onClick={() => onGo("preview")} />
+      <ShortcutGroup title="그 밖의 설정">
+        <ShortcutTile icon="eye" title="페르소나 미리보기" detail="설정 한눈에 보기" onClick={() => onGo("preview")} />
+        <ShortcutTile icon="trash" title="페르소나 삭제" detail="대화와 기억도 함께 지워져요" onClick={onAskDelete} isDanger />
       </ShortcutGroup>
     </>
   );
@@ -115,16 +93,23 @@ export default function PersonaSettings() {
   // 지우면 이 페르소나가 없어지므로 마주 홈으로 돌아간다. 뒤로 가기로 지운 설정에 오지 않게 바꿔 끼운다.
   const deleteState = useDeletePersona(() => navigate(HOME_PATH, { replace: true }));
 
-  const { goBack: goHome } = useGoBack(HOME_PATH);
+  const { goBack } = useGoBack(HOME_PATH);
+  // 마이페이지에서 사진을 타고 들어왔으면 그 사진 자리로 돌아간다.
+  const { state } = useLocation();
+  const goHome = () => (state?.fromMyPage ? movePhotoToPage(goBack) : slideToPage(goBack, true));
   // 설정 화면끼리는 바꿔 끼워서 설정 전체가 방문 기록 한 칸만 쓴다.
-  const goTo = (section) => navigate(`/personas/${personaId}/settings/${section}`, { replace: true });
+  // 기본 정보에는 사진이 있어서 여기 사진이 그 자리로 이어진다.
+  const goTo = (section) => {
+    const move = section === "basic" ? movePhotoToPage : slideToPage;
+    move(() => navigate(`/personas/${personaId}/settings/${section}`, { replace: true, state }));
+  };
   const askDelete = () => {
     deleteState.clearError();
     setIsDeleteOpen(true);
   };
 
   return (
-    <main className={pageStyles.page}>
+    <main className={screenStyles.screen}>
       <SettingsHeader title="페르소나 설정" onBack={goHome} />
       {loadError ? (
         <StatusMessage message={loadError} isError actionLabel="다시 시도" onAction={retry} />
@@ -139,9 +124,11 @@ export default function PersonaSettings() {
           onAskDelete={askDelete}
         />
       )}
-      <button type="button" className={styles.doneButton} onClick={goHome}>
-        완료
-      </button>
+      <div className={styles.done}>
+        <button type="button" className={styles.doneButton} onClick={goHome}>
+          완료
+        </button>
+      </div>
       {isDeleteOpen && persona && (
         <ConfirmDialog
           title="페르소나를 삭제할까요?"

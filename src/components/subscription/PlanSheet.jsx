@@ -2,7 +2,10 @@ import { useState } from "react";
 import PopupDialog from "../common/PopupDialog.jsx";
 import useSubscriptionProducts from "../../hooks/subscription/useSubscriptionProducts.js";
 import { PAID_PERSONA_LIMIT, formatCycle, formatPrice } from "../../utils/subscription/subscriptionPlans.js";
+import SettingIcon from "../common/SettingIcon.jsx";
+import TicketFaces from "./TicketFaces.jsx";
 import styles from "./SubscriptionSheet.module.css";
+import ticketStyles from "./Ticket.module.css";
 
 /**
  * 유료로 바꾸기 · 상품 선택 시트(Pop13). 상품은 서버에서 받는다.
@@ -14,7 +17,6 @@ export default function PlanSheet({ initialProductId, onNext, onClose }) {
   // 고른 적이 없으면 첫 상품을 고른 것으로 본다.
   const productId = pickedId ?? products?.[0]?.productId ?? null;
   const picked = products?.find((product) => product.productId === productId) ?? null;
-  const personaLimit = picked?.personaLimit ?? PAID_PERSONA_LIMIT;
 
   const footer = (
     <div className={styles.actions}>
@@ -30,8 +32,7 @@ export default function PlanSheet({ initialProductId, onNext, onClose }) {
   return (
     <PopupDialog
       variant="sheet"
-      title="유료로 바꾸기"
-      description={`페르소나를 최대 ${personaLimit}개까지 만들 수 있어요. 상품을 고르면 정기결제 약관을 확인해요.`}
+      title="얼마 동안 함께할까요?"
       dismissOnBackdrop
       onClose={onClose}
       footer={footer}
@@ -50,10 +51,7 @@ export default function PlanSheet({ initialProductId, onNext, onClose }) {
         <fieldset className={styles.plans}>
           <legend className={styles.srOnly}>상품</legend>
           {products.map((product) => (
-            <label
-              key={product.productId}
-              className={`${styles.plan} ${product.productId === productId ? styles.planSelected : ""}`}
-            >
+            <label key={product.productId} className={`${ticketStyles.paid} ${ticketStyles.choice}`}>
               <input
                 type="radio"
                 name="plan"
@@ -61,10 +59,17 @@ export default function PlanSheet({ initialProductId, onNext, onClose }) {
                 checked={product.productId === productId}
                 onChange={() => setPickedId(product.productId)}
               />
-              <span className={styles.planName}>{product.productName}</span>
-              <span className={styles.planPrice}>
-                {formatPrice(product.price)} · {formatCycle(product.periodMonths)}
-              </span>
+              <TicketFaces
+                title={product.productName}
+                text={`${formatCycle(product.periodMonths)} 자동으로 이어져요`}
+                note={`페르소나 ${product.personaLimit ?? PAID_PERSONA_LIMIT}명`}
+                side={
+                  <>
+                    <span className={ticketStyles.check}><SettingIcon name="check" size={18} /></span>
+                    {formatPrice(product.price)}
+                  </>
+                }
+              />
             </label>
           ))}
         </fieldset>

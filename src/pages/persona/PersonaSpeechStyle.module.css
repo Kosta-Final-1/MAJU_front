@@ -1,0 +1,56 @@
+.copy {
+  composes: copy from "../../components/persona/create/CreateScreen.module.css";
+}
+
+.notice {
+  composes: notice from "../../components/persona/create/CreateScreen.module.css";
+}
+
+.previewTitle {
+  composes: subTitle from "../../components/persona/create/CreateScreen.module.css";
+}
+
+.copy ~ .previewTitle {
+  margin-top: 2.375rem;
+}
+
+/* 메모 칸이 카드 아래 끝까지 꽉 차게 한다. */
+.copy ~ .summary {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.summary:focus-within {
+  border-color: rgba(178, 212, 255, 0.7);
+}
+
+.memo {
+  display: block;
+  width: calc(100% + 2.5rem);
+  margin: 0.25rem -1.25rem 0;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-top: 1px solid rgba(196, 220, 255, 0.14);
+  outline: 0;
+  background: rgba(0, 8, 25, 0.65);
+  box-shadow: inset 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.55);
+  color: inherit;
+  caret-color: #ff9a80;
+  font: inherit;
+  line-height: 1.6;
+  resize: none;
+}
+
+.memo::placeholder {
+  color: rgba(222, 232, 255, 0.58);
+  opacity: 1;
+}
+
+.memoError {
+  composes: error from "../../components/persona/create/CreateScreen.module.css";
+}
+
+.summary + .memoError {
+  margin: 0.625rem 0.5rem 0;
+}

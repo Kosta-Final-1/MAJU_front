@@ -1,0 +1,44 @@
+.card {
+  composes: glass from "../../scene/glass.module.css";
+}
+
+/* 가져온 모양보다 앞서도록 두 번 적는다. */
+.card.card {
+  margin-bottom: 1.625rem;
+  padding: 0.9375rem 0.625rem 0.6875rem;
+  border-radius: 1.75rem;
+}
+
+.field + .field {
+  margin-top: 0.875rem;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 0.5rem;
+  margin: 0 0.75rem 0.4375rem;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.875rem;
+}
+
+.error {
+  color: #ffb3c1;
+  font-size: 0.8125rem;
+}
+
+.input {
+  composes: input from "./CreateScreen.module.css";
+}
+
+.input[aria-invalid="true"] {
+  border-color: rgba(255, 179, 193, 0.7);
+}
+
+/* 키가 작은 휴대폰 */
+@media (max-height: 640px) {
+  .card.card {
+    padding: 0.8125rem 0.5625rem 0.625rem;
+  }
+}

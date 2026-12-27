@@ -1,0 +1,110 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0 0.25rem;
+}
+
+.head h2 {
+  margin: 0;
+  color: rgb(222 232 255 / 74%);
+  font-size: 0.875rem;
+}
+
+.head span {
+  color: #b0c2e4;
+  font-size: 0.75rem;
+}
+
+/* 얼굴 네 칸까지는 한눈에 보이고, 더 많으면 다음 얼굴이 살짝 걸쳐 보이며 좌우로 넘겨진다. */
+.faces {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+  padding: 1.125rem 1rem 0.9375rem;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: 1.5625rem;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  list-style: none;
+}
+
+.faces li {
+  flex: 1 0 3.875rem;
+  min-width: 0;
+  max-width: 4.375rem;
+}
+
+.slot {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b0c2e4;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.face,
+.create,
+.locked {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--face);
+  box-shadow: var(--face-edge);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  transition: transform 0.16s var(--ease-out);
+}
+
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.create {
+  border: 1px dashed rgb(178 212 255 / 50%);
+  background: none;
+  box-shadow: none;
+  color: #eef3ff;
+}
+
+.locked {
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  color: #b0c2e4;
+}
+
+.slot:active > :first-child {
+  transform: scale(0.95);
+}
+
+.name {
+  display: block;
+  color: #eef3ff;
+  margin-top: 0.5625rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .create,
+  .locked {
+    transition: none;
+  }
+}

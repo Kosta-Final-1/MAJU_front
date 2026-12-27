@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import SlideLink from "../../components/common/SlideLink.jsx";
 import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
 import SubscriptionLayout from "./SubscriptionLayout.jsx";
 import styles from "./Subscription.module.css";
@@ -21,25 +22,26 @@ export default function BillingFail() {
     <SubscriptionLayout
       title="결제"
       backTo={SUBSCRIPTION_PATH}
-      breadcrumb="마이 › 구독·결제 관리 › 결제"
       footer={
-        <Link to={SUBSCRIPTION_PATH} replace className={styles.primaryButton}>
+        <SlideLink to={SUBSCRIPTION_PATH} replace isBack className={styles.primaryButton}>
           구독 관리로
-        </Link>
+        </SlideLink>
       }
     >
-      <p role="status" className={styles.status}>
-        {isCanceled ? "카드 등록을 취소했어요" : "카드를 등록하지 못했어요"}
-      </p>
-      <p className={styles.noticeBox}>
-        결제는 이루어지지 않았어요. 구독 관리에서 다시 시도할 수 있어요.
-        {!isCanceled && tossMessage && (
-          <>
-            <br />
-            사유: {tossMessage}
-          </>
-        )}
-      </p>
+      <div className={styles.result}>
+        <p role="status" className={styles.resultTitle}>
+          {isCanceled ? "카드 등록을 취소했어요" : "카드를 등록하지 못했어요"}
+        </p>
+        <p>
+          결제는 이루어지지 않았어요. 구독 관리에서 다시 시도할 수 있어요.
+          {!isCanceled && tossMessage && (
+            <>
+              <br />
+              사유: {tossMessage}
+            </>
+          )}
+        </p>
+      </div>
     </SubscriptionLayout>
   );
 }

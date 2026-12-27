@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getPersonas } from "../../api/chat/chatApi.js";
-import chipStyles from "../persona/CategoryChipGroup.module.css";
-import styles from "./Memory.module.css";
+import { Chip } from "../persona/create/PickSheet.jsx";
+import styles from "./MemoryDays.module.css";
 
 /**
  * 나의 날을 챙겨줄 페르소나를 고른다. selected가 빈 배열이면 "모두"다.
@@ -30,39 +30,24 @@ export default function PersonaTargetPicker({ selected, onChange }) {
     onChange(personas && next.length === personas.length ? [] : next);
   };
 
-  const chipClass = (isOn) => (isOn ? chipStyles.chipSelected : chipStyles.chip);
-
   return (
-    <div>
-      <p className={styles.label}>챙겨줄 페르소나</p>
+    <section className={styles.section} aria-label="챙겨줄 페르소나">
+      <h2 className={styles.subTitle}>챙겨줄 페르소나</h2>
       {hasError ? (
-        <p className={styles.hint}>페르소나 목록을 불러오지 못해서 모든 페르소나가 챙겨요.</p>
+        <p className={styles.dateHint}>페르소나 목록을 불러오지 못해서 모든 페르소나가 챙겨요.</p>
       ) : (
-        <div className={chipStyles.chips}>
-          <button
-            type="button"
-            className={chipClass(selected.length === 0)}
-            aria-pressed={selected.length === 0}
-            onClick={() => onChange([])}
-          >
-            모두
-          </button>
-          {(personas ?? []).map((persona) => {
-            const isOn = selected.includes(Number(persona.personaId));
-            return (
-              <button
-                key={persona.personaId}
-                type="button"
-                className={chipClass(isOn)}
-                aria-pressed={isOn}
-                onClick={() => toggle(persona.personaId)}
-              >
-                {persona.name}
-              </button>
-            );
-          })}
+        <div className={styles.targets}>
+          <Chip name="모두" isSelected={selected.length === 0} onClick={() => onChange([])} />
+          {(personas ?? []).map((persona) => (
+            <Chip
+              key={persona.personaId}
+              name={persona.name}
+              isSelected={selected.includes(Number(persona.personaId))}
+              onClick={() => toggle(persona.personaId)}
+            />
+          ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,6 +1,8 @@
 /* margin-top: auto로 실패 문구와 버튼 줄을 화면 맨 아래로 민다. */
 .footer {
   margin-top: auto;
+  /* 바로 위 상자와 붙어 보이지 않게 띄운다. */
+  padding-top: 0.875rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -15,20 +17,22 @@
 .prevButton,
 .nextButton {
   height: 3.25rem;
-  border-radius: 1rem;
-  color: #2a364f;
+  border-radius: var(--tone-round, 1rem);
+  color: var(--tone-ink, #2a364f);
   font-size: 1rem;
   cursor: pointer;
 }
 
 .prevButton {
-  border: 1px solid #bdc3c7;
-  background: #ffffff;
+  border: 1px solid var(--tone-line, #bdc3c7);
+  background: var(--tone-card, #ffffff);
+  border-radius: var(--tone-round, 1rem);
 }
 
 .nextButton {
   border: 0;
-  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
+  background: var(--tone-main, linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%));
+  color: var(--tone-main-ink, #2a364f);
   font-weight: 700;
 }
 
@@ -40,7 +44,7 @@
 
 .error {
   margin: 0;
-  color: #a03042;
+  color: var(--tone-error, #a03042);
   font-size: 0.75rem;
   font-weight: 400;
 }

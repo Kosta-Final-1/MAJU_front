@@ -1,14 +1,18 @@
+/* 질문 하나가 유리 상자 하나다. */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.625rem;
+  padding: 1rem;
+  border-radius: 1.5625rem;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
 }
 
 .ideasTitle {
   margin: 0;
-  color: #45627f;
+  color: #b0c2e4;
   font-size: 0.75rem;
-  font-weight: 700;
 }
 
 /* 예시 태그는 누를 수 없어서 칩보다 작고 옅게 그린다. */
@@ -23,52 +27,64 @@
 
 .idea {
   padding: 0.25rem 0.5rem;
-  border: 1px solid #efebe4;
   border-radius: 999px;
-  background: #fefdfb;
-  color: #5f6b80;
+  background: rgb(178 212 255 / 10%);
+  color: #b0c2e4;
   font-size: 0.6875rem;
 }
 
 .label {
-  margin-top: 0.25rem;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
+/* 적는 칸은 유리 상자의 좌우와 아래 끝까지 채운다. */
+.well {
+  margin: 0.125rem -1rem -1rem;
+  border-radius: 0 0 1.5625rem 1.5625rem;
+  background: rgb(4 14 38 / 60%);
+  box-shadow: inset 0 0 0 1px rgb(196 220 255 / 10%);
+}
+
 .textarea {
-  height: 6.25rem;
+  display: block;
   box-sizing: border-box;
-  padding: 0.75rem 0.875rem;
-  border: 1px solid #bdc3c7;
-  border-radius: 0.75rem;
-  background: #ffffff;
-  color: #2a364f;
+  width: 100%;
+  height: 7.5rem;
+  padding: 0.875rem 1rem 0.25rem;
+  border: 0;
+  background: none;
+  color: #eef3ff;
   font-size: 0.875rem;
   line-height: 1.6;
   resize: none;
 }
 
+.textarea::placeholder {
+  color: rgb(222 232 255 / 42%);
+  font-size: 0.75rem;
+}
+
 .count {
   margin: 0;
-  align-self: flex-end;
-  color: #8c94aa;
+  padding: 0 1rem 0.75rem;
+  color: #93a7d0;
   font-size: 0.6875rem;
+  text-align: right;
 }
 
 .error {
   margin: 0;
-  color: #a03042;
+  color: #ffb3c1;
   font-size: 0.75rem;
 }
 
-/* 고른 이야기를 문장으로 보여주는 연보라 상자다. 아직 안 골랐으면 흐린 글자로 안내한다. */
+/* 고른 이야기를 어두운 칸 안에 문장으로 보여준다. 아직 안 골랐으면 흐린 글자로 안내한다. */
 .sentence,
 .sentenceEmpty {
   margin: 0;
-  padding: 0.75rem 0.875rem;
-  border-radius: 0.75rem;
-  background: #e8e3f4;
+  min-height: 2.75rem;
+  padding: 0.875rem 1rem 0.5rem;
   font-size: 0.875rem;
   line-height: 1.6;
   word-break: keep-all;
@@ -76,22 +92,24 @@
 }
 
 .sentence {
-  color: #2a364f;
+  color: #eef3ff;
 }
 
 .sentenceEmpty {
-  color: #8c94aa;
+  color: rgb(222 232 255 / 42%);
+  font-size: 0.75rem;
 }
 
 .notice {
   margin: 0;
-  color: #8c94aa;
+  padding: 0 1rem 0.75rem;
+  color: #93a7d0;
   font-size: 0.6875rem;
 }
 
 .intro {
   margin: 0;
-  color: #45627f;
+  color: #b0c2e4;
   font-size: 0.75rem;
   line-height: 1.6;
 }

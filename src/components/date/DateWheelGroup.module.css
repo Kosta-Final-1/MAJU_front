@@ -1,9 +1,9 @@
 .panel {
   --date-wheel-row-height: 2.625rem;
   padding: 0.5rem 0.625rem;
-  border: 1px solid #e3ded5;
+  border: 1px solid var(--tone-line, #e3ded5);
   border-radius: 0.8125rem;
-  background: #fff;
+  background: var(--tone-well, #fff);
 }
 
 .columns {
@@ -18,7 +18,7 @@
   top: 50%;
   height: var(--date-wheel-row-height);
   border-radius: 0.625rem;
-  background: #efebf6;
+  background: var(--tone-card, #efebf6);
   content: "";
   pointer-events: none;
   transform: translateY(-50%);

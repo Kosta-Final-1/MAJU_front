@@ -1,180 +1,271 @@
-.page {
-  height: 844px;
-  max-height: 100dvh;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  background: #f6f4f0;
-  color: #2a364f;
-  overflow: hidden;
+.screen {
+  composes: screen from "../../components/scene/authForm.module.css";
+}
+
+.glow {
+  composes: glow from "../../components/scene/glass.module.css";
 }
 
 .header {
-  flex-shrink: 0;
-  height: 3.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.75rem;
+  composes: header from "../../components/scene/authForm.module.css";
 }
 
 .backLink {
-  width: 2.75rem;
-  height: 2.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #2a364f;
-  font-size: 1.75rem;
-  text-decoration: none;
+  composes: backLink from "../../components/scene/authForm.module.css";
 }
 
 .headerTitle {
-  font-size: 1.0625rem;
-  font-weight: 700;
+  composes: headerTitle from "../../components/scene/authForm.module.css";
 }
 
-.form {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+/* 불러오는 중·실패 문구. 밝은 화면용 색과 구분선을 밤하늘에 맞춘다. */
+.notice {
+  margin: auto;
 }
 
-.scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.25rem 1.25rem 0.75rem;
-}
-
-.intro h1 {
-  margin: 0.5rem 0 0;
-  font-size: 1.375rem;
-  line-height: 1.4;
-}
-
-.caption {
-  margin: 0;
-  color: #45627f;
-  font-size: 0.75rem;
-}
-
-.savedBadge {
-  margin-left: 0.375rem;
-  padding: 0.0625rem 0.4375rem;
-  border-radius: 0.5625rem;
-  background: #e8e3f4;
-  color: #6c5fa0;
-  font-size: 0.625rem;
-  white-space: nowrap;
-}
-
-.avatar {
-  align-self: center;
-  width: 8rem;
-  height: 8rem;
-  flex-shrink: 0;
-  display: flex;
+.notice > div {
   align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #ebe7df;
-  color: #45627f;
-  font-size: 2.75rem;
-  font-weight: 700;
-}
-
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
   border: 0;
+  color: rgba(222, 232, 255, 0.74);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
+.notice button {
+  align-self: center;
 }
 
-.label {
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-.email {
-  padding: 0.125rem 0.125rem 0;
-  font-size: 0.9375rem;
-}
-
-.passwordLink,
-.input {
-  width: 100%;
-  height: 3rem;
-  box-sizing: border-box;
-  border: 1px solid #bdc3c7;
-  border-radius: 0.75rem;
-  background: #ffffff;
-  padding: 0 0.875rem;
-  color: #2a364f;
-  font: inherit;
-  font-size: 0.9375rem;
-}
-
-.passwordLink {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  text-decoration: none;
-}
-
-.hint,
-.footHint {
-  margin: 0;
-  color: #45627f;
-  font-size: 0.75rem;
-}
-
-.footHint {
-  color: #8c94aa;
+.copy {
+  position: relative;
+  flex: none;
+  padding: 0 1.25rem;
   text-align: center;
 }
 
-.bottom {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem 2.125rem;
-}
-
-.error {
+.copy h1 {
   margin: 0;
-  color: #a03042;
-  font-size: 0.75rem;
+  font-size: clamp(1.3125rem, 6.4vw, 1.5625rem);
+  font-weight: 700;
+  line-height: 1.35;
 }
 
-.nextButton {
-  height: 3.25rem;
+.copy p {
+  margin: 0.375rem 0 0;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.fields {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 1.25rem 0;
   border: 0;
-  border-radius: 1rem;
-  background: linear-gradient(90deg, #c3d8ee 0%, #cdd2ef 45%, #d7d0ee 75%, #e2d5ec 100%);
-  color: #2a364f;
+}
+
+.label,
+.birthday legend {
+  display: block;
+  margin: 0 0.375rem 0.375rem;
+  color: rgba(222, 232, 255, 0.74);
+  font-size: 0.875rem;
+}
+
+.inputBox {
+  composes: glass from "../../components/scene/glass.module.css";
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 3.375rem;
+  border-radius: 1.6875rem;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.inputBox:focus-within {
+  border-color: rgba(178, 212, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 18px rgba(160, 200, 255, 0.18),
+    0 0 0 4px rgba(120, 176, 255, 0.18);
+}
+
+.inputBox input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 1.25rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #eef3ff;
+  caret-color: #ff9a80;
   font: inherit;
   font-size: 1rem;
+}
+
+.inputBox input::placeholder {
+  color: rgba(222, 232, 255, 0.58);
+  opacity: 1;
+}
+
+/* 자동 완성된 칸이 하얗게 바뀌지 않게 한다. */
+.inputBox input:-webkit-autofill {
+  -webkit-text-fill-color: #eef3ff;
+  transition: background-color 99999s;
+}
+
+.confirmButton {
+  flex: none;
+  height: 2.375rem;
+  margin-right: 0.4375rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1.1875rem;
+  background: #b7d5fb;
+  color: #06163a;
+  font: inherit;
+  font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
 }
 
+.confirmButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* 생일 칸. BirthdayPicker는 마이페이지에서도 쓰므로 색은 여기서만 바꾼다. */
+.birthday {
+  display: grid;
+  margin-top: 1rem;
+}
+
+.birthday > div {
+  min-height: 0;
+}
+
+/* 닉네임을 다 쓰면 아래로 펼쳐지며 나타난다. */
+.newBirthday {
+  composes: birthday;
+  animation: openBirthday 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.newBirthday > div {
+  overflow: hidden;
+  /* 유리 그림자가 잘리지 않게 좌우로 조금 넓힌다. */
+  margin: 0 -1.25rem;
+  padding: 0 1.25rem;
+}
+
+@keyframes openBirthday {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(0.875rem);
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+.birthday fieldset > div {
+  border: 1px solid rgba(196, 220, 255, 0.18);
+  border-radius: 1.625rem;
+  background: linear-gradient(160deg, rgba(210, 228, 255, 0.17), rgba(140, 180, 255, 0.07) 45%, rgba(140, 180, 255, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 16px rgba(160, 200, 255, 0.08);
+}
+
+/* 가운데 고른 날짜를 감싸는 띠 */
+.birthday fieldset > div > div::before {
+  border-radius: 1.3125rem;
+  background: rgba(180, 210, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.birthday [role="listbox"] {
+  mask: linear-gradient(rgba(0, 0, 0, 0.2), #000 40% 60%, rgba(0, 0, 0, 0.2));
+}
+
+.birthday [role="listbox"]:focus-visible {
+  outline-color: #cfe3ff;
+}
+
+.birthday [role="option"] {
+  color: rgba(222, 232, 255, 0.7);
+  font-size: 0.96875rem;
+}
+
+.birthday [role="option"][aria-selected="true"] {
+  color: #ffffff;
+}
+
+.birthday small {
+  margin: 0.5rem 0.375rem 0;
+  color: rgba(222, 232, 255, 0.68);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* 생일 칸이 나타날 자리를 미리 비워 두고, 나타나는 만큼 줄여서 닉네임 칸이 제자리에 있게 한다. */
+.gap,
+.birthdayGap {
+  flex: 0 1 1.25rem;
+  transition: flex-basis 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.birthdayGap {
+  flex-basis: 15.7875rem;
+}
+
+.footer {
+  composes: footer from "../../components/scene/authForm.module.css";
+}
+
+.footHint,
+.error {
+  min-height: 1.25rem;
+  margin: 0;
+  color: rgba(222, 232, 255, 0.68);
+  font-size: 0.84375rem;
+  text-align: center;
+}
+
+.error {
+  color: #ffb3c1;
+}
+
+.nextButton {
+  composes: submit from "../../components/scene/authForm.module.css";
+}
+
 .nextButton:disabled {
-  background: #e5e1da;
-  color: #9aa3b5;
-  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* 키가 작은 휴대폰 */
+@media (max-height: 640px) {
+  .fields {
+    padding-top: 0.75rem;
+  }
+
+  .footer {
+    padding-top: 0.5rem;
+    padding-bottom: 1.125rem;
+  }
+
+  .screen:has(.birthday, .newBirthday) :is(.copy p, .footHint) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newBirthday {
+    animation: none;
+  }
+
+  .gap,
+  .birthdayGap,
+  .inputBox {
+    transition: none;
+  }
 }

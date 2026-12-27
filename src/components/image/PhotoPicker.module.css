@@ -3,22 +3,24 @@
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
 }
 
-/* 만들기 1단계의 사진 자리와 같은 크기의 원이다. 진짜 input은 숨기고 label을 누르게 한다. */
+/* 진짜 input은 숨기고 label을 누르게 한다. */
 .circle,
 .circleBusy {
   position: relative;
-  width: 7.5rem;
-  height: 7.5rem;
+  width: 6.25rem;
+  height: 6.25rem;
   border-radius: 50%;
-  background: #e5e1da;
+  background: var(--face);
+  box-shadow: var(--face-edge);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2rem;
   font-weight: 700;
-  color: #45627f;
+  color: #fff;
   cursor: pointer;
 }
 
@@ -37,7 +39,7 @@
 
 /* 키보드로 숨은 input에 초점이 가면 원에 표시한다. */
 .circle:has(+ .input:focus-visible) {
-  outline: 2px solid #6c5fa0;
+  outline: 2px solid #b7d5fb;
   outline-offset: 2px;
 }
 
@@ -52,10 +54,10 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 0.125rem 0.5rem;
-  border: 1px solid #bdc3c7;
+  border: 1px solid rgb(178 212 255 / 20%);
   border-radius: 999px;
-  background: #ffffff;
-  color: #2a364f;
+  background: #1f3d73;
+  color: #eef3ff;
   font-size: 0.6875rem;
   font-weight: 400;
   white-space: nowrap;
@@ -72,7 +74,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #8c94aa;
+  color: #93a7d0;
   font-size: 0.75rem;
   font-family: inherit;
   text-decoration: underline;
@@ -82,5 +84,5 @@
 .error {
   margin: 0;
   font-size: 0.75rem;
-  color: #9a3b32;
+  color: #ffb3c1;
 }

@@ -29,10 +29,12 @@ export default function AvoidTopicSection({ selected, onToggle, onAdd }) {
         isOpen={isOpen}
         onOpenChange={setIsOpen}
       />
-      <p className={sentence ? styles.sentence : styles.sentenceEmpty}>
-        {sentence || "고르면 여기에 한 문장으로 보여요"}
-      </p>
-      <p className={styles.notice}>이 항목은 아직 저장되지 않아요. 저장 기능은 준비 중이에요.</p>
+      <div className={styles.well}>
+        <p className={sentence ? styles.sentence : styles.sentenceEmpty}>
+          {sentence || "고르면 여기에 한 문장으로 보여요"}
+        </p>
+        <p className={styles.notice}>이 항목은 아직 저장되지 않아요. 저장 기능은 준비 중이에요.</p>
+      </div>
     </div>
   );
 }

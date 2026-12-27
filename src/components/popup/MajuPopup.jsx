@@ -157,6 +157,7 @@ function PopupContent({ popup, data, isPreview, isBusy, error, onClose, onAction
       dismissOnBackdrop={popup.variant !== "center" && popup.kind !== "plans"}
       onClose={onClose}
       footer={footer}
+      look="light"
     >
       <form id={formId} className={styles.form} onSubmit={handleSubmit}>
         <fieldset disabled={busy} className={styles.fields}>

@@ -1,6 +1,6 @@
 .gallery {
-  width: min(100vw, 24.375rem);
-  height: min(100dvh, 52.75rem);
+  width: min(100vw, var(--screen-w));
+  height: min(100dvh, var(--screen-h));
   box-sizing: border-box;
   display: block;
   overflow-y: auto;
@@ -117,7 +117,7 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  width: min(100%, 24.375rem);
+  width: min(100%, var(--screen-w));
   position: absolute;
   top: 0;
   z-index: 1;
@@ -190,8 +190,8 @@
 }
 /* 실제 앱과 같은 한 화면 폭으로 목록과 부모 화면을 전환한다. */
 .gallery {
-  width: min(100vw, 24.375rem);
-  height: min(100dvh, 52.75rem);
+  width: min(100vw, var(--screen-w));
+  height: min(100dvh, var(--screen-h));
   display: block;
   overflow-y: auto;
 }

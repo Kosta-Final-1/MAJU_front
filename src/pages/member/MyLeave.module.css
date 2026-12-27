@@ -2,10 +2,10 @@
   margin: 0;
   padding: 0.875rem 0.875rem 0.875rem 2rem;
   border-radius: 0.875rem;
-  background: #efebe4;
+  background: rgb(178 212 255 / 10%);
   font-size: 0.8125rem;
   line-height: 1.7;
-  color: #45627f;
+  color: #b0c2e4;
 }
 
 .check {
@@ -21,7 +21,8 @@
   height: 1.25rem;
   margin: 0;
   flex-shrink: 0;
-  accent-color: #2a364f;
+  accent-color: #b7d5fb;
+  color-scheme: dark;
 }
 
 .field {
@@ -39,26 +40,26 @@
   height: 3rem;
   box-sizing: border-box;
   padding: 0 0.875rem;
-  border: 1px solid #bdc3c7;
+  border: 1px solid rgb(178 212 255 / 20%);
   border-radius: 0.75rem;
-  background: #ffffff;
-  color: #2a364f;
+  background: rgb(8 22 54 / 55%);
+  color: #eef3ff;
   font-size: 0.9375rem;
   font-family: inherit;
 }
 
 .help {
   font-size: 0.75rem;
-  color: #45627f;
+  color: #b0c2e4;
 }
 
 /* 와이어프레임처럼 흰 바탕에 빨간 글씨인 탈퇴 버튼이다. */
 .leaveButton {
   height: 3.25rem;
-  border: 1px solid #e3c4cc;
-  border-radius: 1rem;
-  background: #ffffff;
-  color: #a23b52;
+  border: 1px solid rgb(178 212 255 / 20%);
+  border-radius: 1.625rem;
+  background: rgb(178 212 255 / 10%);
+  color: #ffb3c1;
   font-size: 1rem;
   font-weight: 700;
   font-family: inherit;

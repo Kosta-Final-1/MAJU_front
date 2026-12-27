@@ -9,6 +9,7 @@ import Login from "./pages/auth/Login.jsx";
 import SignupTerms from "./pages/auth/SignupTerms.jsx";
 import Signup from "./pages/auth/Signup.jsx";
 import SignupDone from "./pages/auth/SignupDone.jsx";
+import PasswordReset from "./pages/auth/PasswordReset.jsx";
 import SessionExpired from "./pages/auth/SessionExpired.jsx";
 import NotFound from "./pages/common/NotFound.jsx";
 import PersonaBasicInfo from "./pages/persona/PersonaBasicInfo.jsx";
@@ -73,6 +74,7 @@ export default function App() {
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/start" element={<Start />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/password-reset" element={<PasswordReset />} />
         <Route path="/session-expired" element={<SessionExpired />} />
         <Route path="/signup/terms" element={<SignupTerms />} />
         <Route path="/signup" element={<Signup />} />

@@ -2,17 +2,17 @@ import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import useGoBack from "../../hooks/common/useGoBack.js";
 import { createMyMemory } from "../../api/memory/memoryApi.js";
+import { slideToPage } from "../../components/common/pageSlide.js";
 import MemoryForm from "../../components/memory/MemoryForm.jsx";
 import PersonaTargetPicker from "../../components/memory/PersonaTargetPicker.jsx";
-import SettingsHeader from "../../components/persona/SettingsHeader.jsx";
 import StatusMessage from "../../components/persona/StatusMessage.jsx";
+import CreateScreen from "../../components/persona/create/CreateScreen.jsx";
 import useMemoryDetail from "../../hooks/memory/useMemoryDetail.js";
 import useMemoryForm from "../../hooks/memory/useMemoryForm.js";
 import useSaveMemory from "../../hooks/memory/useSaveMemory.js";
 import { toMemoryForm } from "../../utils/memory/toMemoryForm.js";
 import { toMemoryRequest } from "../../utils/memory/toMemoryRequest.js";
-import styles from "../persona/PersonaBasicInfo.module.css";
-import memoryStyles from "../../components/memory/Memory.module.css";
+import styles from "../../components/memory/MemoryDays.module.css";
 
 const LIST_PATH = "/my/days";
 
@@ -31,11 +31,11 @@ export default function MyDayAdd() {
     setTargetIds([...(data.personaIds ?? [])].map(Number));
   });
   const isMemoryLoading = Boolean(memoryId) && !memoryDetail.memory;
-  const goToList = () => navigate(LIST_PATH, { replace: true });
+  const goToList = () => slideToPage(() => navigate(LIST_PATH, { replace: true }), true);
   // 수정은 목록에서만 들어온다. 추가는 목록(fromList)이나 마이 홈에서 들어온다.
   const { state } = useLocation();
   const { goBack } = useGoBack(LIST_PATH);
-  const leave = memoryId || state?.fromList ? goToList : goBack;
+  const leave = memoryId || state?.fromList ? goToList : () => slideToPage(goBack, true);
   const saveState = useSaveMemory(memoryId, createMyMemory, goToList);
 
   const handleSubmit = (event) => {
@@ -48,29 +48,33 @@ export default function MyDayAdd() {
     });
   };
 
+  if (memoryDetail.loadError || isMemoryLoading) {
+    return (
+      <CreateScreen title="나의 날" onBack={leave}>
+        <div className={styles.notice}>
+          {memoryDetail.loadError ? (
+            <StatusMessage
+              message={memoryDetail.loadError}
+              isError
+              actionLabel="다시 시도"
+              onAction={memoryDetail.retry}
+            />
+          ) : (
+            <StatusMessage message="불러오는 중이에요." />
+          )}
+        </div>
+      </CreateScreen>
+    );
+  }
   return (
-    <main className={styles.page}>
-      <SettingsHeader title="날짜에 마음을 담아요" onBack={leave} />
-      {memoryDetail.loadError ? (
-        <StatusMessage
-          message={memoryDetail.loadError}
-          isError
-          actionLabel="다시 시도"
-          onAction={memoryDetail.retry}
-        />
-      ) : isMemoryLoading ? (
-        <StatusMessage message="불러오는 중이에요." />
-      ) : (
-        <MemoryForm
-          formState={formState}
-          saveState={saveState}
-          onSubmit={handleSubmit}
-          onCancel={leave}
-          extraFields={<PersonaTargetPicker selected={targetIds} onChange={setTargetIds} />}
-        >
-          <p className={memoryStyles.hint}>나의 날 › {memoryId ? "수정" : "등록"}</p>
-        </MemoryForm>
-      )}
-    </main>
+    <MemoryForm
+      title="나의 날"
+      guide={`나의 날을 ${memoryId ? "고쳐요" : "남겨요"}`}
+      formState={formState}
+      saveState={saveState}
+      onSubmit={handleSubmit}
+      onCancel={leave}
+      extraFields={<PersonaTargetPicker selected={targetIds} onChange={setTargetIds} />}
+    />
   );
 }

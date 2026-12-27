@@ -1,9 +1,14 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../../api/auth/authApi.js";
+import { getPersonas } from "../../api/chat/chatApi.js";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
-import { ShortcutGroup, ShortcutTile } from "../../components/common/ShortcutGrid.jsx";
-import BirthdayDisplay from "../../components/member/BirthdayDisplay.jsx";
+import { ShortcutAddTile, ShortcutGroup, ShortcutTile } from "../../components/common/ShortcutGrid.jsx";
+import SettingIcon from "../../components/common/SettingIcon.jsx";
+import SlideLink from "../../components/common/SlideLink.jsx";
+import BubbleScene from "../../components/scene/BubbleScene.jsx";
+import { slideToPage } from "../../components/common/pageSlide.js";
+import PersonaManager from "../../components/member/PersonaManager.jsx";
 import PushSettingGroup from "../../components/push/PushSettingGroup.jsx";
 import { runWithPushCleanup } from "../../utils/push/pushToken.js";
 import { formatBirthdayCountdown } from "../../utils/member/formatBirthdayCountdown.js";
@@ -15,6 +20,9 @@ import {
 } from "../../utils/subscription/subscriptionPlans.js";
 import useMySubscription from "../../hooks/subscription/useMySubscription.js";
 import styles from "./Member.module.css";
+
+// 나를 뜻하는 말풍선. 로그인(파랑)·회원가입(주황)과 다르게 크림색에 별 머리핀을 꽂았다.
+const MY_BUBBLE = [{ tint: [0.93, 0.79, 0.6], prop: 2 }];
 
 // 구독이 끝나면 고를 수 있는 페르소나 수(무료 한도)
 const DEFAULT_PERSONA_LIMIT = 3;
@@ -33,13 +41,15 @@ const ACCOUNT_ACTIONS = {
 };
 
 /**
- * 마이 설정(M_Profile) 본문이다. 내 요약과 숫자 띠, 바로가기 칸 묶음을 보여준다.
+ * 마이페이지(M_Profile) 본문이다. 회원가입 화면처럼 말풍선과 내 이름, 나의 페르소나 관리 칸, 바로가기 묶음을 보여준다.
  * 와이어프레임의 관심사·선톡 시간대·알림 목록 칸은 범위에서 빼서 없다.
  */
 export default function SettingsMenu({ profile }) {
   const { subscription, isPaid, personaLimit } = useMySubscription();
   const subscriptionDetail = !subscription ? "—" : isPaid ? subscription.productName : "무료";
   const navigate = useNavigate();
+  const go = (path) => slideToPage(() => navigate(path));
+  const [personas, setPersonas] = useState(null);
   // 지금 열린 계정 팝업 이름(logout)이다. 없으면 null.
   const [openAction, setOpenAction] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -47,6 +57,17 @@ export default function SettingsMenu({ profile }) {
   // 두 번 눌러도 요청이 한 번만 가도록 막는다.
   const busyRef = useRef(false);
   const action = openAction ? ACCOUNT_ACTIONS[openAction] : null;
+
+  // 페르소나 목록을 못 받으면 그 줄만 빼고 나머지 설정은 그대로 쓸 수 있게 한다.
+  useEffect(() => {
+    const controller = new AbortController();
+    getPersonas(controller.signal)
+      .then((list) => {
+        if (!controller.signal.aborted) setPersonas(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   const openDialog = (name) => {
     setAccountError("");
@@ -73,60 +94,40 @@ export default function SettingsMenu({ profile }) {
     navigate(action.nextPath, { replace: true });
   };
 
-  const birthday = profile.birthday ? <BirthdayDisplay birthday={profile.birthday} /> : "미 등록";
+  const birthdayCountdown = formatBirthdayCountdown(profile.birthday);
 
   return (
     <>
-      <div className={styles.summary}>
-        <span className={styles.avatar} aria-hidden="true">
-          {Array.from(profile.nickname)[0]}
-        </span>
-        <div>
-          <strong>{profile.nickname}</strong>
-          <div className={styles.email}>{profile.email}</div>
-        </div>
+      <div className={styles.me}>
+        <div className={styles.scene}><BubbleScene cast={MY_BUBBLE} look={0.12} size={0.92} fit={170} /></div>
+        <h2>{profile.nickname}</h2>
+        <p>
+          <span>함께한 지 <b>{formatDaysTogether(profile.createdAt)}</b></span>
+          {birthdayCountdown && <span>생일까지 <b>{birthdayCountdown}</b></span>}
+        </p>
       </div>
-      <dl className={styles.metrics}>
-        <div>
-          <dt>페르소나</dt>
-          <dd>
-            {profile.personaCount ?? "—"} / {personaLimit}
-          </dd>
-        </div>
-        <div>
-          <dt>내 생일</dt>
-          <dd>{formatBirthdayCountdown(profile.birthday) ?? "—"}</dd>
-        </div>
-        <div>
-          <dt>함께한 날</dt>
-          <dd>{formatDaysTogether(profile.createdAt)}</dd>
-        </div>
-      </dl>
-      <ShortcutGroup title="나의 정보" columns={2}>
-        <ShortcutTile title="프로필" detail="이메일 · 비밀번호" onClick={() => navigate("/my/profile")} />
-        <ShortcutTile
-          title="닉네임·생일"
-          detail={
-            <>
-              {profile.nickname} · {birthday}
-            </>
-          }
-          onClick={() => navigate("/my/profile/edit")}
-        />
-      </ShortcutGroup>
-      <ShortcutGroup title="나의 날" caption="페르소나들이 함께 챙겨요" columns={1}>
-        <ShortcutTile title="나의 날" detail="내 생일 · 기억일 · 오래 전 / 먼 훗날" onClick={() => navigate("/my/days")} />
+      {personas && <PersonaManager personas={personas} limit={personaLimit} />}
+      <SlideLink to="/my/profile" className={styles.info}>
+        <span>
+          <strong>내 정보</strong>
+          <small>{profile.email}</small>
+        </span>
+        <SettingIcon name="next" size={20} />
+      </SlideLink>
+      <ShortcutGroup title="나의 날" caption="페르소나들이 함께 챙겨요">
+        <ShortcutAddTile icon="day" title="소중한 날" addLabel="나의 날 추가"
+          onClick={() => go("/my/days")} onAdd={() => go("/my/days/new")} />
       </ShortcutGroup>
       {/* 구독 상태는 /subscriptions/me로 보여준다. 페르소나 선택(해지 후 고르기)은 API가 없어 "준비 중"이다. */}
-      <ShortcutGroup title="구독·결제" columns={3}>
-        <ShortcutTile title="구독 관리" detail={subscriptionDetail} onClick={() => navigate(SUBSCRIPTION_PATH)} />
-        <ShortcutTile title="결제 내역" detail="결제·구독 내역" onClick={() => navigate(PAYMENT_HISTORY_PATH)} />
-        <ShortcutTile title="페르소나 선택" detail={`사용할 ${DEFAULT_PERSONA_LIMIT}명`} onClick={() => navigate(PERSONA_PICK_PATH)} />
+      <ShortcutGroup title="구독·결제">
+        <ShortcutTile icon="star" title="구독 관리" detail={subscriptionDetail} onClick={() => go(SUBSCRIPTION_PATH)} />
+        <ShortcutTile icon="receipt" title="결제 내역" detail="결제·구독 내역" onClick={() => go(PAYMENT_HISTORY_PATH)} />
+        <ShortcutTile icon="people" title="페르소나 선택" detail={`사용할 ${DEFAULT_PERSONA_LIMIT}명`} onClick={() => go(PERSONA_PICK_PATH)} />
       </ShortcutGroup>
       <PushSettingGroup />
-      <ShortcutGroup title="계정" columns={2}>
-        <ShortcutTile title="로그아웃" detail="다음에 또 만나요" onClick={() => openDialog("logout")} />
-        <ShortcutTile title="회원 탈퇴" detail="모든 기록 삭제" isDanger onClick={() => navigate("/my/leave")} />
+      <ShortcutGroup title="계정">
+        <ShortcutTile icon="logout" title="로그아웃" detail="다음에 또 만나요" onClick={() => openDialog("logout")} />
+        <ShortcutTile icon="leave" title="회원 탈퇴" detail="모든 기록 삭제" isDanger onClick={() => go("/my/leave")} />
       </ShortcutGroup>
       {action && (
         <ConfirmDialog

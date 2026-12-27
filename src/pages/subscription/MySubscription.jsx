@@ -1,22 +1,26 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Link } from "react-router-dom";
 import { prepareSubscription, subscriptionErrorCode } from "../../api/subscription/subscriptionApi.js";
 import BillingTermsSheet from "../../components/subscription/BillingTermsSheet.jsx";
 import NotReadyDialog from "../../components/subscription/NotReadyDialog.jsx";
 import PlanSheet from "../../components/subscription/PlanSheet.jsx";
-import useActivePersonas from "../../hooks/subscription/useActivePersonas.js";
+import TicketFaces from "../../components/subscription/TicketFaces.jsx";
+import ticketStyles from "../../components/subscription/Ticket.module.css";
+import SettingIcon from "../../components/common/SettingIcon.jsx";
 import useMySubscription from "../../hooks/subscription/useMySubscription.js";
+import useSubscriptionProducts from "../../hooks/subscription/useSubscriptionProducts.js";
 import {
   FREE_PERSONA_LIMIT,
   PAID_PERSONA_LIMIT,
-  PAYMENT_HISTORY_PATH,
   formatKoreanDate,
   formatPrice,
 } from "../../utils/subscription/subscriptionPlans.js";
 import { hasTossClientKey, requestCardRegistration } from "../../utils/subscription/tossPayments.js";
 import SubscriptionLayout from "./SubscriptionLayout.jsx";
 import styles from "./Subscription.module.css";
+
+// 티켓이 뜯어지는 움직임이 거의 끝난 뒤 상품 창을 연다(ms).
+const TEAR_MS = 480;
 
 /** 결제 준비가 실패했을 때 보여 줄 안내 */
 function checkoutErrorMessage(error) {
@@ -31,24 +35,37 @@ function checkoutErrorMessage(error) {
 }
 
 /**
- * 구독 관리(M_Sub). 내 구독 상태(/subscriptions/me)로 무료·유료를 나눠 보여준다.
- * 유료로 바꾸기 → 상품 시트(Pop13) → 약관 시트(T06) → 카드 등록 준비 → 토스 카드 등록창.
+ * 구독 관리(M_Sub). 내 구독 상태(/subscriptions/me)에 맞춰 유료·무료 티켓을 보여준다.
+ * 유료 티켓 → 상품 시트(Pop13) → 약관 시트(T06) → 카드 등록 준비 → 토스 카드 등록창.
  * 카드 등록창에서는 돈이 빠지지 않고, 돌아온 성공 화면(BillingSuccess)에서 결제한다.
  */
 export default function MySubscription() {
-  const { personas } = useActivePersonas();
   const { subscription, isPaid, personaLimit, loadError, retry } = useMySubscription();
+  const { products: priceList } = useSubscriptionProducts();
   // 열린 창: plan(상품) · terms(약관) · error(결제 준비 실패)
   const [sheet, setSheet] = useState("");
+  const [isTorn, setIsTorn] = useState(false);
   const [plan, setPlan] = useState(null);
   const [products, setProducts] = useState([]);
   const [isPaying, setIsPaying] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   // 아주 빠르게 두 번 눌러도 카드 등록 준비를 한 번만 보낸다.
   const payingRef = useRef(false);
-  const closeSheet = () => setSheet("");
+  const tearTimer = useRef(null);
+  useEffect(() => () => clearTimeout(tearTimer.current), []);
 
-  const personaCount = personas ? personas.length : "—";
+  // 창을 닫으면 뜯어진 티켓도 원래대로 붙는다.
+  const closeSheet = () => {
+    setSheet("");
+    setIsTorn(false);
+  };
+  const tearTicket = () => {
+    if (isTorn) return;
+    setIsTorn(true);
+    const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tearTimer.current = setTimeout(() => setSheet("plan"), isStill ? 0 : TEAR_MS);
+  };
+
   const isLoading = !subscription && !loadError;
 
   const showError = (message) => {
@@ -81,78 +98,62 @@ export default function MySubscription() {
     }
   };
 
-  const statusText = isLoading
-    ? "구독 상태를 불러오는 중…"
-    : `${isPaid ? `유료 · ${subscription.productName}` : "현재 무료"} · 페르소나 ${personaCount} / ${personaLimit}`;
+  const monthly = priceList?.find((product) => product.periodMonths === 1);
 
   return (
-    <SubscriptionLayout
-      title="구독 관리"
-      backTo="/my/settings"
-      breadcrumb="마이 › 구독·결제 관리"
-      footer={
-        !isPaid && (
-          <button type="button" className={styles.primaryButton} disabled={isLoading} onClick={() => setSheet("plan")}>
-            유료로 바꾸기
-          </button>
-        )
-      }
-    >
-      <p className={styles.status}>{statusText}</p>
+    <SubscriptionLayout title="구독 관리" backTo="/my/settings">
+      <h2 className={`${styles.lead} ${styles.ticketLead}`}>함께할 티켓을 골라요</h2>
       {loadError && (
-        <p role="alert" className={styles.noticeBox}>
+        <p role="alert" className={styles.notice}>
           {loadError}{" "}
-          <button type="button" className={styles.openLabel} onClick={retry}>
+          <button type="button" onClick={retry}>
             다시 불러오기
           </button>
         </p>
       )}
-      <div className={`${styles.card} ${isPaid ? "" : styles.currentCard}`}>
-        <span className={styles.cardText}>
-          <strong>무료</strong>
-          <small>페르소나 최대 {FREE_PERSONA_LIMIT}개</small>
-        </span>
-        {!isPaid && !isLoading && <span className={styles.currentTag}>이용 중</span>}
-      </div>
       {isPaid ? (
-        <div className={`${styles.card} ${styles.currentCard}`}>
-          <span className={styles.cardText}>
-            <strong>
-              {subscription.productName} · {formatPrice(subscription.price)}
-            </strong>
-            <small>
-              페르소나 최대 {personaLimit}개 · {formatKoreanDate(subscription.startedAt)}부터{" "}
-              {formatKoreanDate(subscription.currentPeriodEnd)}까지
-            </small>
-          </span>
-          <span className={styles.currentTag}>이용 중</span>
+        <div className={ticketStyles.paid}>
+          <TicketFaces
+            title={subscription.productName ?? "유료"}
+            text={`페르소나 ${personaLimit}명까지 함께해요`}
+            note={`${formatKoreanDate(subscription.currentPeriodEnd)}까지`}
+            side={<span className={ticketStyles.using}>이용 중</span>}
+          />
         </div>
       ) : (
-        <button type="button" className={styles.card} disabled={isLoading} onClick={() => setSheet("plan")}>
-          <span className={styles.cardText}>
-            <strong>유료</strong>
-            <small>페르소나 최대 {PAID_PERSONA_LIMIT}개</small>
-          </span>
-          <span className={styles.arrow} aria-hidden="true">›</span>
+        <button
+          type="button"
+          className={`${ticketStyles.paid} ${ticketStyles.press} ${isTorn ? ticketStyles.torn : ""}`}
+          disabled={isLoading}
+          onClick={tearTicket}
+        >
+          <TicketFaces
+            title="유료"
+            text={`페르소나 ${PAID_PERSONA_LIMIT}명까지 함께해요`}
+            note={monthly ? `월 ${formatPrice(monthly.price)}` : ""}
+            side={
+              <>
+                <span className={ticketStyles.go}><SettingIcon name="next" size={20} /></span>
+                구독하기
+              </>
+            }
+          />
         </button>
       )}
-      <p className={styles.noticeBox}>
-        결제는 토스페이먼츠로 진행돼요. 구독 해지·환불은 아직 준비 중이에요.
-      </p>
-      <Link to={PAYMENT_HISTORY_PATH} className={styles.card}>
-        <span className={styles.cardText}>
-          <strong>결제·구독 내역</strong>
-          <small>상품명 · 결제일 · 금액 · 상태</small>
-        </span>
-        <span className={styles.arrow} aria-hidden="true">›</span>
-      </Link>
-      <Link to={PAYMENT_HISTORY_PATH} className={styles.card}>
-        <span className={styles.cardText}>
-          <strong>구독 해지·환불</strong>
-          <small>해지 신청 · 환불 신청</small>
-        </span>
-        <span className={styles.arrow} aria-hidden="true">›</span>
-      </Link>
+      <div className={ticketStyles.free}>
+        <TicketFaces
+          title="무료"
+          text={`페르소나 ${FREE_PERSONA_LIMIT}명까지 함께해요`}
+          note="0원"
+          side={
+            subscription && !isPaid ? (
+              <span className={ticketStyles.using}>이용 중</span>
+            ) : (
+              <span className={ticketStyles.basic}>기본</span>
+            )
+          }
+        />
+      </div>
 
       {sheet === "plan" && (
         <PlanSheet

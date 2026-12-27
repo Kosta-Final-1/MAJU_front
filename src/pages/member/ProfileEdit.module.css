@@ -1,0 +1,225 @@
+/* 나의 정보. 회원가입·로그인과 같은 입력 화면 모양을 쓴다. */
+.screen {
+  composes: screen from "../../components/scene/authForm.module.css";
+  --tone-ink: #eef3ff;
+  --tone-sub: rgb(222 232 255 / 74%);
+  --tone-faint: #93a7d0;
+  --tone-card: rgb(178 212 255 / 12%);
+  --tone-well: rgb(140 180 255 / 9%);
+  --tone-line: rgb(196 220 255 / 24%);
+  width: var(--screen-w);
+  height: min(100dvh, var(--screen-h));
+  scrollbar-width: none;
+}
+
+.header {
+  composes: header from "../../components/scene/authForm.module.css";
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.header :is(a, span) {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #eef3ff;
+}
+
+.screen > p,
+.screen > button {
+  align-self: center;
+}
+
+.copy {
+  position: relative;
+  flex: none;
+  padding: 1rem 1.25rem 1.25rem;
+  text-align: center;
+}
+
+.copy h2 {
+  margin: 0;
+  font-size: clamp(1.3125rem, 6.4vw, 1.5625rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.copy p {
+  margin: 0.25rem 0 0;
+  color: rgb(222 232 255 / 74%);
+  font-size: 0.9375rem;
+}
+
+.content {
+  composes: content from "../../components/scene/authForm.module.css";
+}
+
+.password {
+  composes: content;
+}
+
+.fields {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  composes: field from "../../components/scene/authForm.module.css";
+}
+
+.fieldHeading {
+  composes: fieldHeading from "../../components/scene/authForm.module.css";
+}
+
+.input {
+  composes: input from "../../components/scene/authForm.module.css";
+}
+
+.birthday legend {
+  margin-left: 0.375rem;
+  color: rgb(222 232 255 / 74%);
+  font-size: 0.875rem;
+}
+
+.birthday fieldset > div {
+  border-radius: 1.5rem;
+}
+
+.birthday small {
+  margin-left: 0.375rem;
+  font-size: 0.75rem;
+}
+
+.toggle {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0.25rem 1.625rem 0;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.toggle input {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 1px solid rgb(196 220 255 / 45%);
+  border-radius: 0.375rem;
+  background: rgb(140 180 255 / 9%);
+  cursor: pointer;
+}
+
+.toggle input:checked {
+  border-color: #ffbea6;
+  background: #ffbea6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b1a12' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+
+.formError {
+  composes: formError from "../../components/scene/authForm.module.css";
+  margin: 0;
+}
+
+.done {
+  margin: 0;
+  color: #a9f0cf;
+  font-size: 0.8125rem;
+}
+
+.passwordButton,
+.cancel {
+  composes: secondary from "../../components/scene/night.module.css";
+  font-family: inherit;
+}
+
+.footer {
+  composes: footer from "../../components/scene/authForm.module.css";
+  margin-top: auto;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 0.625rem;
+}
+
+.submit {
+  composes: submit from "../../components/scene/authForm.module.css";
+  font-family: inherit;
+}
+
+.savedDialog {
+  box-sizing: border-box;
+  width: min(18rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid rgb(178 212 255 / 18%);
+  border-radius: 1.5rem;
+  background: #0d2450;
+  color: #eef3ff;
+  text-align: center;
+}
+
+.savedDialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.0625rem;
+}
+
+.savedDialog::backdrop {
+  background: rgb(3 10 28 / 50%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.confirm {
+  composes: primary from "../../components/scene/night.module.css";
+  width: 100%;
+  height: 2.75rem;
+  font-family: inherit;
+  line-height: 2.75rem;
+}
+
+/* 누르면 바로 반응하고, 비밀번호 칸은 체크박스 아래에서 부드럽게 나온다. */
+@media (prefers-reduced-motion: no-preference) {
+  .screen :is(button, .header a) {
+    transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.25s ease;
+  }
+
+  .screen button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  .header a:active {
+    transform: scale(0.92);
+  }
+
+  .toggle input {
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .password {
+    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @starting-style {
+    .password {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+}

@@ -1,0 +1,23 @@
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.625rem;
+}
+
+.backButton {
+  composes: secondary from "./CreateScreen.module.css";
+}
+
+.nextButton {
+  composes: primary from "./CreateScreen.module.css";
+}
+
+.error {
+  composes: error from "./CreateScreen.module.css";
+}
+
+/* 가져온 모양보다 앞서도록 두 번 적는다. */
+.error.error {
+  margin-bottom: 0.625rem;
+  text-align: center;
+}

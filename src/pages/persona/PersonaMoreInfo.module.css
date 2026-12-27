@@ -1,0 +1,75 @@
+.copy {
+  composes: copy from "../../components/persona/create/CreateScreen.module.css";
+}
+
+.copy.copy {
+  padding-bottom: 1rem;
+}
+
+.copy.copy p {
+  color: rgba(222, 232, 255, 0.52);
+}
+
+.notice {
+  composes: notice from "../../components/persona/create/CreateScreen.module.css";
+}
+
+.story {
+  composes: well from "../../components/persona/create/CreateScreen.module.css";
+}
+
+/* 가져온 모양보다 앞서도록 두 번 적는다. */
+.story.story {
+  margin-bottom: 2.125rem;
+  border-radius: 1.75rem;
+  transition: border-color 0.22s;
+}
+
+.story:focus-within {
+  border-color: rgba(178, 212, 255, 0.7);
+}
+
+.story textarea {
+  display: block;
+  width: 100%;
+  padding: 1.125rem 1.25rem 0.375rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  caret-color: #ff9a80;
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  resize: none;
+}
+
+.story textarea::placeholder {
+  color: rgba(222, 232, 255, 0.5);
+  opacity: 1;
+}
+
+.count {
+  margin: 0;
+  padding: 0 1.25rem 0.875rem;
+  color: rgba(222, 232, 255, 0.58);
+  font-size: 0.78125rem;
+  text-align: right;
+}
+
+.storyError {
+  composes: error from "../../components/persona/create/CreateScreen.module.css";
+}
+
+.story + .storyError {
+  margin: -1.375rem 0.5rem 1.5rem;
+}
+
+.sentence {
+  margin: -0.75rem 0 0;
+  padding: 2px 0.375rem 0;
+  color: #b7d5fb;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

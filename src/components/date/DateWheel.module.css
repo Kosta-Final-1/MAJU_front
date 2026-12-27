@@ -30,7 +30,7 @@
   display: grid;
   height: var(--date-wheel-row-height, 2.625rem);
   place-items: center;
-  color: #626d80;
+  color: var(--tone-faint, #626d80);
   scroll-snap-align: center;
   cursor: grab;
 }
@@ -43,6 +43,6 @@
   cursor: default;
 }
 .option[aria-selected="true"] {
-  color: #526079;
+  color: var(--tone-ink, #526079);
   font-weight: 700;
 }
