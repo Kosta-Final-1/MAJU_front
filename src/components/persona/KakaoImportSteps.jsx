@@ -3,7 +3,7 @@ import TalkIcon from "./TalkIcon.jsx";
 import styles from "./KakaoImport.module.css";
 
 /**
- * 카톡 대화 가져오기 단계 조각들이다. 페르소나 만들기 시작 화면(③-2)과 설정 › 카톡 대화 첨부에서 함께 쓴다.
+ * 카톡 대화 가져오기 단계 조각들이다. 설정 › 카톡 대화 첨부에서 쓴다.
  * 단계 이동은 useKakaoImport가 맡고, 여기서는 화면만 그린다.
  */
 
@@ -75,26 +75,6 @@ export function PickStep({ importState }) {
           </label>
         ))}
       </fieldset>
-    </>
-  );
-}
-
-/** 대화에서 찾은 자주 쓰는 표현을 그 사람의 말풍선처럼 보여준다. */
-export function ExpressionList({ name, expressions }) {
-  return (
-    <>
-      <h3 className={styles.label}>대화에서 찾은 {name}의 자주 쓰는 표현</h3>
-      {expressions.length > 0 ? (
-        <ul className={styles.bubbles}>
-          {expressions.map((text) => (
-            <li key={text} className={styles.bubble}>
-              {text}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={styles.muted}>예시로 보여 줄 만한 표현을 찾지 못했어요.</p>
-      )}
     </>
   );
 }

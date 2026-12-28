@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { addChips, addToSpeechStyle } from "../../utils/persona/toneSearch.js";
 import { toggleSelection } from "../../utils/persona/toggleSelection.js";
 import { validateBasicInfo } from "../../utils/persona/validateBasicInfo.js";
 
@@ -21,7 +22,7 @@ const INITIAL_FORM = {
 /**
  * 페르소나 기본정보(이름·호칭·관계·성격) 입력값과 에러를 관리한다. 에러는 "다음"을 한 번 누른 뒤부터 보여준다.
  * relationshipOptionNames는 관계 목록 칩 이름이다. 직접 입력한 관계가 목록과 겹치는지 검사할 때 쓴다.
- * initialValues는 처음 한 번만 채울 값이다. 카톡 분석에서 찾은 이름·성격·말투를 넘길 때 쓴다.
+ * initialValues는 처음 한 번만 채울 값이다. 카톡에서 고른 사람 이름을 넘길 때 쓴다.
  */
 export default function useBasicInfoForm(relationshipOptionNames, initialValues) {
   const [form, setForm] = useState(() => ({ ...INITIAL_FORM, ...initialValues }));
@@ -52,6 +53,15 @@ export default function useBasicInfoForm(relationshipOptionNames, initialValues)
     setForm((prev) => ({ ...prev, personalities: [...prev.personalities, item] }));
   };
 
+  // 카톡에서 찾은 성격·말투를 더한다. 직접 고른 것은 남는다.
+  const addFoundTone = ({ personalityKeywords, speechStyleKeywords }) => {
+    setForm((prev) => ({
+      ...prev,
+      personalities: addChips(prev.personalities, personalityKeywords),
+      speechStyle: addToSpeechStyle(prev.speechStyle, speechStyleKeywords),
+    }));
+  };
+
   // 사진을 올리면 받은 번호로, "사진 지우기"면 null로 바꾼다.
   const setImageId = (imageId) => {
     setForm((prev) => ({ ...prev, imageId }));
@@ -76,6 +86,7 @@ export default function useBasicInfoForm(relationshipOptionNames, initialValues)
     toggleCustomRelationship,
     togglePersonality,
     addPersonality,
+    addFoundTone,
     setImageId,
     fillForm,
     validate,

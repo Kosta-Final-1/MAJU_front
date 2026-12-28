@@ -9,6 +9,7 @@ import CreateScreen from "../../components/persona/create/CreateScreen.jsx";
 import PickRow from "../../components/persona/create/PickRow.jsx";
 import PickSheet from "../../components/persona/create/PickSheet.jsx";
 import usePersonaMoreInfo from "../../hooks/persona/usePersonaMoreInfo.js";
+import { useHoldTonePopup } from "../../hooks/persona/useToneSearch.js";
 import { countCharacters } from "../../utils/persona/countCharacters.js";
 import { topicParticle } from "../../utils/persona/koreanParticle.js";
 import { BACKGROUND_MAX_LENGTH } from "../../utils/persona/validateMoreInfo.js";
@@ -30,6 +31,7 @@ export default function PersonaMoreInfo() {
   const { personaId } = useParams();
   const { formState, draft, savedDraft, saveState, handleSubmit } = usePersonaMoreInfo(personaId);
   const [isPickOpen, setIsPickOpen] = useState(false);
+  useHoldTonePopup(isPickOpen);
   const titleId = useId();
   const errorId = useId();
   // 2단계로 주소를 바꿔 끼운다. 만들기 단계는 방문 기록 한 칸만 쓰기 때문이다.

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { deletePersona, personaErrorMessage } from "../../api/persona/personaApi.js";
+import { clearToneOf } from "../../utils/persona/toneSearch.js";
 
 /** 페르소나를 지우고 onDeleted를 부른다. 실패하면 deleteError에 문구를 담는다. */
 export default function useDeletePersona(onDeleted) {
@@ -15,6 +16,7 @@ export default function useDeletePersona(onDeleted) {
     setDeleteError("");
     try {
       await deletePersona(personaId);
+      clearToneOf(personaId);
       onDeleted();
     } catch (error) {
       setDeleteError(personaErrorMessage(error));

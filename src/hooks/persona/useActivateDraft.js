@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { activateDraftPersona, isPersonaLimitError, personaErrorMessage } from "../../api/persona/personaApi.js";
+import { moveToneToSettings } from "../../utils/persona/toneSearch.js";
 
 /**
  * 초안을 최종 저장하고 생성 완료 화면으로 간다. "저장하고 마주하기" 버튼에서 쓴다.
@@ -23,6 +24,7 @@ export default function useActivateDraft(personaId) {
     setIsLimitReached(false);
     try {
       await activateDraftPersona(personaId);
+      moveToneToSettings(personaId); // 아직 찾는 중이면 끝난 뒤 설정 화면에 채운다
       navigate(`/personas/${personaId}/created`, { replace: true });
     } catch (error) {
       submittingRef.current = false;

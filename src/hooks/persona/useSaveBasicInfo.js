@@ -10,12 +10,13 @@ import {
 } from "../../api/persona/personaApi.js";
 import { toPersonaRequest } from "../../utils/persona/toPersonaRequest.js";
 import { rememberAnalysisJob } from "../../utils/persona/analysisJobStore.js";
+import { clearAppliedTone, linkToneToDraft } from "../../utils/persona/toneSearch.js";
 
 // 기본정보는 1단계라서 저장이 끝나면 2단계 화면으로 간다.
 const NEXT_STEP = 2;
 
 // personaId가 있으면 이미 만든 초안을 고치고, 없으면 새로 만든다. 어느 쪽이든 초안 id를 돌려준다.
-// 카톡 분석으로 시작했으면 분석 번호도 보내서, 채팅에서도 말투 요약과 자주 쓰는 표현을 쓰게 한다.
+// 카톡에서 찾은 말투를 적용했으면 분석 번호도 보내서, 채팅에서도 말투 요약과 자주 쓰는 표현을 쓰게 한다.
 const saveBasicInfo = async (personaId, form, analysisJobId) => {
   const body = { ...toPersonaRequest(form), ...(analysisJobId && { analysisJobId }) };
   if (personaId) {
@@ -53,7 +54,10 @@ export default function useSaveBasicInfo(personaId, analysisJobId) {
 
     try {
       const savedId = await saveBasicInfo(personaId, form, analysisJobId);
-      // 카톡 분석으로 시작했으면 5단계 예시 대화에서 분석 결과를 함께 쓰도록 초안 번호와 묶어 둔다.
+      // 아직 찾는 중이면 방금 만든 초안에 이어 준다. 적용한 것을 저장했으면 할 일이 끝났으니 지운다.
+      if (!personaId) linkToneToDraft(savedId);
+      clearAppliedTone(analysisJobId);
+      // 카톡에서 찾은 말투를 적용했으면 5단계 예시 대화에서 분석 결과를 함께 쓰도록 초안 번호와 묶어 둔다.
       rememberAnalysisJob(savedId, analysisJobId);
       if (form.imageId !== form.savedImageId) {
         try {

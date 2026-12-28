@@ -3,6 +3,7 @@ import BasicInfoCard from "../../../components/persona/BasicInfoCard.jsx";
 import CategorySection from "../../../components/persona/CategorySection.jsx";
 import { movePhotoToPage } from "../../../components/common/pageSlide.js";
 import screenStyles from "../../../components/common/settingsScreen.module.css";
+import FindingDots from "../../../components/persona/FindingDots.jsx";
 import SettingsHeader from "../../../components/persona/SettingsHeader.jsx";
 import SpeechStyleSection from "../../../components/persona/SpeechStyleSection.jsx";
 import StatusMessage from "../../../components/persona/StatusMessage.jsx";
@@ -12,6 +13,7 @@ import usePersonaCategories from "../../../hooks/persona/usePersonaCategories.js
 import usePersonaDetail from "../../../hooks/persona/usePersonaDetail.js";
 import useSavePersonaSettings from "../../../hooks/persona/useSavePersonaSettings.js";
 import useSpeechStyleForm from "../../../hooks/persona/useSpeechStyleForm.js";
+import { useFoundTone } from "../../../hooks/persona/useToneSearch.js";
 import { joinSpeechStyle, splitSpeechStyle } from "../../../utils/persona/speechStyleText.js";
 import { toBasicInfoForm } from "../../../utils/persona/toBasicInfoForm.js";
 import { toPersonaRequest } from "../../../utils/persona/toPersonaRequest.js";
@@ -37,6 +39,16 @@ export default function PersonaSettingsBasic() {
     speechState.fillForm(splitSpeechStyle(data.speechStyle));
   });
   const saveState = useSavePersonaSettings(personaId);
+  // 카톡에서 찾은 말투를 적용하면 칸만 채운다. 저장은 사용자가 "변경사항 저장"으로 한다.
+  const { isFinding, analysisJobId } = useFoundTone({
+    personaId,
+    isSettings: true,
+    isReady: Boolean(detail.persona),
+    onFound: (found) => {
+      formState.addFoundTone(found);
+      speechState.addFoundStyles(found.speechStyleKeywords);
+    },
+  });
   const photo = usePersonaPhoto(personaId, detail.persona?.imageId);
   const goBack = () => movePhotoToPage(() => navigate(`/personas/${personaId}/settings`, { replace: true, state }));
 
@@ -54,6 +66,7 @@ export default function PersonaSettingsBasic() {
       personalityDescription,
       // 전에 적어 둔 말투 메모는 이 화면에 안 보여도 지워지지 않게 그대로 함께 보낸다.
       speechStyle: joinSpeechStyle(speechState.form),
+      ...(analysisJobId && { analysisJobId }),
     });
   };
 
@@ -61,6 +74,7 @@ export default function PersonaSettingsBasic() {
     <main className={screenStyles.screen}>
       <SettingsHeader title="기본 정보" onBack={goBack} />
       <h2 className={styles.heading}>기본 정보를 바꿔요.</h2>
+      {isFinding && <FindingDots>성격과 말투를 찾는 중이에요. 먼저 골라도 돼요</FindingDots>}
       {/* 사진은 "변경사항 저장"과 따로, 고르거나 지우는 즉시 저장한다. */}
       <PhotoPicker
         imageId={photo.imageId}

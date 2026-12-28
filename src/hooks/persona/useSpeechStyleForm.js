@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { addChips } from "../../utils/persona/toneSearch.js";
 import { toggleSelection } from "../../utils/persona/toggleSelection.js";
 import { validateSpeechStyle } from "../../utils/persona/validateSpeechStyle.js";
 
@@ -17,6 +18,10 @@ export default function useSpeechStyleForm() {
   const addSpeechStyle = (item) => {
     setForm((prev) => ({ ...prev, speechStyles: [...prev.speechStyles, item] }));
   };
+  // 카톡에서 찾은 말투를 더한다. 직접 고른 것은 남는다.
+  const addFoundStyles = (names) => {
+    setForm((prev) => ({ ...prev, speechStyles: addChips(prev.speechStyles, names) }));
+  };
   const handleMemoChange = (event) => {
     setForm((prev) => ({ ...prev, memo: event.target.value }));
   };
@@ -34,6 +39,7 @@ export default function useSpeechStyleForm() {
     errors: showErrors ? errors : {},
     toggleSpeechStyle,
     addSpeechStyle,
+    addFoundStyles,
     handleMemoChange,
     fillForm,
     validate,
