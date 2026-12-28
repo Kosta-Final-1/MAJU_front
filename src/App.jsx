@@ -45,6 +45,7 @@ import Welcome from "./pages/welcome/Welcome.jsx";
 import WelcomeMyInfo from "./pages/welcome/WelcomeMyInfo.jsx";
 import ChatRoom from "./pages/chat/ChatRoom.jsx";
 import PopupGallery from "./pages/popup/PopupGallery.jsx";
+import ToneSearchWatcher from "./components/persona/ToneSearchWatcher.jsx";
 import PushMessageToast from "./components/push/PushMessageToast.jsx";
 import PushTokenSync from "./components/push/PushTokenSync.jsx";
 
@@ -69,6 +70,8 @@ export default function App() {
       <PushTokenSync />
       {/* 화면을 보고 있을 때 온 푸시를 토스트로 보여준다. 홈과 채팅방도 RequireAuth 밖이라 모든 화면에 둔다. */}
       <PushMessageToast />
+      {/* 카톡 말투 찾기가 끝나면 어느 화면에서든 팝업으로 알린다. */}
+      <ToneSearchWatcher />
       <Routes>
         <Route path="/" element={<Splash />} />
         <Route path="/onboarding" element={<Onboarding />} />

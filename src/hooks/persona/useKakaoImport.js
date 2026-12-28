@@ -1,28 +1,20 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  analysisErrorMessage,
-  getAnalysisJob,
-  getSpeakers,
-  requestAnalysis,
-} from "../../api/persona/analysisApi.js";
+import { useRef, useState } from "react";
+import { analysisErrorMessage, getSpeakers, requestAnalysis } from "../../api/persona/analysisApi.js";
+import { startToneSearch } from "../../utils/persona/toneSearch.js";
 
-// 분석 결과를 다시 물어보는 간격과, 그만 기다리는 횟수다(2초 × 90번 = 3분).
-const POLL_INTERVAL_MS = 2000;
-const MAX_POLLS = 90;
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
-const WAITING_STATUSES = ["PENDING", "PROCESSING"];
 
 /**
  * 카톡 대화 첨부 화면의 흐름을 관리한다. 단계(step)는 다음 순서다.
- * start(파일 고르기) → pick(말한 사람 고르기) → analyzing(분석 기다리기) → result(찾은 내용)
+ * start(파일 고르기) → pick(말한 사람 고르기) → started(찾기 시작함)
+ * 결과는 여기서 기다리지 않는다. 앱 전체에 하나 있는 ToneSearchWatcher가 끝났는지 보고 팝업으로 알린다.
+ * target은 찾은 말투를 채울 페르소나다. { personaId, isSettings }
  */
-export default function useKakaoImport() {
+export default function useKakaoImport(target) {
   const [step, setStep] = useState("start");
   const [file, setFile] = useState(null);
   const [speakers, setSpeakers] = useState([]);
   const [speakerName, setSpeakerName] = useState("");
-  const [jobId, setJobId] = useState(null);
-  const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [isBusy, setIsBusy] = useState(false);
   // 두 번 눌러도 요청이 한 번만 가도록 즉시 바뀌는 ref로 막는다.
@@ -72,49 +64,11 @@ export default function useKakaoImport() {
     run(
       () => requestAnalysis(file, speakerName),
       (data) => {
-        setJobId(data.jobId);
-        setStep("analyzing");
+        startToneSearch({ jobId: data.jobId, speakerName, target });
+        setStep("started");
       },
     );
   };
-
-  // 분석을 맡긴 뒤 끝날 때까지 몇 초마다 다시 물어본다. 화면을 떠나면 멈춘다.
-  useEffect(() => {
-    if (step !== "analyzing" || !jobId) return undefined;
-    const controller = new AbortController();
-    let timer;
-    let polls = 0;
-    const poll = async () => {
-      try {
-        const data = await getAnalysisJob(jobId, controller.signal);
-        if (controller.signal.aborted) return;
-        if (data.status === "COMPLETED") {
-          setResult(data.result);
-          setStep("result");
-          return;
-        }
-        if (!WAITING_STATUSES.includes(data.status) || ++polls >= MAX_POLLS) {
-          setError(
-            data.status === "FAILED"
-              ? "대화를 살펴보지 못했어요. 다시 시도해 주세요."
-              : "시간이 너무 오래 걸렸어요. 잠시 후 다시 시도해 주세요.",
-          );
-          setStep("pick");
-          return;
-        }
-        timer = setTimeout(poll, POLL_INTERVAL_MS);
-      } catch (pollError) {
-        if (controller.signal.aborted) return;
-        setError(analysisErrorMessage(pollError));
-        setStep("pick");
-      }
-    };
-    timer = setTimeout(poll, POLL_INTERVAL_MS);
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [step, jobId]);
 
   // 처음부터 다시 올린다.
   const reset = () => {
@@ -122,30 +76,18 @@ export default function useKakaoImport() {
     setFile(null);
     setSpeakers([]);
     setSpeakerName("");
-    setJobId(null);
-    setResult(null);
     setError("");
   };
-  // 찾은 내용에서 다른 사람으로 다시 고른다. 올린 파일은 그대로 쓴다.
-  const backToPick = () => {
-    setStep("pick");
-    setResult(null);
-    setError("");
-  };
-
   return {
     step,
     file,
     speakers,
     speakerName,
     setSpeakerName,
-    jobId,
-    result,
     error,
     isBusy,
     chooseFile,
     analyze,
     reset,
-    backToPick,
   };
 }

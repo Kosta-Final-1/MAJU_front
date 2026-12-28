@@ -53,6 +53,7 @@
 
 .picked {
   display: flex;
+  gap: 0.625rem;
   padding-top: 0.6875rem;
   color: rgba(222, 232, 255, 0.58);
   font-size: 0.84375rem;

@@ -19,5 +19,14 @@ export const rememberAnalysisJob = (personaId, analysisJobId) => {
   }
 };
 
+/** 로그아웃하면 적어 둔 번호를 모두 지운다. */
+export const forgetAnalysisJobs = () => {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // 저장소를 못 쓰면 지울 것도 없다.
+  }
+};
+
 /** 초안의 분석 작업 번호를 꺼낸다. 카톡 없이 만든 초안이면 null이다. */
 export const findAnalysisJob = (personaId) => readAll()[personaId] ?? null;

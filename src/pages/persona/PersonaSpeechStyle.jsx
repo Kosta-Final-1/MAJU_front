@@ -11,6 +11,7 @@ import GlassSummary from "../../components/persona/create/GlassSummary.jsx";
 import PickRow from "../../components/persona/create/PickRow.jsx";
 import PickSheet from "../../components/persona/create/PickSheet.jsx";
 import usePersonaSpeechStyle from "../../hooks/persona/usePersonaSpeechStyle.js";
+import { useHoldTonePopup } from "../../hooks/persona/useToneSearch.js";
 import styles from "./PersonaSpeechStyle.module.css";
 
 const CURRENT_STEP = 2;
@@ -19,9 +20,10 @@ const CURRENT_STEP = 2;
 export default function PersonaSpeechStyle() {
   const navigate = useNavigate();
   const { personaId } = useParams();
-  const { categoryState, formState, draft, savedDraft, saveState, handleSubmit } =
+  const { categoryState, formState, draft, savedDraft, isFinding, saveState, handleSubmit } =
     usePersonaSpeechStyle(personaId);
   const [isPickOpen, setIsPickOpen] = useState(false);
+  useHoldTonePopup(isPickOpen);
   const errorId = useId();
   // 1단계는 "다음"에서 주소를 바꿔 끼워서 방문 기록에 없다. 그래서 뒤로 가기 대신 주소로 보낸다.
   // replace로 바꿔 끼워야 1단계에서 "이전"(뒤로 가기)을 눌렀을 때 이 화면으로 되돌아오지 않는다.
@@ -77,7 +79,7 @@ export default function PersonaSpeechStyle() {
       ) : (
         <>
           {categories ? (
-            <PickRow title="말투" names={form.speechStyles} onOpen={() => setIsPickOpen(true)} />
+            <PickRow title="말투" names={form.speechStyles} isFinding={isFinding} onOpen={() => setIsPickOpen(true)} />
           ) : (
             <CategoryStatus categoryState={categoryState} />
           )}

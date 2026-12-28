@@ -1,0 +1,30 @@
+/* 완료 팝업 안에서 찾은 성격과 말투를 보여주는 상자 */
+.found {
+  margin: 0.75rem 0 0;
+  padding: 0.25rem 0.875rem;
+  border-radius: 1.125rem;
+  background: rgb(178 212 255 / 9%);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.found > div {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.6875rem 0;
+}
+
+.found > div + div {
+  border-top: 1px dashed rgb(196 220 255 / 20%);
+}
+
+.found dt {
+  flex: none;
+  color: rgb(222 232 255 / 60%);
+}
+
+.found dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
