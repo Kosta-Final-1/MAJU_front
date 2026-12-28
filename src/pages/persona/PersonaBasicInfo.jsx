@@ -13,10 +13,12 @@ import NameFields from "../../components/persona/create/NameFields.jsx";
 import PickRow from "../../components/persona/create/PickRow.jsx";
 import PickSheet from "../../components/persona/create/PickSheet.jsx";
 import useLatestDraft from "../../hooks/persona/useLatestDraft.js";
+import useToneSearch, { useHoldTonePopup } from "../../hooks/persona/useToneSearch.js";
 import usePersonaBasicInfo from "../../hooks/persona/usePersonaBasicInfo.js";
 import photoStyles from "../../components/persona/create/photo.module.css";
 import styles from "../../components/persona/create/CreateScreen.module.css";
 import { SUBSCRIPTION_PATH } from "../../utils/subscription/subscriptionPlans.js";
+import { clearAppliedTone, isToneTarget } from "../../utils/persona/toneSearch.js";
 
 // 페르소나 한도를 넘었을 때 실패 문구 끝에 붙이는 링크
 const SUBSCRIPTION_LINK = { to: SUBSCRIPTION_PATH, label: "구독 관리로" };
@@ -62,25 +64,32 @@ export default function PersonaBasicInfo() {
   const navigate = useNavigate();
   // /personas/new에는 없고, /personas/drafts/:personaId/step/1로 돌아왔을 때만 있다.
   const { personaId } = useParams();
-  // 만들기 시작 화면에서 카톡 분석 결과를 골랐으면 찾은 내용이 함께 온다. 새로 만들 때만 쓴다.
   const { state } = useLocation();
-  const kakaoImport = personaId ? undefined : state?.kakaoImport;
+  // 새 페르소나의 말투를 찾고 있으면 카톡에서 고른 이름을 미리 채운다.
+  const toneSearch = useToneSearch();
+  const speakerName = !personaId && isToneTarget(toneSearch?.target, null) ? toneSearch.speakerName : "";
   // 새로 만들 때 초안은 저장됐지만 사진 연결이 실패하면 이 안내와 함께 초안 1단계로 온다.
   const photoError = state?.photoError;
-  const { categoryState, formState, draft, isDraftLoading, saveState, handleSubmit } =
-    usePersonaBasicInfo(personaId, kakaoImport);
+  const { categoryState, formState, draft, isDraftLoading, isFinding, saveState, handleSubmit } =
+    usePersonaBasicInfo(personaId, speakerName);
   const [isQuitOpen, setIsQuitOpen] = useState(false);
   // 고르기 시트에 보여줄 묶음. 시트가 내려가는 동안에도 내용이 남도록 열림 여부와 따로 둔다.
   const [pickName, setPickName] = useState("relationship");
   const [isPickOpen, setIsPickOpen] = useState(false);
-  // 새로 만들기로 들어왔을 때만 이어 만들 초안이 있는지 본다. "새로 만들기"를 고르면 다시 묻지 않는다.
+  // 새로 만들기로 들어왔을 때만 이어 만들 초안이 있는지 본다. "새로 만들기"를 고르거나 말투를 찾던 중이면 묻지 않는다.
   const latestDraft = useLatestDraft(!personaId);
-  const [isResumeDismissed, setIsResumeDismissed] = useState(false);
+  const [isResumeDismissed, setIsResumeDismissed] = useState(Boolean(speakerName));
   // 이어 만들기 안내는 새로 만들기(/personas/new)에서만 띄운다. 초안을 고치는 중에는 띄우지 않는다.
   const isResumeOpen = !personaId && Boolean(latestDraft) && !isResumeDismissed;
   // 1단계의 뒤로가기는 만들기를 그만두는 것이라 한 번 묻는다.
   const handleBack = () => setIsQuitOpen(true);
-  const handleQuit = () => slideToPage(() => navigate(-1), true);
+  const handleQuit = () => {
+    // 저장하지 않고 그만두면 적용한 말투도 버린다. 다음에 만드는 페르소나에 섞이지 않게 하기 위해서다.
+    if (!personaId && speakerName) clearAppliedTone(toneSearch.jobId);
+    slideToPage(() => navigate(-1), true);
+  };
+  // 고르거나 답하는 중에는 완료 팝업을 미룬다.
+  useHoldTonePopup(isPickOpen || isQuitOpen || isResumeOpen);
   const handleResume = () =>
     slideToPage(() => navigate(`/personas/drafts/${latestDraft.personaId}/step/1`, { replace: true }));
 
@@ -153,6 +162,7 @@ export default function PersonaBasicInfo() {
       )}
       <div className={styles.copy}>
         <h1>누구와 마주하고 싶나요?</h1>
+        {isFinding && <p>말투를 찾는 동안 나머지를 적어 주세요</p>}
       </div>
       {draft.loadError ? (
         <div className={styles.notice}>
@@ -174,7 +184,12 @@ export default function PersonaBasicInfo() {
                 errorMessage={errors.relationships ?? errors.customRelationship}
                 onOpen={() => openPick("relationship")}
               />
-              <PickRow title="성격" names={form.personalities} onOpen={() => openPick("personality")} />
+              <PickRow
+                title="성격"
+                names={form.personalities}
+                isFinding={isFinding}
+                onOpen={() => openPick("personality")}
+              />
             </>
           ) : (
             <CategoryStatus categoryState={categoryState} />

@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { addToneToDraft } from "../../utils/persona/toneSearch.js";
 import { toDraftRequest } from "../../utils/persona/toDraftRequest.js";
 import useDraftPersona from "./useDraftPersona.js";
 import useMoreInfoForm from "./useMoreInfoForm.js";
 import useSaveDraftStep from "./useSaveDraftStep.js";
+import { useFoundTone } from "./useToneSearch.js";
 
 // 더 알려 주기는 3단계라서 저장이 끝나면 4단계(그 사람의 날)로 간다.
 const NEXT_STEP = 4;
@@ -20,13 +22,22 @@ export default function usePersonaMoreInfo(personaId) {
     formState.fillBackground(data.backgroundRules ?? "");
   });
   const saveState = useSaveDraftStep(personaId, NEXT_STEP);
+  // 성격·말투는 이 화면에 칸이 없어서 초안에 더해 두고 배경 글과 함께 저장한다.
+  const { analysisJobId } = useFoundTone({
+    personaId,
+    isReady: Boolean(savedDraft),
+    onFound: (found) => setSavedDraft((prev) => addToneToDraft(prev, found)),
+  });
 
   // 꺼내지 않을 이야기는 보낼 칸이 없어서 배경 글만 저장한다.
   const handleSubmit = (event) => {
     event.preventDefault();
     if (!formState.validate()) return;
     saveState.submit(
-      toDraftRequest(savedDraft, { backgroundRules: formState.form.backgroundRules.trim() }),
+      toDraftRequest(savedDraft, {
+        backgroundRules: formState.form.backgroundRules.trim(),
+        ...(analysisJobId && { analysisJobId }),
+      }),
     );
   };
 

@@ -7,6 +7,7 @@ import styles from "./ConfirmDialog.module.css";
  * - isDanger: 삭제처럼 되돌릴 수 없는 일. 확인 버튼을 빨간 글자로, 위 표시를 위험 색으로 그린다.
  * - isBusy: 확인을 처리하는 동안 두 버튼과 Esc 닫기를 막는다.
  * - error: 확인이 실패했을 때 버튼 위에 보여줄 문구.
+ * - children: 설명과 버튼 사이에 더 보여줄 내용.
  */
 export default function ConfirmDialog({
   title,
@@ -18,6 +19,7 @@ export default function ConfirmDialog({
   isDanger = false,
   isBusy = false,
   error = "",
+  children,
 }) {
   const footer = (
     <div className={styles.actions}>
@@ -44,6 +46,7 @@ export default function ConfirmDialog({
       onClose={onCancel}
       footer={footer}
     >
+      {children}
       {error && (
         <p role="alert" className={styles.error}>
           {error}

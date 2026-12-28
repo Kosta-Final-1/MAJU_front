@@ -1,25 +1,25 @@
 import { useId, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import GlassSheet from "../../components/common/GlassSheet.jsx";
 import { slideToPage } from "../../components/common/pageSlide.js";
 import Bubble from "../../components/persona/create/Bubble.jsx";
 import CreateScreen from "../../components/persona/create/CreateScreen.jsx";
-import { ChipRow } from "../../components/persona/create/GlassSummary.jsx";
 import { Chip } from "../../components/persona/create/PickSheet.jsx";
+import FindingDots from "../../components/persona/FindingDots.jsx";
 import TalkIcon from "../../components/persona/TalkIcon.jsx";
 import useGoBack from "../../hooks/common/useGoBack.js";
 import useKakaoImport from "../../hooks/persona/useKakaoImport.js";
+import useToneSearch from "../../hooks/persona/useToneSearch.js";
+import { clearAppliedTone, isToneTarget, TONE_STATUS } from "../../utils/persona/toneSearch.js";
 import styles from "./PersonaCreateStart.module.css";
 
 const HOME_PATH = "/maju";
 const NEW_PERSONA_PATH = "/personas/new";
 
-// 시트 제목. 카톡 가져오기 단계(step)마다 바뀌고, 첫 단계(start)에서는 내보내기 안내를 보여준다.
+// 시트 제목. 첫 단계(start)에서는 내보내기 안내를 보여주고, 찾기 시작하면(started) 고른 이름을 넣어 따로 만든다.
 const SHEET_TITLES = {
   start: "대화 내보내는 방법",
   pick: "누구의 말투를 담을까요?",
-  analyzing: "대화를 살펴보고 있어요",
-  result: "이렇게 찾았어요",
 };
 
 const EXPORT_GUIDE = [
@@ -39,14 +39,27 @@ function CardIcon({ path }) {
   );
 }
 
-/** "네, 있어요" 카드. 버튼처럼 보이는 label을 누르면 파일 선택 창이 열린다. */
-function FileCard({ isBusy, onChoose }) {
+/** "네, 있어요" 카드. 버튼처럼 보이는 label을 누르면 파일 선택 창이 열린다. 이미 찾는 중(findingName)이면 누를 수 없다. */
+function FileCard({ isBusy, findingName, onChoose }) {
   const inputId = useId();
   const handleChange = (event) => {
     onChoose(event.target.files?.[0]);
     // 같은 파일을 다시 골라도 change가 일어나도록 비운다.
     event.target.value = "";
   };
+  if (findingName) {
+    return (
+      <div role="status" className={styles.findingCard}>
+        <TalkIcon />
+        <span>
+          <b>분석 중</b>
+          <small>
+            <FindingDots>{findingName}의 말투를 찾고 있어요</FindingDots>
+          </small>
+        </span>
+      </div>
+    );
+  }
   return (
     <>
       {/* PC·폰은 .txt, 맥북은 .csv로 내보낸다. 서버가 파일 첫 줄을 보고 형식을 구분한다. */}
@@ -85,52 +98,27 @@ function PickBody({ importState }) {
   );
 }
 
-/** 찾은 성격·말투와 자주 쓰는 표현을 보여준다. 이름은 고른 사람의 카톡 이름이다. */
-function ResultBody({ name, result, onBackToPick }) {
-  const expressions = result.frequentExpressions ?? [];
-  return (
-    <>
-      <p className={styles.hint}>
-        {expressions.length > 0
-          ? `${name}님이 자주 쓰는 표현이에요`
-          : "예시로 보여 줄 만한 표현을 찾지 못했어요"}
-      </p>
-      {expressions.length > 0 && (
-        <ul className={styles.expressions}>
-          {expressions.map((text, index) => (
-            <li key={text} className={styles.expression} style={{ "--order": index }}>
-              {text}
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className={styles.found}>
-        <ChipRow label="성격" names={result.personalityKeywords ?? []} />
-        <ChipRow label="말투" names={result.speechStyleKeywords ?? []} />
-        {result.speechStyleSummary && <p>{result.speechStyleSummary}</p>}
-      </div>
-      <p className={styles.note}>틀린 부분은 다음 화면에서 고칠 수 있어요</p>
-      <button type="button" className={styles.link} onClick={onBackToPick}>
-        다른 사람으로 다시 고르기
-      </button>
-    </>
-  );
-}
-
 /**
- * 페르소나 만들기 시작(③-2, F3b_Import). 카톡 대화가 있으면 아래 시트에서 사람 고르기 → 분석 → 결과를 거쳐
- * 찾은 이름·성격·말투를 1단계에 넘기고, 없으면 바로 1단계로 간다.
+ * 페르소나 만들기 시작(③-2, F3b_Import). 카톡 대화가 있으면 아래 시트에서 사람을 골라 말투 찾기를 시작하고,
+ * 기다리지 않고 1단계로 간다. 다 찾으면 ToneSearchWatcher가 팝업으로 알린다. 대화가 없으면 바로 1단계로 간다.
  * 와이어프레임의 "이 중에 나는 누구인가요?"는 분석 API가 말투를 담을 사람 한 명만 받아서 뺐다.
  */
 export default function PersonaCreateStart() {
   const navigate = useNavigate();
   const { goBack } = useGoBack(HOME_PATH);
-  const importState = useKakaoImport();
-  const { step, speakerName, jobId, result, error, isBusy } = importState;
+  // 초안의 말투 찾기가 실패해 "다시 찾기"로 왔으면 그 초안에 이어서 찾는다.
+  const { state } = useLocation();
+  const draftId = state?.draftId ?? null;
+  const basicInfoPath = draftId ? `/personas/drafts/${draftId}/step/1` : NEW_PERSONA_PATH;
+  const importState = useKakaoImport({ personaId: draftId, isSettings: false });
+  const { step, speakerName, error, isBusy } = importState;
+  const search = useToneSearch();
+  const isFinding = search?.status === TONE_STATUS.RUNNING;
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   // 시트가 다 내려간 뒤에 처음 단계로 되돌린다. 내려가는 동안 내용이 바뀌어 보이지 않게 하기 위해서다.
   const [isClosing, setIsClosing] = useState(false);
-  const isSheetOpen = !isClosing && (isGuideOpen || step !== "start");
+  // 시작 안내를 보는 동안 다 찾으면 안내를 닫고 완료 팝업에 자리를 내준다.
+  const isSheetOpen = !isClosing && (isGuideOpen || (step === "started" ? isFinding : step !== "start"));
 
   const closeSheet = () => setIsClosing(true);
   const handleClosed = () => {
@@ -140,21 +128,13 @@ export default function PersonaCreateStart() {
   };
 
   // 이 화면을 방문 기록에서 1단계로 바꿔 끼운다. 1단계에서 그만두면 이 화면을 건너뛰고 들어오기 전 화면으로 간다.
-  const goManual = () => slideToPage(() => navigate(NEW_PERSONA_PATH, { replace: true }));
-  const applyAndStart = () =>
-    slideToPage(() =>
-      navigate(NEW_PERSONA_PATH, {
-        replace: true,
-        state: {
-          kakaoImport: {
-            analysisJobId: jobId,
-            name: speakerName,
-            personalities: result.personalityKeywords ?? [],
-            speechStyles: result.speechStyleKeywords ?? [],
-          },
-        },
-      }),
-    );
+  const goBasicInfo = () => slideToPage(() => navigate(basicInfoPath, { replace: true }));
+  // 대화 없이 새로 시작하면, 전에 만들다 저장하지 않고 나간 페르소나의 말투가 섞이지 않게 버린다.
+  const startManually = () => {
+    if (!draftId && isToneTarget(search?.target, null)) clearAppliedTone(search.jobId);
+    goBasicInfo();
+  };
+  const goHome = () => slideToPage(() => navigate(HOME_PATH, { replace: true }), true);
 
   const errorText = error && (
     <p role="alert" className={styles.error}>
@@ -172,10 +152,15 @@ export default function PersonaCreateStart() {
         {isBusy ? "올리는 중…" : "말투 찾기"}
       </button>
     ),
-    result: (
-      <button type="button" className={styles.primary} onClick={applyAndStart}>
-        이대로 채우고 시작하기
-      </button>
+    started: (
+      <>
+        <button type="button" className={styles.primary} onClick={goBasicInfo}>
+          다른 정보 먼저 적기
+        </button>
+        <button type="button" className={styles.later} onClick={goHome}>
+          나중에 적을게요
+        </button>
+      </>
     ),
   };
 
@@ -187,9 +172,9 @@ export default function PersonaCreateStart() {
       overlay={
         <GlassSheet
           isOpen={isSheetOpen}
-          title={SHEET_TITLES[step]}
-          // 분석은 오래 걸려서, 바깥을 잘못 눌러 결과를 잃지 않게 한다.
-          isSticky={isBusy || step === "analyzing" || step === "result"}
+          title={step === "started" ? `${speakerName}의 말투를 찾기 시작했어요` : SHEET_TITLES[step]}
+          // 올리는 동안 바깥을 잘못 눌러 닫히지 않게 한다.
+          isSticky={isBusy}
           onClose={closeSheet}
           onClosed={handleClosed}
           footer={sheetFooter[step]}
@@ -202,20 +187,13 @@ export default function PersonaCreateStart() {
             </ol>
           )}
           {step === "pick" && <PickBody importState={importState} />}
-          {step === "analyzing" && (
+          {step === "started" && (
             <>
-              <p role="status" className={styles.hint}>
-                조금만 기다려 주세요. 길면 1분쯤 걸려요.
-              </p>
-              <div className={styles.dots} aria-hidden="true">
-                <span></span>
-                <span></span>
-                <span></span>
+              <div role="status" className={styles.finding}>
+                <FindingDots>대화를 살펴보는 중</FindingDots>
               </div>
+              <p className={styles.hint}>몇 분 걸릴 수 있어요. 다 찾으면 알려 드려요.</p>
             </>
-          )}
-          {step === "result" && (
-            <ResultBody name={speakerName} result={result} onBackToPick={importState.backToPick} />
           )}
           {step !== "start" && errorText}
         </GlassSheet>
@@ -230,8 +208,12 @@ export default function PersonaCreateStart() {
         </h1>
         <p>대화가 있으면 말투를 더 닮게 만들 수 있어요</p>
       </div>
-      <FileCard isBusy={isBusy && step === "start"} onChoose={importState.chooseFile} />
-      <button type="button" className={styles.card} onClick={goManual}>
+      <FileCard
+        isBusy={isBusy && step === "start"}
+        findingName={isFinding && step !== "started" ? search.speakerName : ""}
+        onChoose={importState.chooseFile}
+      />
+      <button type="button" className={styles.card} onClick={startManually}>
         <CardIcon path="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19l-4 1z" />
         <span>
           <b>아니요, 없어요</b>

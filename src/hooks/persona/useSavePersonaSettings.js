@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { personaErrorMessage, updatePersona } from "../../api/persona/personaApi.js";
+import { clearAppliedTone } from "../../utils/persona/toneSearch.js";
 
 /**
  * 페르소나 설정 화면에서 바꾼 칸만 PATCH로 저장하고 설정 홈으로 돌아간다.
@@ -20,6 +21,7 @@ export default function useSavePersonaSettings(personaId) {
     setSubmitError("");
     try {
       await updatePersona(personaId, changes);
+      clearAppliedTone(changes.analysisJobId);
       navigate(`/personas/${personaId}/settings`, { replace: true });
     } catch (error) {
       submittingRef.current = false;
