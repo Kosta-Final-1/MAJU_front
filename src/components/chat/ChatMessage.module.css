@@ -52,6 +52,12 @@
 .next .bubble {
   border-top-left-radius: 1.0625rem;
 }
+/* 꾹 눌러 의견을 남기는 말풍선. 글자가 선택되거나 복사 메뉴가 뜨지 않게 한다. */
+.bubble[data-hold] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .outgoing .bubble {
   border-color: transparent;
   border-radius: 1.0625rem 0.3125rem 1.0625rem 1.0625rem;
