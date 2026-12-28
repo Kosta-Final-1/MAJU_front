@@ -55,6 +55,15 @@ export async function getImageBlob(imageId, signal) {
   return data;
 }
 
+/** 내 사진을 작게 줄인 것(긴 쪽 320px)으로 받는다. 사진을 한꺼번에 많이 보여줄 때 쓴다. */
+export async function getThumbnailBlob(imageId, signal) {
+  const { data } = await apiClient.get(`/images/${encodeURIComponent(imageId)}/thumbnail`, {
+    signal,
+    responseType: "blob",
+  });
+  return data;
+}
+
 /** 사진 올리기 실패를 화면 문구로 바꾼다. */
 export function imageErrorMessage(error) {
   if (error instanceof ImagePrepareError) return error.message;
