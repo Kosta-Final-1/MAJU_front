@@ -1,9 +1,17 @@
 import modelUrl from "../../assets/universe/character.glb?url";
 import splashUrl from "../../assets/universe/splash.png";
-import { getImageBlob } from "../../api/image/imageApi.js";
+import { getImageBlob, getThumbnailBlob } from "../../api/image/imageApi.js";
+import { getAlbumPhotos } from "../../api/persona/albumApi.js";
 
 const FACE_SIZE = 256;
 const FACE_COLORS = ["#E7A9C8", "#8FB7E8", "#E8C79A", "#B9A8E6", "#9FD3C0"];
+
+const MAX_MEMORIES = 30; // 페르소나 한 명 둘레에 놓이는 작은 칸 수
+const THUMBNAIL_REQUESTS = 6; // 한 번에 받는 추억 사진 수
+const MEMORY_WAIT = 8000; // 추억 사진을 기다리는 가장 긴 시간
+
+// 받은 추억 사진(사진 번호 → Blob). 화면에 다시 들어올 때 또 받지 않는다. 사진 번호가 같으면 내용도 같다.
+const thumbnails = new Map();
 
 let assets = null;
 
@@ -103,6 +111,43 @@ async function loadFace(slot, index, blobUrls) {
 }
 
 /**
+ * 칸마다 둘레에 놓을 추억 앨범 사진(최근 30장)의 Blob 목록을 받는다.
+ * 못 받은 사진은 빼고, 너무 오래 걸리면 그때까지 받은 것만 돌려준다. 나머지는 계속 받아 두었다가 다음에 보여준다.
+ * 미리보기(/dev/maju) 칸은 image가 있고 진짜 페르소나가 아니라서 API를 부르지 않는다.
+ */
+async function loadMemories(slots, signal) {
+  const albums = slots.map(() => []);
+  const loadAll = async () => {
+    await Promise.all(slots.map(async (slot, index) => {
+      if (slot.kind !== "persona" || slot.image) return;
+      try {
+        const photos = await getAlbumPhotos(slot.personaId, signal);
+        albums[index] = photos.slice(0, MAX_MEMORIES).map((photo) => photo.imageId);
+      } catch {
+        // 앨범을 못 받으면 둘레 칸을 비워 둔다.
+      }
+    }));
+    const waiting = albums.flat().filter((imageId) => !thumbnails.has(imageId));
+    const loadNext = async () => {
+      while (waiting.length > 0 && !signal.aborted) {
+        const imageId = waiting.shift();
+        try {
+          thumbnails.set(imageId, await getThumbnailBlob(imageId, signal));
+        } catch {
+          // 못 받은 사진은 건너뛴다.
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: THUMBNAIL_REQUESTS }, loadNext));
+  };
+
+  let timer;
+  await Promise.race([loadAll(), new Promise((resolve) => { timer = setTimeout(resolve, MEMORY_WAIT); })]);
+  clearTimeout(timer);
+  return albums.map((imageIds) => imageIds.map((imageId) => thumbnails.get(imageId)).filter(Boolean));
+}
+
+/**
  * host 안에 우주 화면을 그린다. slots는 { kind, name, deg, image, imageId } 다섯 칸이다.
  * onFrame(scene, seconds, info)은 매 프레임 불리고, info는 다가간 화면에서만 { idx, near, moving }이다.
  * 준비되면 조작 함수를 돌려준다. 그 전에 signal이 끊기면 null이다.
@@ -110,10 +155,11 @@ async function loadFace(slot, index, blobUrls) {
 export async function startUniverse(host, { slots, onFrame, signal }) {
   const blobUrls = [];
   try {
-    const [[{ start }, glb], photos] = await Promise.all([
+    const [[{ start }, glb], photos, memories] = await Promise.all([
       preloadUniverse(),
       document.fonts.load("700 112px TmoneyRoundWind", "가").catch(() => {})
         .then(() => Promise.all(slots.map((slot, index) => loadFace(slot, index, blobUrls)))),
+      loadMemories(slots, signal),
     ]);
     if (signal.aborted) return null;
 
@@ -122,7 +168,11 @@ export async function startUniverse(host, { slots, onFrame, signal }) {
     const options = {
       glb,
       photos,
-      memories: slots.map(() => []),
+      memories: memories.map((blobs) => blobs.map((blob) => {
+        const url = URL.createObjectURL(blob);
+        blobUrls.push(url);
+        return url;
+      })),
       keepMat: true,
       plainWhite: "#F4F4F2",
       splashSheet: splashUrl,
