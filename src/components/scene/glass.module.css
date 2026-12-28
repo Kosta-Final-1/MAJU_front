@@ -17,4 +17,6 @@
     radial-gradient(70% 30% at 8% 78%, rgba(28, 92, 190, 0.4), transparent),
     radial-gradient(60% 30% at 100% 62%, rgba(90, 76, 190, 0.33), transparent),
     radial-gradient(60% 22% at 70% 100%, rgba(190, 84, 125, 0.18), transparent);
+  /* 화면 아래 막대 자리에서 색이 뚝 끊겨 보이지 않게 풀어 준다. */
+  mask: linear-gradient(#000 85%, transparent);
 }

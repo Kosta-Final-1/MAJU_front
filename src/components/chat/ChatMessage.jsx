@@ -42,10 +42,25 @@ export default function ChatMessage({ message, persona, isLast, isBusy, keyword,
   }, [isAnchor]);
 
   const cancelPress = () => clearTimeout(timer.current);
+  // 창이 손가락 밑에 열리므로, 꾹 누른 손을 뗄 때 창의 버튼이 눌리지 않게 한다.
+  const openFeedback = (isTouch) => {
+    cancelPress();
+    if (isTouch) {
+      const lift = (event) => {
+        if (event.cancelable) event.preventDefault();
+        document.removeEventListener("touchend", lift);
+        document.removeEventListener("touchcancel", lift);
+      };
+      document.addEventListener("touchend", lift, { passive: false });
+      document.addEventListener("touchcancel", lift);
+    }
+    onFeedback(message);
+  };
   const handlePointerDown = (event) => {
     if (!canFeedback || isBusy || event.button !== 0) return;
     origin.current = { x: event.clientX, y: event.clientY };
-    timer.current = setTimeout(() => onFeedback(message), 550);
+    const isTouch = event.pointerType === "touch";
+    timer.current = setTimeout(() => openFeedback(isTouch), 550);
   };
 
   return (
@@ -63,12 +78,13 @@ export default function ChatMessage({ message, persona, isLast, isBusy, keyword,
         )}
         <div className={`${styles.bubble} ${message.memoryTitle ? styles.memory : ""} ${isPhotoOnly ? styles.shot : ""}`}
           data-bubble
+          data-hold={canFeedback || undefined}
           onPointerDown={handlePointerDown} onPointerUp={cancelPress} onPointerCancel={cancelPress}
           onPointerLeave={cancelPress} onPointerMove={(event) => {
             if (origin.current && Math.hypot(event.clientX - origin.current.x,
               event.clientY - origin.current.y) > 8) cancelPress();
           }} onContextMenu={(event) => {
-            if (canFeedback) { event.preventDefault(); onFeedback(message); }
+            if (canFeedback) { event.preventDefault(); openFeedback(event.nativeEvent.pointerType === "touch"); }
           }}>
           {message.memoryTitle && (
             <div className={styles.memoryCard}>

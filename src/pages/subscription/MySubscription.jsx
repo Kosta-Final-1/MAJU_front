@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { prepareSubscription, subscriptionErrorCode } from "../../api/subscription/subscriptionApi.js";
 import BillingTermsSheet from "../../components/subscription/BillingTermsSheet.jsx";
+import CancelSheet from "../../components/subscription/CancelSheet.jsx";
 import NotReadyDialog from "../../components/subscription/NotReadyDialog.jsx";
 import PlanSheet from "../../components/subscription/PlanSheet.jsx";
 import TicketFaces from "../../components/subscription/TicketFaces.jsx";
@@ -34,21 +35,31 @@ function checkoutErrorMessage(error) {
   }
 }
 
+/** 이용 중인 구독의 다음 결제 줄. 해지를 신청했으면 더 결제하지 않는다. */
+function nextPaymentText({ status, nextBillingAt, price }) {
+  if (status === "CANCEL_SCHEDULED") return "없음";
+  if (status === "PAST_DUE") return "결제를 다시 시도하고 있어요";
+  return `${formatKoreanDate(nextBillingAt)} · ${formatPrice(price)}`;
+}
+
 /**
  * 구독 관리(M_Sub). 내 구독 상태(/subscriptions/me)에 맞춰 유료·무료 티켓을 보여준다.
  * 유료 티켓 → 상품 시트(Pop13) → 약관 시트(T06) → 카드 등록 준비 → 토스 카드 등록창.
+ * 이용 중이면 다음 결제를 보여주고 해지할 수 있다. 환불은 결제 내역의 영수증에서 신청한다.
  * 카드 등록창에서는 돈이 빠지지 않고, 돌아온 성공 화면(BillingSuccess)에서 결제한다.
  */
 export default function MySubscription() {
   const { subscription, isPaid, personaLimit, loadError, retry } = useMySubscription();
   const { products: priceList } = useSubscriptionProducts();
-  // 열린 창: plan(상품) · terms(약관) · error(결제 준비 실패)
+  // 열린 창: plan(상품) · terms(약관) · error(결제 준비 실패) · cancel(해지 확인) · canceled(해지 완료) · stale(해지할 수 없음)
   const [sheet, setSheet] = useState("");
   const [isTorn, setIsTorn] = useState(false);
   const [plan, setPlan] = useState(null);
   const [products, setProducts] = useState([]);
   const [isPaying, setIsPaying] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  // 해지 완료 창에 보여 줄 글. 상태를 다시 받기 전에 정해 둔다.
+  const [canceledMessage, setCanceledMessage] = useState("");
   // 아주 빠르게 두 번 눌러도 카드 등록 준비를 한 번만 보낸다.
   const payingRef = useRef(false);
   const tearTimer = useRef(null);
@@ -67,6 +78,17 @@ export default function MySubscription() {
   };
 
   const isLoading = !subscription && !loadError;
+  const isCancelScheduled = subscription?.status === "CANCEL_SCHEDULED";
+
+  const handleCanceled = () => {
+    setCanceledMessage(
+      subscription.status === "PAST_DUE"
+        ? "이제 무료로 함께해요. 언제든 다시 구독할 수 있어요."
+        : `${formatKoreanDate(subscription.currentPeriodEnd)}까지 지금처럼 쓸 수 있어요. 다음 결제는 없어요.`,
+    );
+    setSheet("canceled");
+    retry();
+  };
 
   const showError = (message) => {
     setErrorMessage(message);
@@ -117,7 +139,7 @@ export default function MySubscription() {
             title={subscription.productName ?? "유료"}
             text={`페르소나 ${personaLimit}명까지 함께해요`}
             note={`${formatKoreanDate(subscription.currentPeriodEnd)}까지`}
-            side={<span className={ticketStyles.using}>이용 중</span>}
+            side={<span className={ticketStyles.using}>{isCancelScheduled ? "해지 예정" : "이용 중"}</span>}
           />
         </div>
       ) : (
@@ -155,6 +177,40 @@ export default function MySubscription() {
         />
       </div>
 
+      {isPaid && (
+        <div className={styles.manage}>
+          <p>
+            <span>다음 결제</span>
+            {nextPaymentText(subscription)}
+          </p>
+          {!isCancelScheduled && (
+            <button type="button" onClick={() => setSheet("cancel")}>
+              구독 해지
+              <SettingIcon name="next" size={18} />
+            </button>
+          )}
+        </div>
+      )}
+
+      {sheet === "cancel" && isPaid && (
+        <CancelSheet
+          subscription={subscription}
+          onClose={closeSheet}
+          onDone={handleCanceled}
+          onStale={() => {
+            setSheet("stale");
+            retry();
+          }}
+        />
+      )}
+      {sheet === "canceled" && <NotReadyDialog title="구독을 해지했어요" message={canceledMessage} onClose={closeSheet} />}
+      {sheet === "stale" && (
+        <NotReadyDialog
+          title="해지할 수 있는 구독이 없어요"
+          message="이미 해지했거나 이용 기간이 끝났어요. 지금 구독 상태를 다시 불러왔어요."
+          onClose={closeSheet}
+        />
+      )}
       {sheet === "plan" && (
         <PlanSheet
           initialProductId={plan?.productId}
