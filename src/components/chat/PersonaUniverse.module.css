@@ -174,7 +174,7 @@
 /* 양쪽 위 버튼 */
 .topButton {
   position: absolute;
-  top: max(1rem, env(safe-area-inset-top));
+  top: calc(1rem + var(--safe-top));
   z-index: 1;
   display: flex;
   align-items: center;

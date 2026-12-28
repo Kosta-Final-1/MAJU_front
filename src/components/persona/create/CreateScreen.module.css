@@ -7,7 +7,9 @@
   /* 본문이 옆에서 밀려 들어올 때 화면 폭이 늘어나지 않게 자른다. */
   overflow: hidden;
   overflow: clip;
-  background: radial-gradient(120% 60% at 50% 34%, #02163a, #000d24 72%);
+  border: solid transparent;
+  border-width: var(--safe-top) 0 var(--safe-bottom);
+  background: radial-gradient(120% 60% at 50% 34%, #02163a, #000d24 72%) border-box;
   color: #eef3ff;
   word-break: keep-all;
 }

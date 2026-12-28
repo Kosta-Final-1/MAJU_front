@@ -39,6 +39,9 @@ a:where(:hover) {
 :root {
   --screen-w: 390px;
   --screen-h: 844px;
+  /* 홈 화면 앱에서 상태 표시줄과 아래 막대에 가려지는 높이. 화면 아래 버튼에는 이미 여백이 있어 모자란 만큼만 더한다. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: max(0px, env(safe-area-inset-bottom, 0px) - 1.25rem);
 }
 .phone {
   width: var(--screen-w);
@@ -51,9 +54,13 @@ a:where(:hover) {
     --screen-w: 100%;
     --screen-h: 100dvh;
   }
+  /* 화면이 조금 모자라거나 튕길 때 위아래로 보이는 색. 밤하늘 가장자리와 같다. */
+  html,
+  body {
+    background: #000d24;
+  }
   body {
     display: block;
-    background: #f6f4f0;
   }
   /* 화면별 CSS의 고정 크기보다 앞서야 해서 body를 붙인다. 낮은 화면에서는 스크롤한다. */
   body .phone {

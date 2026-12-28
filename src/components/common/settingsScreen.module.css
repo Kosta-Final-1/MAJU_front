@@ -30,9 +30,14 @@
   height: min(100dvh, var(--screen-h));
   overflow: hidden auto;
   scrollbar-width: none;
-  padding: 0 1.25rem 1.75rem;
+  padding: 0 1.25rem calc(1.75rem + var(--safe-bottom));
   color: #eef3ff;
   word-break: keep-all;
+}
+
+/* 목록이 화면 맨 아래까지 이어지며 스크롤되게, 아래쪽은 테두리 대신 안쪽 여백으로 띄운다. night보다 앞서야 해서 두 번 적는다. */
+.screen.screen {
+  border-bottom: 0;
 }
 
 .screen > * {

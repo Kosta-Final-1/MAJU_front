@@ -1,7 +1,7 @@
 /* 어느 화면에서든 위쪽 가운데에 뜨도록 화면에 고정한다. 앱 화면 폭(390px)을 넘지 않게 한다. */
 .wrapper {
   position: fixed;
-  top: 1rem;
+  top: calc(1rem + var(--safe-top));
   left: 50%;
   z-index: 100;
   width: calc(100% - 2rem);

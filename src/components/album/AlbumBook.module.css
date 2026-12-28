@@ -4,7 +4,13 @@
   isolation: isolate;
   gap: 0;
   overflow: hidden;
-  padding-bottom: 0;
+  border: 0;
+  padding: var(--safe-top) 1.25rem var(--safe-bottom);
+}
+
+/* 제목 줄의 어두운 바탕을 상태 표시줄 밑까지 잇는다. */
+.page.page > header::before {
+  top: calc(-1 * var(--safe-top));
 }
 
 /* 지금 보는 사진을 흐리고 어둡게 깔아, 앞의 사진이 또렷하게 떨어져 보이게 한다. */
@@ -30,7 +36,7 @@
 
 .seeAll {
   position: absolute;
-  top: 0.5rem;
+  top: calc(0.5rem + var(--safe-top));
   right: 0.625rem;
   z-index: 4;
   height: 2.75rem;
