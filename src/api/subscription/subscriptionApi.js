@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios";
 import apiClient from "../apiClient.js";
 
-// 결제 요청은 서버가 토스 응답을 65초까지 기다려서 기본 제한 시간(10초)으로는 부족하다.
+// 결제·환불 요청은 서버가 토스 응답을 65초까지 기다려서 기본 제한 시간(10초)으로는 부족하다.
 const CREATE_TIMEOUT_MS = 70000;
 
 /** 구독 상품 목록(월간·연간). productId는 DB가 만드는 값이라 화면에 박아 두지 않고 여기서 받는다. */
@@ -40,6 +40,16 @@ export async function createSubscription({ productId, authKey, customerKey }) {
     { timeout: CREATE_TIMEOUT_MS },
   );
   return response.status;
+}
+
+/** 구독 해지. 이용 기간이 끝날 때까지는 유료로 쓰고, 다음 결제부터 멈춘다. */
+export async function cancelSubscription() {
+  await apiClient.post("/subscriptions/me/cancel");
+}
+
+/** 결제 전액 환불. 승인 후 7일 안의 가장 최근 결제만 되고, 환불되면 바로 무료로 바뀐다. reason은 200자까지. */
+export async function refundPayment(paymentId, reason) {
+  await apiClient.post(`/payments/${paymentId}/refund`, { reason }, { timeout: CREATE_TIMEOUT_MS });
 }
 
 /** 서버 오류 본문의 code. 응답이 없으면(시간 초과·네트워크) null. */

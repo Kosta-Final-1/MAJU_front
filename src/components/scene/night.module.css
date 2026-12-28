@@ -23,6 +23,9 @@
 .night {
   composes: font;
   box-sizing: border-box;
+  /* 밤하늘은 화면 끝까지 채우고, 내용만 상태 표시줄과 아래 막대를 피한다. */
+  border: solid transparent;
+  border-width: var(--safe-top) 0 var(--safe-bottom);
   color: #eef3ff;
   word-break: keep-all;
   background:
@@ -36,6 +39,7 @@
     radial-gradient(circle at 79% 63%, rgba(190, 212, 255, 0.3) 0.5px, transparent 1.2px),
     radial-gradient(circle at 47% 74%, rgba(190, 212, 255, 0.4) 0.5px, transparent 1.2px),
     radial-gradient(120% 60% at 50% 34%, #02163a, #000d24 72%);
+  background-origin: border-box;
 }
 
 .primary,

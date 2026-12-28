@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 1rem 0.875rem 2.25rem 0.5rem;
+  padding: calc(1rem + var(--safe-top)) 0.875rem 2.25rem 0.5rem;
   pointer-events: none;
 }
 .header > *,
@@ -157,7 +157,7 @@
   overflow-y: auto;
   overflow-anchor: none;
   scrollbar-width: none;
-  padding: 5.5rem 1rem 5.75rem;
+  padding: calc(5.5rem + var(--safe-top)) 1rem calc(5.75rem + var(--safe-bottom));
 }
 .messages > * {
   flex: none;
@@ -199,7 +199,7 @@
 .tip {
   position: absolute;
   z-index: 4;
-  top: 5.25rem;
+  top: calc(5.25rem + var(--safe-top));
   left: 50%;
   translate: -50% 0;
   box-sizing: border-box;

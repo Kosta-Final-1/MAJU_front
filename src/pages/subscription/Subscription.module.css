@@ -46,6 +46,44 @@
   font-size: 0.9375rem;
 }
 
+/* 이용 중인 구독: 다음 결제와 해지 */
+.manage {
+  margin-top: 0.75rem;
+  padding: 0 1.125rem;
+  border-radius: 1.5625rem;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  font-size: 0.875rem;
+}
+
+.manage > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.125rem;
+  margin: 0;
+}
+
+.manage button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.manage > * + button {
+  border-top: 1px dashed rgb(196 220 255 / 20%);
+}
+
+.manage span {
+  color: rgb(222 232 255 / 62%);
+}
+
 /* 결제 내역 */
 .year {
   margin: 0.5rem 0.375rem 0.625rem;
@@ -62,13 +100,22 @@
   list-style: none;
 }
 
-.bills li {
+/* 한 건을 누르면 영수증이 열린다. */
+.bill {
   display: grid;
-  grid-template-columns: 2.875rem 1fr auto;
+  grid-template-columns: 2.875rem 1fr auto 1.125rem;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.9375rem 1.125rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.9375rem 0.875rem 0.9375rem 1.125rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
 }
 
 .bills li + li {
@@ -89,6 +136,10 @@
 .amount small {
   color: rgb(222 232 255 / 58%);
   font-size: 0.75rem;
+}
+
+.amount .refundable {
+  color: #ffbea6;
 }
 
 .amount .failed {
@@ -314,11 +365,15 @@
     transition: opacity 0.25s;
   }
 
+  .bill,
+  .manage button,
   .primaryButton,
   .secondaryButton {
     transition: transform 0.16s var(--ease-out);
   }
 
+  .bill:active,
+  .manage button:active,
   .primaryButton:not(:disabled):active,
   .secondaryButton:active {
     transform: scale(0.97);

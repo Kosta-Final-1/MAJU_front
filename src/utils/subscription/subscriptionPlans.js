@@ -9,6 +9,9 @@ export const PERSONA_PICK_PATH = "/my/subscription/personas";
 export const BILLING_SUCCESS_PATH = "/my/subscription/billing/success";
 export const BILLING_FAIL_PATH = "/my/subscription/billing/fail";
 
+// 결제 상태 글자. 결제 내역과 영수증이 함께 쓴다.
+export const PAYMENT_STATUS_LABELS = { PAID: "결제 완료", FAILED: "결제 실패", CANCELED: "환불 완료" };
+
 /** 유료인지. 서버는 무료·결제 전·실패를 모두 "FREE"로 보낸다. */
 export function isPaidStatus(status) {
   return Boolean(status) && status !== "FREE";

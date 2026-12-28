@@ -4,6 +4,10 @@ import { getImageBlob, getThumbnailBlob } from "../../api/image/imageApi.js";
 import { getAlbumPhotos } from "../../api/persona/albumApi.js";
 
 const FACE_SIZE = 256;
+const PHOTO_SIZE = 512;
+// 3D 화면은 아주 밝은 색을 빛나게 번지므로, 사진의 밝기 150~255를 150~205로 눌러 담는다.
+const SOFT_FROM = 150;
+const MAX_LIGHT = 205;
 const FACE_COLORS = ["#E7A9C8", "#8FB7E8", "#E8C79A", "#B9A8E6", "#9FD3C0"];
 
 const MAX_MEMORIES = 30; // 페르소나 한 명 둘레에 놓이는 작은 칸 수
@@ -98,13 +102,40 @@ function drawFace(slot, index) {
   return canvas.toDataURL();
 }
 
+// 흰 배경 사진이 눈부시지 않게 밝은 부분만 낮춘 그림을 만든다. 색감과 어두운 부분은 그대로다.
+async function softenPhoto(src) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  const { naturalWidth: width, naturalHeight: height } = image;
+  const scale = Math.min(1, PHOTO_SIZE / Math.min(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const pen = canvas.getContext("2d");
+  pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const pixels = pen.getImageData(0, 0, canvas.width, canvas.height);
+  const { data } = pixels;
+  for (let i = 0; i < data.length; i += 4) {
+    const light = Math.max(data[i], data[i + 1], data[i + 2]);
+    if (light > SOFT_FROM) {
+      const ratio = (SOFT_FROM + ((light - SOFT_FROM) * (MAX_LIGHT - SOFT_FROM)) / (255 - SOFT_FROM)) / light;
+      data[i] *= ratio;
+      data[i + 1] *= ratio;
+      data[i + 2] *= ratio;
+    }
+  }
+  pen.putImageData(pixels, 0, 0);
+  return canvas.toDataURL();
+}
+
 async function loadFace(slot, index, blobUrls) {
-  if (slot.image) return slot.image;
+  if (slot.image) return softenPhoto(slot.image).catch(() => slot.image);
   if (slot.imageId != null) {
     try {
       const url = URL.createObjectURL(await getImageBlob(String(slot.imageId)));
       blobUrls.push(url);
-      return url;
+      return await softenPhoto(url);
     } catch {
       // 사진을 못 받으면 이름 첫 글자를 그린다.
     }
