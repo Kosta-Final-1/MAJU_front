@@ -7,6 +7,8 @@ const FACE_SIZE = 256;
 const FACE_COLORS = ["#E7A9C8", "#8FB7E8", "#E8C79A", "#B9A8E6", "#9FD3C0"];
 
 const MAX_MEMORIES = 30; // 페르소나 한 명 둘레에 놓이는 작은 칸 수
+const NEAR_CELLS = 7; // 그중 행성에 붙은 안쪽 줄의 칸 수. 3D 엔진이 0~6번으로 매긴다.
+const EMPTY_PHOTO = "data:,"; // 사진이 없는 칸. 그림으로 읽히지 않아 빈 칸으로 남는다.
 const THUMBNAIL_REQUESTS = 6; // 한 번에 받는 추억 사진 수
 const MEMORY_WAIT = 8000; // 추억 사진을 기다리는 가장 긴 시간
 
@@ -147,6 +149,30 @@ async function loadMemories(slots, signal) {
   return albums.map((imageIds) => imageIds.map((imageId) => thumbnails.get(imageId)).filter(Boolean));
 }
 
+// 0부터 count개의 번호를 섞는다.
+function shuffledNumbers(count) {
+  const numbers = Array.from({ length: count }, (_, index) => index);
+  for (let i = count - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+  }
+  return numbers;
+}
+
+/**
+ * 사진을 페르소나 둘레 칸에 흩어 놓는다. 앞 번호부터 채우면 안쪽 한 줄에만 늘어서서,
+ * 절반은 안쪽 줄에, 나머지는 바깥 칸에 무작위로 놓는다. 안쪽이 더 밝아서 최근 사진을 안쪽에 둔다.
+ */
+function scatterPhotos(urls) {
+  const nearCount = Math.min(NEAR_CELLS, Math.ceil(urls.length / 2));
+  const nearCells = shuffledNumbers(NEAR_CELLS).slice(0, nearCount);
+  const farCells = shuffledNumbers(MAX_MEMORIES - NEAR_CELLS).map((number) => number + NEAR_CELLS);
+  const cells = [...nearCells, ...farCells];
+  const photos = Array(MAX_MEMORIES).fill(EMPTY_PHOTO);
+  urls.forEach((url, index) => { photos[cells[index]] = url; });
+  return photos;
+}
+
 /**
  * host 안에 우주 화면을 그린다. slots는 { kind, name, deg, image, imageId } 다섯 칸이다.
  * onFrame(scene, seconds, info)은 매 프레임 불리고, info는 다가간 화면에서만 { idx, near, moving }이다.
@@ -168,11 +194,11 @@ export async function startUniverse(host, { slots, onFrame, signal }) {
     const options = {
       glb,
       photos,
-      memories: memories.map((blobs) => blobs.map((blob) => {
+      memories: memories.map((blobs) => scatterPhotos(blobs.map((blob) => {
         const url = URL.createObjectURL(blob);
         blobUrls.push(url);
         return url;
-      })),
+      }))),
       keepMat: true,
       plainWhite: "#F4F4F2",
       splashSheet: splashUrl,
